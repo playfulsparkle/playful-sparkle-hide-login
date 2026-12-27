@@ -1,0 +1,1 @@
+{"version":2,"defects":[],"times":{"LoginTest::test_normalizes_and_rejects_unsafe_login_paths":0.011,"LoginTest::test_validates_login_and_decoy_paths_as_a_pair":0.001,"LoginTest::test_generates_url_safe_128_bit_suffix_and_login_path":0}}

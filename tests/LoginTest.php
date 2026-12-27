@@ -16,6 +16,9 @@ final class LoginTest extends TestCase {
 		$reflection = new ReflectionClass( Plugin::class );
 		$plugin     = $reflection->newInstanceWithoutConstructor();
 		$method     = $reflection->getMethod( $method_name );
+		if ( PHP_VERSION_ID < 80100 ) {
+			$method->setAccessible( true );
+		}
 
 		return $method->invokeArgs( $plugin, $arguments );
 	}
@@ -29,6 +32,9 @@ final class LoginTest extends TestCase {
 	private function invoke_plugin_static_method( $method_name ) {
 		$reflection = new ReflectionClass( Plugin::class );
 		$method     = $reflection->getMethod( $method_name );
+		if ( PHP_VERSION_ID < 80100 ) {
+			$method->setAccessible( true );
+		}
 
 		return $method->invoke( null );
 	}
