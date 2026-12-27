@@ -1,0 +1,32 @@
+{
+	"name": "playful-sparkle-hide-login",
+	"version": "1.9.25",
+	"description": "Development tooling for Playful Sparkle Hide Login.",
+	"license": "GPL-2.0-or-later",
+	"private": true,
+	"scripts": {
+		"lint": "wp-scripts lint-js \"assets/js/**/*.js\" && wp-scripts lint-style \"assets/css/**/*.css\" && node scripts/lint-php.js",
+		"format": "wp-scripts format \"assets/js/**/*.js\" && wp-scripts format \"assets/css/**/*.css\"",
+		"test": "wp-scripts test-unit-js --runInBand && composer test",
+		"build": "composer validate --strict && npm run lint && npm test && npm run zip",
+		"make-pot": "wp i18n make-pot . languages/playful-sparkle-hide-login.pot --exclude=node_modules,vendor,.git,tests",
+		"make-mo": "wp i18n make-mo languages",
+		"zip": "node scripts/package-plugin.js"
+	},
+	"devDependencies": {
+		"@wordpress/scripts": "^35.0.0",
+		"adm-zip": "^0.6.1"
+	},
+	"engines": {
+		"node": ">=22.19.0",
+		"npm": ">=10.0.0"
+	},
+	"homepage": "https://github.com/playfulsparkle/playful-sparkle-hide-login",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/playfulsparkle/playful-sparkle-hide-login"
+	},
+	"bugs": {
+		"url": "https://github.com/playfulsparkle/playful-sparkle-hide-login/issues"
+	}
+}

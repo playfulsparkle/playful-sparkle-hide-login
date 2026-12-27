@@ -1,0 +1,87 @@
+/*
+ * Keep the login URL input, trailing slash, generator button, and spinner
+ * on one row.
+ */
+.playful-sparkle-hide-login-login-url-field {
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+}
+
+.form-table .playful-sparkle-hide-login-login-url-control {
+	display: flex !important;
+	flex-direction: row;
+	flex-wrap: nowrap !important;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	overflow-x: auto;
+}
+
+.playful-sparkle-hide-login-login-url-control > code {
+	flex: 0 1 auto;
+	min-width: 0;
+	max-width: 45%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.playful-sparkle-hide-login-login-url-control > input.regular-text[type="text"] {
+	flex: 1 1 14rem;
+	width: 1%;
+	min-width: 6rem;
+	max-width: 34rem;
+	box-sizing: border-box;
+	margin: 0;
+}
+
+.playful-sparkle-hide-login-login-url-control > .button {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	margin: 0;
+	white-space: nowrap;
+}
+
+.playful-sparkle-hide-login-login-url-control > .spinner {
+	float: none;
+	flex: 0 0 20px;
+	margin: 0;
+}
+
+.playful-sparkle-hide-login-generator-message {
+	margin: 8px 0 0;
+}
+
+.playful-sparkle-hide-login-generator-message[hidden] {
+	display: none !important;
+}
+
+@media screen and (max-width: 782px) {
+
+	.form-table .playful-sparkle-hide-login-login-url-control {
+		gap: 6px;
+	}
+
+	.playful-sparkle-hide-login-login-url-control > input.regular-text[type="text"] {
+		flex-basis: 8rem;
+		min-width: 5rem;
+	}
+}
+
+/* Keep cache guidance compact and readable inside the settings form. */
+.playful-sparkle-hide-login-cache-notice {
+	margin: 8px 0 0;
+	max-width: 760px;
+}
+
+.playful-sparkle-hide-login-cache-notice code {
+	display: inline-block;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+	white-space: normal;
+}

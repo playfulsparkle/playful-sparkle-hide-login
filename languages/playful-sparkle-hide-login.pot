@@ -1,0 +1,220 @@
+# Copyright (C) 2026 Playful Sparkle
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-27T16:47:53+00:00\n"
+"Project-Id-Version: Playful Sparkle Hide Login 1.9.25\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/playful-sparkle-hide-login\n"
+"X-Domain: playful-sparkle-hide-login\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: playful-sparkle-hide-login.php:3
+#: classes/plugin.php:897
+#: classes/plugin.php:1028
+#: classes/plugin.php:1082
+#: classes/plugin.php:1698
+#: classes/plugin.php:1712
+msgid "Playful Sparkle Hide Login"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: playful-sparkle-hide-login.php:10
+msgid "https://github.com/playfulsparkle/playful-sparkle-hide-login"
+msgstr ""
+
+#. Description of the plugin
+#: playful-sparkle-hide-login.php:4
+msgid "Change your WordPress login URL and restrict direct login and admin access for logged-out visitors."
+msgstr ""
+
+#. Author of the plugin
+#: playful-sparkle-hide-login.php:8
+msgid "Playful Sparkle"
+msgstr ""
+
+#. Author URI of the plugin
+#: playful-sparkle-hide-login.php:9
+msgid "https://playfulsparkle.com/"
+msgstr ""
+
+#: classes/plugin.php:651
+msgid "Enter a valid login URL slug that is not reserved or the same as the redirection URL."
+msgstr ""
+
+#: classes/plugin.php:676
+msgid "Enter a valid redirection URL slug that differs from the login URL."
+msgstr ""
+
+#: classes/plugin.php:810
+msgid "A secure login URL is unavailable because the system random number generator failed. Restore access with WP-CLI by deactivating Playful Sparkle Hide Login."
+msgstr ""
+
+#: classes/plugin.php:896
+msgid "Please upgrade to the latest version of WordPress to activate"
+msgstr ""
+
+#: classes/plugin.php:904
+msgid "Playful Sparkle Hide Login could not be activated because Rename wp-login.php is active. Deactivate the conflicting plugin to use Playful Sparkle Hide Login."
+msgstr ""
+
+#: classes/plugin.php:1007
+msgid "A secure login URL could not be generated because the system random number generator is unavailable. Please check the server PHP environment before activating this plugin."
+msgstr ""
+
+#: classes/plugin.php:1029
+msgid "Set the network-wide default login URL and the URL used as a decoy for blocked requests. Individual sites can override the login URL in their own settings."
+msgstr ""
+
+#: classes/plugin.php:1032
+msgid "Network-wide login URL"
+msgstr ""
+
+#: classes/plugin.php:1045
+msgid "Redirection URL"
+msgstr ""
+
+#: classes/plugin.php:1073
+msgid "The network login URL and redirection URL must be valid, distinct path segments. Existing settings were preserved."
+msgstr ""
+
+#: classes/plugin.php:1089
+msgid "Login url"
+msgstr ""
+
+#: classes/plugin.php:1097
+msgid "Redirection url"
+msgstr ""
+
+#: classes/plugin.php:1112
+msgid "Choose a private login URL and a separate destination for visitors who request the default WordPress login or admin endpoints while logged out. Keep the login URL bookmarked."
+msgstr ""
+
+#: classes/plugin.php:1113
+msgid "Login integrations that use site_url(), network_site_url(), wp_login_url(), or WordPress login and authentication hooks continue through the standard login process. Links that hard-code wp-login.php may need to be updated."
+msgstr ""
+
+#. translators: 1: WP-CLI recovery command, 2: --network command-line option.
+#: classes/plugin.php:1120
+#, php-format
+msgid "Recovery: if you lose this URL, run the WP-CLI command %1$s to restore the standard WordPress login route. Use %2$s for a network-activated multisite installation."
+msgstr ""
+
+#. translators: %s: URL to the WordPress Network Settings page.
+#: classes/plugin.php:1137
+#, php-format
+msgid "To set a network-wide default, go to <a href=\"%s\">Network Settings</a>."
+msgstr ""
+
+#: classes/plugin.php:1153
+msgid "Generate secure suffix"
+msgstr ""
+
+#: classes/plugin.php:1186
+msgid "Caching recommendation"
+msgstr ""
+
+#: classes/plugin.php:1189
+msgid "Exclude each site’s private login URL from page caching at every cache layer, including cache plugins, hosting or server caches, reverse proxies, and CDNs."
+msgstr ""
+
+#: classes/plugin.php:1191
+msgid "Exclude this private login URL from page caching at every cache layer, including cache plugins, hosting or server caches, reverse proxies, and CDNs."
+msgstr ""
+
+#: classes/plugin.php:1197
+msgid "Login URL path to exclude:"
+msgstr ""
+
+#: classes/plugin.php:1203
+msgid "In WP Rocket, add the path under Cache → Never Cache URL(s). Custom login URLs are not excluded automatically."
+msgstr ""
+
+#: classes/plugin.php:1226
+msgid "A cryptographically random, URL-safe suffix is added to the login path automatically on new installations. Generate a new suffix at any time to preserve the current base path, then save the settings."
+msgstr ""
+
+#: classes/plugin.php:1227
+msgid "Protect your website by changing the login URL and preventing access to the wp-login.php page and the wp-admin directory to non-connected people."
+msgstr ""
+
+#: classes/plugin.php:1241
+msgid "Redirect URL when someone tries to access the wp-login.php page and the wp-admin directory while not logged in."
+msgstr ""
+
+#. translators: 1: Login URL; 2: Human-readable login URL.
+#: classes/plugin.php:1258
+#, php-format
+msgid "Your login page is now here: <strong><a href=\"%1$s\">%2$s</a></strong>. Bookmark this page!"
+msgstr ""
+
+#: classes/plugin.php:1275
+#: classes/plugin.php:1279
+msgid "Settings"
+msgstr ""
+
+#: classes/plugin.php:1383
+msgid "This has been disabled"
+msgstr ""
+
+#: classes/plugin.php:1713
+msgid "Configure your private login URL and decoy destination in the General Settings section."
+msgstr ""
+
+#: classes/plugin.php:1714
+msgid "Open login settings"
+msgstr ""
+
+#: classes/plugin.php:1839
+msgid "Your session has expired. Reload this page and try again."
+msgstr ""
+
+#: classes/plugin.php:1847
+msgid "You are not allowed to generate a login URL."
+msgstr ""
+
+#: classes/plugin.php:1863
+msgid "Enter a valid base path before generating a secure suffix."
+msgstr ""
+
+#: classes/plugin.php:1875
+msgid "The secure random number generator is unavailable. No URL was generated."
+msgstr ""
+
+#: classes/plugin.php:1878
+msgid "A unique login URL could not be generated. Please try again."
+msgstr ""
+
+#: classes/plugin.php:1934
+msgid "New login suffix generated. Save the settings to apply it."
+msgstr ""
+
+#: classes/plugin.php:1935
+msgid "The URL could not be generated. Please try again."
+msgstr ""
+
+#: classes/plugin.php:1936
+msgid "The server returned an empty or invalid response. Reload this page and try again."
+msgstr ""
+
+#: classes/plugin.php:1985
+msgid "Dismiss this notice."
+msgstr ""
+
+#: classes/plugin.php:1999
+msgid "Playful Sparkle Hide Login: if the “Users must be registered and logged in to comment” option is enabled, the login link in the comment form cannot be hidden."
+msgstr ""
+
+#: classes/plugin.php:2034
+msgid "Dashboard"
+msgstr ""
+
+#: classes/plugin.php:2058
+msgid "This feature is not enabled."
+msgstr ""

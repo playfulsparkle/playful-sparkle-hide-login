@@ -1,0 +1,61 @@
+<?php
+/** PHPUnit behavior tests for login path validation and secure URL generation. */
+
+use PHPUnit\Framework\TestCase;
+use PlayfulSparkle\HideLogin\Plugin;
+
+final class LoginTest extends TestCase {
+	/**
+	 * Invoke a non-public plugin method without bootstrapping WordPress.
+	 *
+	 * @param string $method_name Method name.
+	 * @param array  $arguments   Method arguments.
+	 * @return mixed
+	 */
+	private function invoke_plugin_method( $method_name, $arguments = array() ) {
+		$reflection = new ReflectionClass( Plugin::class );
+		$plugin     = $reflection->newInstanceWithoutConstructor();
+		$method     = $reflection->getMethod( $method_name );
+
+		return $method->invokeArgs( $plugin, $arguments );
+	}
+
+	/**
+	 * Invoke a private static plugin method.
+	 *
+	 * @param string $method_name Method name.
+	 * @return mixed
+	 */
+	private function invoke_plugin_static_method( $method_name ) {
+		$reflection = new ReflectionClass( Plugin::class );
+		$method     = $reflection->getMethod( $method_name );
+
+		return $method->invoke( null );
+	}
+
+	public function test_normalizes_and_rejects_unsafe_login_paths() {
+		$this->assertSame( 'member-login', $this->invoke_plugin_method( 'normalize_slug', array( 'Member Login' ) ) );
+		$this->assertSame( '', $this->invoke_plugin_method( 'normalize_slug', array( 'login/path' ) ) );
+		$this->assertSame( '', $this->invoke_plugin_method( 'normalize_slug', array( 'login?redirect=1' ) ) );
+		$this->assertSame( '', $this->invoke_plugin_method( 'normalize_slug', array( 'wp-login' ) ) );
+		$this->assertSame( '', $this->invoke_plugin_method( 'normalize_slug', array( 'wp-admin' ) ) );
+	}
+
+	public function test_validates_login_and_decoy_paths_as_a_pair() {
+		$login_slug = 'member-login-' . bin2hex( random_bytes( 16 ) );
+
+		$this->assertTrue( $this->invoke_plugin_method( 'is_valid_settings_pair', array( $login_slug, 'not-found' ) ) );
+		$this->assertFalse( $this->invoke_plugin_method( 'is_valid_settings_pair', array( 'same-path', 'same-path' ) ) );
+		$this->assertFalse( $this->invoke_plugin_method( 'is_valid_settings_pair', array( 'wp-login', 'not-found' ) ) );
+		$this->assertFalse( $this->invoke_plugin_method( 'is_valid_settings_pair', array( 'member-login', 'wp-admin' ) ) );
+	}
+
+	public function test_generates_url_safe_128_bit_suffix_and_login_path() {
+		$suffix = $this->invoke_plugin_static_method( 'generate_secure_login_suffix' );
+		$slug   = $this->invoke_plugin_static_method( 'generate_secure_login_slug' );
+
+		$this->assertSame( 32, strlen( $suffix ) );
+		$this->assertSame( 1, preg_match( '/^[a-f0-9]{32}$/D', $suffix ) );
+		$this->assertSame( 1, preg_match( '/^login-[a-f0-9]{32}$/D', $slug ) );
+	}
+}

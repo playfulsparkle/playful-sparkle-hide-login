@@ -1,0 +1,113 @@
+=== Playful Sparkle Hide Login ===
+Plugin URI: https://github.com/playfulsparkle/playful-sparkle-hide-login
+Contributors: playfulsparkle
+Tags: login url, hide login, login security, multisite, wp-cli
+Requires at least: 4.1
+Requires PHP: 7.0
+Tested up to: 7.2
+Stable tag: 1.9.25
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Change the WordPress login URL and route unauthenticated requests to default login and protected admin endpoints to a decoy URL.
+
+== Description ==
+
+Playful Sparkle Hide Login changes the public URL of the WordPress login form without renaming or modifying WordPress core files and without adding rewrite rules. It uses WordPress request hooks to route the login form through the configured private URL.
+
+Unauthenticated requests to the default wp-login.php and protected administration endpoints are routed to a separate decoy URL. Requests to the configured private login URL continue through WordPress's normal login processing.
+
+New installations receive a login- path followed by a 32-character hexadecimal suffix generated from 128 bits of cryptographically secure randomness. Administrators can generate a replacement suffix from the plugin settings screen.
+
+The plugin preserves supported WordPress login, logout, password recovery, registration, and account-confirmation workflows. It supports multisite network activation, network-wide defaults, and per-site login settings.
+
+Deactivating the plugin restores the standard WordPress login and administration routes without deleting the saved settings. Explicitly uninstalling the plugin removes its settings.
+
+Changing the login URL is an additional obscurity measure. It is not a replacement for strong unique passwords, multi-factor authentication, timely updates, backups, or server-level security controls. Exclude the private login URL from full-page caching and ensure that CDN, reverse-proxy, firewall, and security rules allow the authentication requests.
+
+== Installation ==
+
+1. Upload the plugin ZIP through Plugins > Add New Plugin > Upload Plugin.
+2. Activate Playful Sparkle Hide Login.
+3. Open Settings > Playful Sparkle Hide Login.
+4. Review the generated login URL and configure a separate decoy path.
+5. Use Generate secure suffix to create a replacement login path when required, then save the settings.
+6. Bookmark the complete login URL and exclude it from full-page caching, CDN cache rules, and security rules that would block WordPress authentication requests.
+
+Existing saved login paths are preserved when the plugin is updated. A new installation receives the generated login- path automatically.
+
+== Login URL and Request Handling ==
+
+The plugin changes the login URL through WordPress request hooks. It does not rename, move, or modify WordPress core files and does not add rewrite rules.
+
+Unauthenticated requests to the default wp-login.php and protected administration endpoints are routed to the configured decoy URL. Requests to the configured private login URL continue through WordPress's normal login processing.
+
+The login path and decoy path must be different. The plugin validates the configured values and uses safe defaults when stored values are malformed.
+
+== Login Integration Compatibility ==
+
+The custom login route continues through WordPress's standard login script and authentication lifecycle. Login integrations that obtain their endpoint through site_url(), network_site_url(), or wp_login_url() and use WordPress's native login and authentication hooks can continue to use their existing integration points.
+
+Themes or extensions that hard-code a direct wp-login.php URL bypass WordPress's login URL filters. Those links may lead to the decoy destination and must be updated by their provider or site developer.
+
+On multisite installations, login URLs retain each site's configured WordPress URL, including its domain and subdirectory. Network-wide defaults and per-site overrides remain available.
+
+== Multisite ==
+
+On multisite installations, network activation provides network-wide login and decoy defaults. Individual sites can use their own login and decoy settings where site-level overrides are available.
+
+Use the network administration settings to manage network defaults. When managing a site-specific activation or configuration with WP-CLI, select the intended site with --url=https://site.example.
+
+== Recovery ==
+
+= I forgot my login URL. =
+
+Deactivate the plugin with WP-CLI from the WordPress installation directory. Deactivation restores the standard WordPress login and administration routes without deleting the saved plugin settings.
+
+For a normally activated plugin:
+
+`wp plugin deactivate playful-sparkle-hide-login`
+
+For a network-activated multisite installation:
+
+`wp plugin deactivate playful-sparkle-hide-login --network`
+
+If WP-CLI cannot load the plugin, retry while skipping it during command bootstrap:
+
+`wp --skip-plugins=playful-sparkle-hide-login plugin deactivate playful-sparkle-hide-login`
+
+After deactivation, sign in through /wp-login.php or /wp-admin/. Do not use wp plugin uninstall for recovery because uninstalling removes the plugin's saved settings.
+
+See the WP-CLI plugin deactivate command documentation:
+https://developer.wordpress.org/cli/commands/plugin/deactivate/
+
+== Important Configuration Notes ==
+
+= Keep the login URL accessible =
+
+Store the complete private login URL somewhere safe. Exclude its path from page caching at every layer, including cache plugins, hosting or server caches, reverse proxies, and CDNs.
+
+WP Rocket does not automatically exclude custom login URLs. Add the current login path under Cache > Never Cache URL(s). See:
+https://wp-rocket.me/docs/exclude-pages-from-the-cache/
+
+= Understand the security boundary =
+
+Changing the login URL is an additional obscurity measure. It is not a replacement for strong unique passwords, multi-factor authentication, timely updates, backups, or server-level security controls.
+
+= Keep the login and decoy paths separate =
+
+Do not configure the same path for the private login URL and the decoy destination. The plugin validates the pair to prevent conflicting routes and redirect loops.
+
+== Known Limitations ==
+
+Anything that prints a WordPress login link publishes the private URL, for example the Login/out block, the Meta widget, or the "Users must be registered and logged in to comment" setting. A visitor holding a valid data export or erasure confirmation link is also sent to it.
+
+== Support ==
+
+For plugin support, bug reports, or security concerns, contact Playful Sparkle at hello@playfulsparkle.com.
+
+Please report exploitable security issues privately rather than posting them in a public forum.
+
+== License ==
+
+GPL-2.0-or-later.

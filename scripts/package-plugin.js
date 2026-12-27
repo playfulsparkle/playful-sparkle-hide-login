@@ -1,0 +1,192 @@
+'use strict';
+
+const crypto = require( 'node:crypto' );
+const fs = require( 'node:fs' );
+const path = require( 'node:path' );
+const AdmZip = require( 'adm-zip' );
+
+const root = path.resolve( __dirname, '..' );
+const pluginSlug = 'playful-sparkle-hide-login';
+const pluginName = 'Playful Sparkle Hide Login';
+const distDirectory = path.join( root, 'dist' );
+const stagingDirectory = path.join( distDirectory, '.staging' );
+const pluginDirectory = path.join( stagingDirectory, pluginSlug );
+const archivePath = path.join( distDirectory, `${ pluginSlug }.zip` );
+const checksumPath = `${ archivePath }.sha256`;
+const maxSizeBytes = 10 * 1024 * 1024;
+
+const requiredFiles = [
+	`${ pluginSlug }.php`,
+	'classes/singleton.php',
+	'classes/plugin.php',
+	'uninstall.php',
+	'assets/js/functions.js',
+	'assets/js/settings.js',
+	'assets/css/settings.css',
+	'readme.txt',
+	'LICENSE',
+];
+
+function fail( message ) {
+	throw new Error( message );
+}
+
+function validateMetadata() {
+	const pluginHeader = fs.readFileSync(
+		path.join( root, `${ pluginSlug }.php` ),
+		'utf8'
+	);
+	const readme = fs.readFileSync( path.join( root, 'readme.txt' ), 'utf8' );
+	const packageJson = JSON.parse(
+		fs.readFileSync( path.join( root, 'package.json' ), 'utf8' )
+	);
+	const pluginNameMatch = pluginHeader.match(
+		/^\s*\*\s*Plugin Name:\s*(.+?)\s*$/m
+	);
+	const textDomainMatch = pluginHeader.match(
+		/^\s*\*\s*Text Domain:\s*(\S+)\s*$/m
+	);
+	const versionMatch = pluginHeader.match( /^\s*\*\s*Version:\s*(\S+)\s*$/m );
+	const stableTagMatch = readme.match( /^Stable tag:\s*(\S+)\s*$/m );
+
+	if (
+		! pluginNameMatch ||
+		pluginNameMatch[ 1 ] !== pluginName ||
+		! textDomainMatch ||
+		textDomainMatch[ 1 ] !== pluginSlug ||
+		packageJson.name !== pluginSlug
+	) {
+		fail(
+			'Plugin Name, main file, Text Domain and package.json name must match the plugin slug.'
+		);
+	}
+
+	if ( Buffer.byteLength( readme, 'utf8' ) >= 10000 ) {
+		fail(
+			'readme.txt must remain below 10,000 bytes for reliable WordPress.org parsing.'
+		);
+	}
+
+	if (
+		! versionMatch ||
+		! stableTagMatch ||
+		versionMatch[ 1 ] !== stableTagMatch[ 1 ] ||
+		versionMatch[ 1 ] !== packageJson.version
+	) {
+		fail(
+			'The plugin header version, package.json version and readme Stable tag must match.'
+		);
+	}
+}
+
+function copyPluginFiles() {
+	fs.rmSync( distDirectory, { recursive: true, force: true } );
+	fs.mkdirSync( pluginDirectory, { recursive: true } );
+
+	for ( const relativePath of requiredFiles ) {
+		const source = path.join( root, relativePath );
+		if ( ! fs.existsSync( source ) || ! fs.statSync( source ).isFile() ) {
+			fail( `Required installation file is missing: ${ relativePath }` );
+		}
+
+		const destination = path.join( pluginDirectory, relativePath );
+		fs.mkdirSync( path.dirname( destination ), { recursive: true } );
+		fs.copyFileSync( source, destination );
+	}
+
+	const languagesDirectory = path.join( root, 'languages' );
+	if ( fs.existsSync( languagesDirectory ) ) {
+		const languageFiles = fs
+			.readdirSync( languagesDirectory )
+			.filter( ( name ) => /\.(?:mo|po)$/i.test( name ) );
+
+		if ( languageFiles.length > 0 ) {
+			const destinationDirectory = path.join(
+				pluginDirectory,
+				'languages'
+			);
+			fs.mkdirSync( destinationDirectory, { recursive: true } );
+
+			for ( const file of languageFiles ) {
+				fs.copyFileSync(
+					path.join( languagesDirectory, file ),
+					path.join( destinationDirectory, file )
+				);
+			}
+		}
+	}
+}
+
+function createZip() {
+	const zip = new AdmZip();
+	zip.addLocalFolder( pluginDirectory, pluginSlug );
+	zip.writeZip( archivePath );
+
+	if (
+		! fs.existsSync( archivePath ) ||
+		fs.statSync( archivePath ).size === 0
+	) {
+		fail( 'The installation ZIP was not created or is empty.' );
+	}
+
+	const archive = new AdmZip( archivePath );
+	const archiveEntries = new Set(
+		archive.getEntries().map( ( entry ) => entry.entryName )
+	);
+
+	for ( const relativePath of requiredFiles ) {
+		const zipPath = `${ pluginSlug }/${ relativePath }`;
+		if ( ! archiveEntries.has( zipPath ) ) {
+			fail( `The generated installation ZIP is missing: ${ zipPath }` );
+		}
+	}
+
+	const archiveSize = fs.statSync( archivePath ).size;
+	if ( archiveSize >= maxSizeBytes ) {
+		fail( 'The installation ZIP exceeds the WordPress.org 10 MB limit.' );
+	}
+
+	const digest = crypto
+		.createHash( 'sha256' )
+		.update( fs.readFileSync( archivePath ) )
+		.digest( 'hex' );
+	fs.writeFileSync(
+		checksumPath,
+		`${ digest }  ${ pluginSlug }.zip\n`,
+		'utf8'
+	);
+
+	return { archiveSize, digest };
+}
+
+try {
+	for ( const relativePath of requiredFiles ) {
+		const absolutePath = path.join( root, relativePath );
+		if (
+			! fs.existsSync( absolutePath ) ||
+			! fs.statSync( absolutePath ).isFile()
+		) {
+			fail(
+				`Cannot create the installation ZIP. Required file is missing: ${ relativePath }`
+			);
+		}
+	}
+
+	validateMetadata();
+	copyPluginFiles();
+	const { archiveSize, digest } = createZip();
+
+	process.stdout.write(
+		`Created ${ path.relative( root, archivePath ) } (${ archiveSize } bytes).\n`
+	);
+	process.stdout.write( `SHA-256: ${ digest }\n` );
+} catch ( error ) {
+	fs.rmSync( archivePath, { force: true } );
+	fs.rmSync( checksumPath, { force: true } );
+	process.stderr.write(
+		`Unable to create the plugin ZIP: ${ error.message }\n`
+	);
+	process.exitCode = 1;
+} finally {
+	fs.rmSync( stagingDirectory, { recursive: true, force: true } );
+}
