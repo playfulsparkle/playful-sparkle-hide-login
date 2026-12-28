@@ -23,11 +23,11 @@ The plugin preserves supported WordPress login, logout, password recovery, regis
 
 Deactivating the plugin restores the standard WordPress login and administration routes without deleting the saved settings. Explicitly uninstalling the plugin removes its settings.
 
-Changing the login URL is an additional obscurity measure. It is not a replacement for strong unique passwords, multi-factor authentication, timely updates, backups, or server-level security controls. Exclude the private login URL from full-page caching and ensure that CDN, reverse-proxy, firewall, and security rules allow the authentication requests.
+Changing the login URL is an additional obscurity measure, not a replacement for strong passwords, multi-factor authentication, updates, backups or server security. Exclude the private login URL from full-page caching and ensure that CDN, reverse-proxy, firewall, and security rules allow the authentication requests.
 
 == Diagnostics Dashboard ==
 
-Open the plugin's Diagnostics action link on the Plugins screen to run diagnostic tools separately. No diagnostic executes when the dashboard or a tab loads.
+Open the plugin's Diagnostics action link on the Installed Plugins screen (Network Admin > Plugins for network activation). Each tab runs independently; no diagnostic executes when the dashboard or a tab loads.
 
 = Login Route Health Check =
 
@@ -35,9 +35,9 @@ The health check makes a limited set of same-origin, unauthenticated requests to
 
 = Login URL Exposure Scanner =
 
-The exposure scanner searches published posts, pages and public custom post types, navigation menu URLs, and currently active text, custom HTML, navigation menu and block widgets. It may optionally inspect the homepage and a bounded sample of up to 25 public URLs. Scanning uses batches of approximately 25 records and can be cancelled.
+The exposure scanner searches published content in public, searchable post types (excluding media attachments), navigation-menu item URLs, and active Text, Custom HTML, Navigation Menu and block widgets. An optional rendered-content stage checks the homepage and up to 24 published public content URLs (25 URLs maximum); password-protected entries are excluded. The scan advances through AJAX requests and can be cancelled.
 
-The scanner identifies references to wp-login.php or the configured private login path. It is read-only and never rewrites content or changes plugin settings. A finding is a potential exposure, not automatically a security vulnerability. Password-protected content is excluded from the rendered sample.
+The scanner identifies textual references to wp-login.php or the configured private login path. It is read-only and never rewrites content or changes settings. A finding is a potential exposure, not proof of a vulnerability, and may need manual review.
 
 = Cache Diagnostics =
 
@@ -52,7 +52,7 @@ Warning means a result requires review or suggests a possible routing or cache r
 Failed means a definite blocked, exposed or publicly cacheable concern was detected.
 Inconclusive means loopback or response evidence was unavailable, so no security conclusion was drawn.
 
-All loopback requests validate the scheme, host and port against the current WordPress origin and never follow external redirects. Findings are kept only in the dashboard response and are not stored in a database or sent to external services.
+Loopback requests validate the scheme, host and port against the current WordPress origin. Requests send no authentication cookies, use bounded timeouts and response sizes, and do not follow redirects. Results are returned to the dashboard, not stored in the database or sent to external services.
 
 == Installation ==
 
@@ -67,8 +67,6 @@ Existing saved login paths are preserved when the plugin is updated. A new insta
 
 == Login URL and Request Handling ==
 
-The plugin changes the login URL through WordPress request hooks. It does not rename, move, or modify WordPress core files and does not add rewrite rules.
-
 Unauthenticated requests to the default wp-login.php and protected administration endpoints use the Redirection URL option:
 
 Homepage redirects blocked requests to the WordPress homepage.
@@ -78,11 +76,7 @@ Requests to the configured private login URL continue through WordPress's normal
 
 == Login Integration Compatibility ==
 
-The custom login route continues through WordPress's standard login script and authentication lifecycle. Login integrations that obtain their endpoint through site_url(), network_site_url(), or wp_login_url() and use WordPress's native login and authentication hooks can continue to use their existing integration points.
-
-Themes or extensions that hard-code a direct wp-login.php URL bypass WordPress's login URL filters. Those links may lead to the decoy destination and must be updated by their provider or site developer.
-
-On multisite installations, login URLs retain each site's configured WordPress URL, including its domain and subdirectory. Network-wide defaults and per-site overrides remain available.
+The custom login route uses WordPress's standard login script and authentication lifecycle. Integrations that obtain login URLs through site_url(), network_site_url() or wp_login_url() and use native authentication hooks can continue to use their existing integration points. Themes or extensions that hard-code wp-login.php bypass WordPress login URL filters; those links may lead to the decoy destination and may need provider or developer changes.
 
 == Multisite ==
 
@@ -124,7 +118,7 @@ https://wp-rocket.me/docs/exclude-pages-from-the-cache/
 
 = Understand the security boundary =
 
-Changing the login URL is an additional obscurity measure. It is not a replacement for strong unique passwords, multi-factor authentication, timely updates, backups, or server-level security controls.
+Changing the login URL is an additional obscurity measure, not a replacement for strong passwords, multi-factor authentication, updates, backups or server security.
 
 = Keep a custom login and decoy path separate =
 
@@ -133,6 +127,18 @@ When the Custom redirection option is selected, do not configure the same path f
 == Known Limitations ==
 
 Anything that prints a WordPress login link publishes the private URL, for example the Login/out block, the Meta widget, or the "Users must be registered and logged in to comment" setting. A visitor holding a valid data export or erasure confirmation link is also sent to it.
+
+== Changelog ==
+
+= 1.0.1 =
+* Added a separate, on-demand diagnostics dashboard with Login Route Health Check, Login URL Exposure Scanner and Cache Diagnostics tabs.
+* Added same-origin route checks for the private login, default login, administration and password-recovery endpoints, plus logout URL and route-conflict checks.
+* Added read-only scans for login references in published public content, navigation menus, supported active widgets and an optional rendered-page sample.
+* Added cache-header inspection, selected cache-plugin detection, result statuses and cancellable exposure scanning.
+
+= 1.0.0 =
+
+* Initial release
 
 == Support ==
 

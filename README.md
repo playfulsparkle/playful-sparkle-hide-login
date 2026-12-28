@@ -18,37 +18,41 @@ Change the public WordPress login URL and route unauthenticated requests to the 
 - Preserve supported WordPress login, logout, password recovery, registration, and account-confirmation workflows.
 - Support network activation, network-wide defaults, and per-site login settings on multisite installations.
 - Restore the standard WordPress login route by deactivating the plugin.
-- Use lightweight local admin assets without external runtime services, telemetry, or third-party runtime dependencies.
-- Run three separate on-demand diagnostics from the plugin's **Diagnostics** action link on the Plugins screen.
+- Use lightweight local administration assets without external runtime services, telemetry, or third-party runtime dependencies.
+- Provide three separate, on-demand diagnostic tools for login routing, public login URL references, and caching behaviour.
 
 ## Diagnostics dashboard
 
-Open **Settings → Playful Sparkle Hide Login Diagnostics** to run the tools independently. Diagnostics never execute when the dashboard or a tab loads.
+Open **Plugins → Installed Plugins → Playful Sparkle Hide Login → Diagnostics** using the plugin's action link. For a network-activated plugin, use **Network Admin → Plugins → Diagnostics**. The dashboard has three separate tabs. No diagnostic runs when the dashboard or a tab loads; each scan starts only after the administrator clicks its Scan button.
 
 ### Login Route Health Check
 
-The health check makes a limited set of same-origin, no-cookie HTTP requests to verify the configured private login route, the default `wp-login.php` route, `wp-admin/`, password recovery and logout URL generation. It detects recognizable login form markup, blocked or redirected endpoints, loopback failures and repeated route values. It never submits a login or recovery form, executes logout, or invalidates the current session.
+The health check makes a limited set of same-origin, unauthenticated HTTP requests to inspect the configured private login endpoint, the default `wp-login.php` endpoint, `/wp-admin/`, and the generated password-recovery endpoint. It also checks logout URL generation without executing logout or invalidating the current session. The response inspection looks for recognizable login-form markup, HTTP errors, redirect responses and unavailable loopback requests. A separate route-value check identifies repeated configured login, decoy, administration and homepage URLs that may indicate a routing conflict; it does not follow a live redirect chain.
+
+No login or password-recovery form is submitted, and no password-reset email is sent. Requests have a bounded timeout and response size, send no authentication cookies, and do not follow redirects.
 
 ### Login URL Exposure Scanner
 
-The exposure scanner checks published posts, pages and public custom post types; navigation menu URLs; and currently active text, custom HTML, navigation menu and block widgets. An optional stage requests the homepage and a bounded sample of up to 25 public URLs. It uses bounded batches of 25 records and can be cancelled.
+The scanner searches published content in public, searchable post types (excluding media attachments), navigation-menu item URLs, and active sidebar widget configurations. Widget checks cover the standard Text, Custom HTML, Navigation Menu and block widgets. It looks for textual references to `wp-login.php` and the configured private login path.
 
-Findings identify references to `wp-login.php` or the configured private path. The scanner never rewrites content or changes settings. A reference is a potential exposure, not proof of a vulnerability. Password-protected content is excluded from the rendered sample.
+An optional rendered-content stage requests the homepage and a sample of up to 24 published public content URLs, for a maximum of 25 URLs. Password-protected entries are excluded from this rendered sample. Only same-origin URLs are requested, response bodies are size-limited, and redirects are not followed. The scan advances through AJAX requests and can be cancelled.
+
+Findings include the affected content or resource, the type of reference, a short sanitized excerpt where available, and an administration link when one can be provided. The scanner is read-only: it does not rewrite content, change menus or widgets, or modify plugin settings. A reference is a potential exposure, not proof of a vulnerability. The content search is based on text matching and may require manual review to distinguish intentional login links from accidental references.
 
 ### Cache Diagnostics
 
-Cache diagnostics make two bounded, unauthenticated GET requests to the private login endpoint with no cookies or credentials. It inspects cache-control, pragma, expires, age, vary, ETag, cache HIT headers and LiteSpeed, Cloudflare and other recognizable cache headers. It also detects recognized active caching plugins.
+Cache diagnostics make two bounded, unauthenticated GET requests to the configured private login endpoint without cookies or credentials. They inspect `Cache-Control`, `Pragma`, `Expires`, `Age`, `Vary`, `ETag`, and recognizable cache-status headers, including `X-Cache`, `X-LiteSpeed-Cache` and `CF-Cache-Status`. The dashboard also identifies selected active WordPress caching plugins: LiteSpeed Cache, WP Rocket, W3 Total Cache, WP Super Cache and WP Fastest Cache.
 
-A cache HIT or public-cache directive is a confirmed or strong cache concern; missing cache headers, varying responses or plugin detection alone are warnings or inconclusive results. Diagnostics do not modify cache plugin, CDN, server or `.htaccess` configuration.
+A cache HIT indicator or publicly cacheable directive is reported as a cache concern. Positive `Age`, entity tags, varying or ambiguous directives, and cache-plugin detection are treated as warnings or contextual evidence rather than proof that the login page is cached. Missing cache headers do not prove that a response is uncached. The tool does not modify cache-plugin, CDN, proxy, server or `.htaccess` configuration.
 
-### Result status meanings
+### Diagnostic status meanings
 
 - **Passed:** the checked behaviour was consistent with the expected result.
-- **Warning:** the result suggests a review or possible caching/routing risk.
-- **Failed:** the result indicates a definite blocked, exposed or cacheable concern.
-- **Inconclusive:** loopback or response evidence was unavailable, so no security conclusion was drawn.
+- **Warning:** the result suggests a possible routing or caching issue that should be reviewed.
+- **Failed:** the check detected a definite issue, such as a login form exposed at the default endpoint or a clear cache HIT indicator.
+- **Inconclusive:** the required loopback or response evidence was unavailable, so no security conclusion was drawn.
 
-All loopback requests validate the scheme, host and port against the current site origin. Redirects to external hosts are not followed. Results are kept only in the dashboard response and are not stored in the database or sent to external services.
+Diagnostic HTTP requests accept only the current site's scheme, host and port. They send no authentication cookies, use bounded timeouts and response sizes, and do not follow redirects. Results are returned to the dashboard and are not saved to the database or sent to external services. Diagnostics do not run on frontend requests or in the background.
 
 ## Installation
 
@@ -133,6 +137,20 @@ When the **Custom** redirection option is selected, do not configure the same pa
 For plugin support, bug reports, or security concerns, contact [Playful Sparkle](https://playfulsparkle.com/) at [hello@playfulsparkle.com](mailto:hello@playfulsparkle.com).
 
 Please report exploitable security issues privately rather than posting them in a public forum.
+
+## Changelog
+
+### 1.0.1
+
+- Added a separate, on-demand diagnostics dashboard with Login Route Health Check, Login URL Exposure Scanner and Cache Diagnostics tabs.
+- Added same-origin, unauthenticated route checks for the private login URL, default login endpoint, administration endpoint and password-recovery endpoint.
+- Added read-only scans for login endpoint references in published public content, navigation menus, active supported widgets and an optional rendered-page sample.
+- Added cache-header inspection and detection of selected active WordPress caching plugins.
+- Added bounded HTTP requests, external-origin validation, result statuses and cancellable exposure scanning.
+
+### 1.0.0
+
+- Initial release
 
 ## License
 
