@@ -73,6 +73,22 @@ final class DiagnosticsTest extends TestCase {
 		$this->assertSame( 'no-store', $headers['cache-control'] );
 	}
 
+	public function test_treats_past_expires_as_not_fresh() {
+		$rows = Diagnostics::evaluate_cache_headers(
+			array( 'expires' => 'Wed, 11 Jan 1984 05:00:00 GMT' )
+		);
+		$expires_rows = array_values(
+			array_filter(
+				$rows,
+				static function ( $row ) {
+					return 0 === strpos( $row['indicator'], 'Expires:' );
+				}
+			)
+		);
+		$this->assertNotEmpty( $expires_rows );
+		$this->assertSame( 'Passed', $expires_rows[0]['status'] );
+	}
+
 	public function test_builds_raw_default_login_url_without_private_url_filtering() {
 		$this->assertSame(
 			'http://127.0.0.1/wp-login.php',

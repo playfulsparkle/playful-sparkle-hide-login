@@ -9,7 +9,7 @@ msgstr ""
 "Language: hu_HU\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-28T08:46:14+00:00\n"
+"POT-Creation-Date: 2026-12-28T15:21:36+00:00\n"
 "Project-Id-Version: Playful Sparkle Hide Login 1.0.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/playful-sparkle-hide-login\n"
 "X-Domain: playful-sparkle-hide-login\n"
@@ -17,11 +17,11 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: playful-sparkle-hide-login.php:3
-#: classes/plugin.php:938
-#: classes/plugin.php:1069
-#: classes/plugin.php:1147
-#: classes/plugin.php:1785
-#: classes/plugin.php:1799
+#: classes/plugin.php:940
+#: classes/plugin.php:1071
+#: classes/plugin.php:1149
+#: classes/plugin.php:1789
+#: classes/plugin.php:1803
 msgid "Playful Sparkle Hide Login"
 msgstr "Playful Sparkle Hide Login"
 
@@ -33,7 +33,7 @@ msgstr "https://github.com/playfulsparkle/playful-sparkle-hide-login"
 #. Description of the plugin
 #: playful-sparkle-hide-login.php:4
 msgid "Change your WordPress login URL and restrict direct login and admin access for logged-out visitors."
-msgstr "Változtasd meg a WordPress bejelentkezési URL-jét, és korlátozd a közvetlen bejelentkezést, valamint az adminisztrációs felület elérését a kijelentkezett látogatók számára."
+msgstr "Módosítsd a WordPress bejelentkezési URL-jét, és korlátozd a közvetlen bejelentkezési, valamint adminisztrációs hozzáférést a ki nem jelentkezett látogatók számára."
 
 #. Author of the plugin
 #: playful-sparkle-hide-login.php:8
@@ -45,190 +45,586 @@ msgstr "Playful Sparkle"
 msgid "https://playfulsparkle.com/"
 msgstr "https://playfulsparkle.com/"
 
-#: classes/plugin.php:657
-msgid "Enter a valid login URL slug that is not reserved or the same as the redirection URL."
-msgstr "Adj meg érvényes bejelentkezési URL-útvonalat, amely nincs fenntartva, és nem egyezik meg az átirányítási URL-lel."
+#: classes/diagnostics.php:49
+#: classes/diagnostics.php:50
+#: classes/diagnostics.php:65
+#: classes/diagnostics.php:240
+msgid "Playful Sparkle Hide Login Diagnostics"
+msgstr "Playful Sparkle Hide Login diagnosztika"
 
-#: classes/plugin.php:686
-msgid "Enter a valid redirection URL slug that differs from the login URL."
-msgstr "Adj meg érvényes átirányítási URL-útvonalat, amely eltér a bejelentkezési URL útvonalától."
+#: classes/diagnostics.php:66
+msgid "Hide Login Diagnostics"
+msgstr "Bejelentkezés-elrejtési diagnosztika"
 
-#: classes/plugin.php:820
-msgid "A secure login URL is unavailable because the system random number generator failed. Restore access with WP-CLI by deactivating Playful Sparkle Hide Login."
-msgstr "Biztonságos bejelentkezési URL nem áll rendelkezésre, mert a rendszer véletlenszám-generátora hibát jelzett. A hozzáférést a Playful Sparkle Hide Login WP-CLI-n keresztüli kikapcsolásával állíthatod helyre."
-
-#: classes/plugin.php:937
-msgid "Please upgrade to the latest version of WordPress to activate"
-msgstr "A bővítmény aktiválásához frissítsd a WordPress-t a legújabb verzióra."
-
-#: classes/plugin.php:945
-msgid "Playful Sparkle Hide Login could not be activated because Rename wp-login.php is active. Deactivate the conflicting plugin to use Playful Sparkle Hide Login."
-msgstr "A Playful Sparkle Hide Login nem aktiválható, mert a Rename wp-login.php bővítmény aktív. A Playful Sparkle Hide Login használatához kapcsold ki az ütköző bővítményt."
-
-#: classes/plugin.php:1048
-msgid "A secure login URL could not be generated because the system random number generator is unavailable. Please check the server PHP environment before activating this plugin."
-msgstr "Nem sikerült biztonságos bejelentkezési URL-t létrehozni, mert a rendszer véletlenszám-generátora nem érhető el. A bővítmény aktiválása előtt ellenőrizd a szerver PHP-környezetét."
-
-#: classes/plugin.php:1073
-msgid "Set the network-wide default login URL and the URL used as a decoy for blocked requests. Individual sites can override the login URL in their own settings."
-msgstr "Állítsd be a teljes hálózatra érvényes alapértelmezett bejelentkezési URL-t, valamint a blokkolt kérésekhez használt álcázó célcímet. Az egyes webhelyek saját beállításaikban felülírhatják a bejelentkezési URL-t."
-
-#: classes/plugin.php:1076
-msgid "Network-wide login URL"
-msgstr "Hálózatszintű bejelentkezési URL"
-
-#: classes/plugin.php:1088
-#: classes/plugin.php:1162
-msgid "Redirection URL"
-msgstr "Átirányítási URL"
-
-#: classes/plugin.php:1091
-#: classes/plugin.php:1309
-msgid "Redirection URL destination"
-msgstr "Átirányítás célcíme"
-
-#: classes/plugin.php:1094
-#: classes/plugin.php:1312
-msgid "Homepage"
-msgstr "Főoldal"
-
-#: classes/plugin.php:1099
-#: classes/plugin.php:1317
-msgid "Custom:"
-msgstr "Egyéni:"
-
-#: classes/plugin.php:1101
-#: classes/plugin.php:1319
-msgid "Custom redirection URL slug"
-msgstr "Egyéni átirányítási URL-útvonal"
-
-#: classes/plugin.php:1138
-msgid "The network login URL and redirection URL must be valid, distinct path segments. Existing settings were preserved."
-msgstr "A hálózati bejelentkezési URL-nek és az átirányítási URL-nek érvényes, egymástól különböző útvonalnak kell lennie. A meglévő beállításokat változatlanul hagytuk."
-
-#: classes/plugin.php:1154
-msgid "Login URL"
-msgstr "Bejelentkezési URL"
-
-#: classes/plugin.php:1180
-msgid "Choose a private login URL and a separate destination for visitors who request the default WordPress login or admin endpoints while logged out. Keep the login URL bookmarked."
-msgstr "Válassz egy nem nyilvános bejelentkezési URL-t, és adj meg egy külön célcímet azoknak a látogatóknak, akik kijelentkezett állapotban a WordPress alapértelmezett bejelentkezési vagy adminisztrációs végpontjait keresik fel. Mentsd el könyvjelzőként a bejelentkezési URL-t."
-
-#: classes/plugin.php:1192
-msgid "Generate secure suffix"
-msgstr "Biztonságos utótag generálása"
-
-#: classes/plugin.php:1225
-msgid "Caching recommendation"
-msgstr "Gyorsítótárazási javaslat"
-
-#: classes/plugin.php:1228
-msgid "Exclude each site’s private login URL from page caching at every cache layer, including cache plugins, hosting or server caches, reverse proxies, and CDNs."
-msgstr "Zárd ki az egyes webhelyek nem nyilvános bejelentkezési URL-jét az oldalgyorsítótárazásból minden rétegen, beleértve a gyorsítótár-bővítményeket, a tárhely- és szerveroldali gyorsítótárakat, a fordított proxykat és a CDN-eket."
-
-#: classes/plugin.php:1230
-msgid "Exclude this private login URL from page caching at every cache layer, including cache plugins, hosting or server caches, reverse proxies, and CDNs."
-msgstr "Zárd ki ezt a nem nyilvános bejelentkezési URL-t az oldalgyorsítótárazásból minden rétegen, beleértve a gyorsítótár-bővítményeket, a tárhely- és szerveroldali gyorsítótárakat, a fordított proxykat és a CDN-eket."
-
-#: classes/plugin.php:1236
-msgid "Login URL path to exclude:"
-msgstr "A gyorsítótárazásból kizárandó bejelentkezési URL-útvonal:"
-
-#: classes/plugin.php:1242
-msgid "In WP Rocket, add the path under Cache → Never Cache URL(s). Custom login URLs are not excluded automatically."
-msgstr "A WP Rocketben add hozzá az útvonalat a Cache → URL-ek soha ne legyenek gyorsítótárazva beállításnál. Az egyéni bejelentkezési URL-ek kizárása nem történik meg automatikusan."
-
-#. translators: 1: WP-CLI recovery command, 2: --network command-line option.
-#: classes/plugin.php:1259
-#, php-format
-msgid "Recovery: if you lose this URL, run the WP-CLI command %1$s to restore the standard WordPress login route. Use %2$s for a network-activated multisite installation."
-msgstr "Helyreállítás: ha elveszíted ezt az URL-t, futtasd a %1$s WP-CLI-parancsot a WordPress alapértelmezett bejelentkezési útvonalának visszaállításához. Hálózati szinten aktivált multisite-telepítés esetén használd a %2$s kapcsolót."
-
-#. translators: %s: URL to the WordPress Network Settings page.
-#: classes/plugin.php:1277
-#, php-format
-msgid "To set a network-wide default, go to <a href=\"%s\">Network Settings</a>."
-msgstr "A hálózatszintű alapértelmezés beállításához nyisd meg a <a href=\"%s\">Hálózati beállításokat</a>."
-
-#: classes/plugin.php:1301
-msgid "A cryptographically random, URL-safe suffix is added to the login path automatically on new installations. Generate a new suffix at any time to preserve the current base path, then save the settings."
-msgstr "Új telepítéskor a rendszer automatikusan egy kriptográfiailag véletlenszerű, URL-biztos utótagot ad a bejelentkezési útvonalhoz. Bármikor generálhatsz új utótagot úgy, hogy a jelenlegi alapútvonal megmaradjon, majd mentsd a beállításokat."
-
-#: classes/plugin.php:1302
-msgid "Protect your website by changing the login URL and preventing access to the wp-login.php page and the wp-admin directory to non-connected people."
-msgstr "Védd meg a webhelyedet a bejelentkezési URL megváltoztatásával, és akadályozd meg, hogy a be nem jelentkezett felhasználók hozzáférjenek a wp-login.php oldalhoz és a wp-admin könyvtárhoz."
-
-#: classes/plugin.php:1328
-msgid "Redirect URL when someone tries to access the wp-login.php page and the wp-admin directory while not logged in."
-msgstr "Az az átirányítási célcím, ahová azok kerülnek, akik bejelentkezés nélkül próbálják elérni a wp-login.php oldalt vagy a wp-admin könyvtárat."
-
-#. translators: 1: Login URL; 2: Human-readable login URL.
-#: classes/plugin.php:1345
-#, php-format
-msgid "Your login page is now here: <strong><a href=\"%1$s\">%2$s</a></strong>. Bookmark this page!"
-msgstr "A bejelentkezési oldalad mostantól itt érhető el: <strong><a href=\"%1$s\">%2$s</a></strong>. Tedd könyvjelzőbe ezt az oldalt!"
-
-#: classes/plugin.php:1362
-#: classes/plugin.php:1366
-msgid "Settings"
-msgstr "Beállítások"
-
-#: classes/plugin.php:1470
-msgid "This has been disabled"
-msgstr "Ez a funkció le lett tiltva."
-
-#: classes/plugin.php:1800
-msgid "Configure your private login URL and decoy destination in the General Settings section."
-msgstr "A nem nyilvános bejelentkezési URL-t és az álcázó célcímet az Általános beállítások részben konfigurálhatod."
-
-#: classes/plugin.php:1801
-msgid "Open login settings"
-msgstr "Bejelentkezési beállítások megnyitása"
-
-#: classes/plugin.php:1926
+#: classes/diagnostics.php:129
+#: classes/plugin.php:1930
 msgid "Your session has expired. Reload this page and try again."
 msgstr "A munkameneted lejárt. Töltsd újra az oldalt, majd próbáld meg ismét."
 
-#: classes/plugin.php:1934
+#: classes/diagnostics.php:140
+msgid "You are not allowed to run diagnostics."
+msgstr "Nincs jogosultságod a diagnosztika futtatásához."
+
+#: classes/diagnostics.php:209
+msgid "The diagnostic could not be completed. Try again."
+msgstr "A diagnosztika nem fejeződött be. Próbáld meg újra."
+
+#: classes/diagnostics.php:210
+msgid "The server returned an invalid response."
+msgstr "A szerver érvénytelen választ küldött."
+
+#: classes/diagnostics.php:211
+msgid "Scan cancelled."
+msgstr "A vizsgálat megszakítva."
+
+#: classes/diagnostics.php:212
+msgid "No references were found in the scanned content."
+msgstr "A vizsgált tartalomban nem található hivatkozás."
+
+#: classes/diagnostics.php:213
+#: classes/diagnostics.php:259
+#: classes/diagnostics.php:279
+#: classes/diagnostics.php:295
+msgid "No scan has been run."
+msgstr "Még nem futott vizsgálat."
+
+#: classes/diagnostics.php:228
+msgid "You do not have permission to access this page."
+msgstr "Nincs jogosultságod az oldal megtekintéséhez."
+
+#: classes/diagnostics.php:241
+msgid "Run on-demand diagnostic tools for login routing, public login URL exposure and cache configuration."
+msgstr "Futtass igény szerinti diagnosztikai eszközöket a bejelentkezési útvonalak, a nyilvánosan látható bejelentkezési URL-ek és a gyorsítótár beállításainak ellenőrzéséhez."
+
+#: classes/diagnostics.php:242
+msgid "Diagnostic categories"
+msgstr "Diagnosztikai kategóriák"
+
+#: classes/diagnostics.php:243
+#: classes/diagnostics.php:250
+msgid "Login Route Health Check"
+msgstr "Bejelentkezési útvonal állapotellenőrzése"
+
+#: classes/diagnostics.php:244
+#: classes/diagnostics.php:266
+msgid "Login URL Exposure Scanner"
+msgstr "Bejelentkezési URL-ek láthatóságának vizsgálata"
+
+#: classes/diagnostics.php:245
+#: classes/diagnostics.php:286
+msgid "Cache Diagnostics"
+msgstr "Gyorsítótár-diagnosztika"
+
+#: classes/diagnostics.php:251
+msgid "Checks the private login route, default login endpoint, administration endpoint, recovery URL, logout URL and redirect-loop safety."
+msgstr "Ellenőrzi a privát bejelentkezési útvonalat, az alapértelmezett bejelentkezési végpontot, az adminisztrációs végpontot, a helyreállítási URL-t, a kijelentkezési URL-t és az átirányítási hurkok elleni védelmet."
+
+#: classes/diagnostics.php:253
+#: classes/diagnostics.php:272
+#: classes/diagnostics.php:289
+msgid "Scan"
+msgstr "Vizsgálat"
+
+#: classes/diagnostics.php:258
+msgid "Check"
+msgstr "Ellenőrzés"
+
+#: classes/diagnostics.php:258
+#: classes/diagnostics.php:294
+msgid "Status"
+msgstr "Állapot"
+
+#: classes/diagnostics.php:258
+msgid "Result"
+msgstr "Eredmény"
+
+#: classes/diagnostics.php:258
+#: classes/diagnostics.php:278
+msgid "Details"
+msgstr "Részletek"
+
+#: classes/diagnostics.php:267
+msgid "Searches public content, menus and active widgets for default or configured private login URL references."
+msgstr "Átkutatja a nyilvános tartalmakat, menüket és aktív widgeteket az alapértelmezett vagy beállított privát bejelentkezési URL-re mutató hivatkozások után."
+
+#: classes/diagnostics.php:269
+msgid "Inspect rendered homepage and a bounded sample of public URLs"
+msgstr "A megjelenített kezdőlap és a nyilvános URL-ek korlátozott mintájának ellenőrzése"
+
+#: classes/diagnostics.php:273
+msgid "Cancel"
+msgstr "Mégse"
+
+#: classes/diagnostics.php:278
+msgid "Location"
+msgstr "Hely"
+
+#: classes/diagnostics.php:278
+msgid "Type"
+msgstr "Típus"
+
+#: classes/diagnostics.php:278
+msgid "Finding"
+msgstr "Megállapítás"
+
+#: classes/diagnostics.php:278
+msgid "Action"
+msgstr "Művelet"
+
+#: classes/diagnostics.php:287
+msgid "Makes two bounded, unauthenticated requests to the private login endpoint and compares recognizable cache headers."
+msgstr "Két korlátozott számú, hitelesítés nélküli kérést küld a privát bejelentkezési végpontra, majd összehasonlítja a felismerhető gyorsítótár-fejléceket."
+
+#: classes/diagnostics.php:294
+msgid "Endpoint"
+msgstr "Végpont"
+
+#: classes/diagnostics.php:294
+msgid "Indicator"
+msgstr "Jelző"
+
+#: classes/diagnostics.php:294
+msgid "Recommendation"
+msgstr "Javaslat"
+
+#: classes/diagnostics.php:342
+msgid "External redirects are not followed by diagnostics."
+msgstr "A diagnosztika nem követi a külső átirányításokat."
+
+#: classes/diagnostics.php:371
+msgid "The local HTTP request could not be completed."
+msgstr "A helyi HTTP-kérést nem sikerült végrehajtani."
+
+#: classes/diagnostics.php:464
+#: classes/diagnostics.php:466
+#: classes/diagnostics.php:468
+#: classes/diagnostics.php:470
+#: classes/diagnostics.php:472
+msgid "Private login endpoint"
+msgstr "Privát bejelentkezési végpont"
+
+#: classes/diagnostics.php:464
+msgid "The local request could not be completed."
+msgstr "A helyi kérés végrehajtása nem sikerült."
+
+#: classes/diagnostics.php:464
+msgid "Local HTTP restrictions or hosting firewalls can prevent loopback requests."
+msgstr "A helyi HTTP-korlátozások vagy a tárhely tűzfala megakadályozhatja a visszacsatolásos kéréseket."
+
+#: classes/diagnostics.php:466
+msgid "The private endpoint returned an error response."
+msgstr "A privát végpont hibaválaszt küldött."
+
+#: classes/diagnostics.php:466
+#: classes/diagnostics.php:470
+#: classes/diagnostics.php:472
+#: classes/diagnostics.php:489
+#: classes/diagnostics.php:506
+#: classes/diagnostics.php:513
+#, php-format
+msgid "HTTP status: %d"
+msgstr "HTTP-állapot: %d"
+
+#: classes/diagnostics.php:468
+msgid "The private endpoint redirects before serving a login form."
+msgstr "A privát végpont még a bejelentkezési űrlap megjelenítése előtt átirányít."
+
+#: classes/diagnostics.php:468
+msgid "Unexpected redirects may indicate routing or security-rule conflicts."
+msgstr "A váratlan átirányítások útválasztási vagy biztonsági szabályok közötti ütközésre utalhatnak."
+
+#: classes/diagnostics.php:470
+msgid "The private endpoint serves a login form."
+msgstr "A privát végpont bejelentkezési űrlapot jelenít meg."
+
+#: classes/diagnostics.php:472
+msgid "The response did not contain recognizable login-form markup."
+msgstr "A válaszban nem található felismerhető bejelentkezési űrlapjelölés."
+
+#: classes/diagnostics.php:476
+#: classes/diagnostics.php:489
+msgid "Default login endpoint"
+msgstr "Alapértelmezett bejelentkezési végpont"
+
+#: classes/diagnostics.php:476
+#: classes/diagnostics.php:493
+msgid "The loopback request was unavailable."
+msgstr "A visszacsatolásos kérés nem volt elérhető."
+
+#: classes/diagnostics.php:476
+#: classes/diagnostics.php:493
+msgid "No conclusion was drawn from a request failure."
+msgstr "A sikertelen kérés alapján nem vontunk le következtetést."
+
+#: classes/diagnostics.php:481
+msgid "The default endpoint served a normal login form."
+msgstr "Az alapértelmezett végpont hagyományos bejelentkezési űrlapot jelenített meg."
+
+#: classes/diagnostics.php:484
+msgid "The default endpoint was blocked or redirected according to the configured route."
+msgstr "Az alapértelmezett végpontot a beállított útvonalnak megfelelően blokkolta a rendszer vagy átirányítás történt."
+
+#: classes/diagnostics.php:487
+msgid "The default endpoint did not expose a login form, but its final routing was not conclusive."
+msgstr "Az alapértelmezett végpont nem tett elérhetővé bejelentkezési űrlapot, de a végső útválasztás nem volt egyértelmű."
+
+#: classes/diagnostics.php:493
+#: classes/diagnostics.php:506
+msgid "Administration endpoint"
+msgstr "Adminisztrációs végpont"
+
+#: classes/diagnostics.php:498
+msgid "The administration endpoint redirected to a same-origin destination."
+msgstr "Az adminisztrációs végpont azonos eredetű célra irányított át."
+
+#: classes/diagnostics.php:501
+msgid "The administration endpoint redirected outside the configured origin."
+msgstr "Az adminisztrációs végpont a beállított eredeten kívüli címre irányított át."
+
+#: classes/diagnostics.php:504
+msgid "No redirect was observed for the unauthenticated administration request."
+msgstr "A hitelesítés nélküli adminisztrációs kérésnél nem észleltünk átirányítást."
+
+#: classes/diagnostics.php:510
+#: classes/diagnostics.php:513
+msgid "Password recovery"
+msgstr "Jelszó-helyreállítás"
+
+#: classes/diagnostics.php:510
+msgid "The recovery endpoint could not be requested."
+msgstr "A helyreállítási végpontot nem sikerült elérni."
+
+#: classes/diagnostics.php:510
+msgid "No password recovery action was submitted."
+msgstr "Nem történt jelszó-helyreállítási művelet."
+
+#: classes/diagnostics.php:513
+msgid "The generated recovery GET endpoint was accessible or returned a site-level response."
+msgstr "A létrehozott helyreállítási GET-végpont elérhető volt, vagy a webhely szintjén adott választ."
+
+#: classes/diagnostics.php:517
+#: classes/diagnostics.php:519
+msgid "Logout integration"
+msgstr "Kijelentkezési integráció"
+
+#: classes/diagnostics.php:517
+msgid "A logout URL was generated without executing logout."
+msgstr "Létrejött a kijelentkezési URL, de a kijelentkeztetés nem történt meg."
+
+#: classes/diagnostics.php:517
+msgid "The current administrator session was not invalidated."
+msgstr "Az aktuális rendszergazdai munkamenetet nem érvénytelenítettük."
+
+#: classes/diagnostics.php:519
+msgid "The generated logout URL was outside the current site origin."
+msgstr "A létrehozott kijelentkezési URL a jelenlegi webhely eredetén kívülre mutatott."
+
+#: classes/diagnostics.php:519
+msgid "External logout destinations are rejected."
+msgstr "A külső kijelentkezési célcímeket a rendszer elutasítja."
+
+#: classes/diagnostics.php:524
+msgid "Redirect-loop check"
+msgstr "Átirányítási hurok ellenőrzése"
+
+#: classes/diagnostics.php:526
+msgid "Repeated route values were detected."
+msgstr "Ismétlődő útvonalértékeket észleltünk."
+
+#: classes/diagnostics.php:526
+msgid "No repeated private, decoy or login route was detected."
+msgstr "Nem észleltünk ismétlődő privát, megtévesztő vagy bejelentkezési útvonalat."
+
+#: classes/diagnostics.php:528
+#, php-format
+msgid "Repeated route: %s"
+msgstr "Ismétlődő útvonal: %s"
+
+#: classes/diagnostics.php:529
+msgid "Intentional homepage or decoy repetitions are not treated as loops. Redirect depth is limited and external hosts are not followed."
+msgstr "A kezdőlap vagy a megtévesztő útvonal szándékos ismétlődése nem számít huroknak. Az átirányítások mélysége korlátozott, a külső hosztokat pedig a rendszer nem követi."
+
+#: classes/diagnostics.php:691
+msgid "A navigation menu item URL contains a login endpoint reference."
+msgstr "A navigációs menü egyik elemének URL-je bejelentkezési végpontra mutató hivatkozást tartalmaz."
+
+#: classes/diagnostics.php:755
+msgid "An active widget configuration contains a login endpoint reference."
+msgstr "Egy aktív widget beállítása bejelentkezési végpontra mutató hivatkozást tartalmaz."
+
+#: classes/diagnostics.php:899
+msgid "The private login endpoint appears to return cache HIT data. Exclude this endpoint from page caching and CDNs."
+msgstr "Úgy tűnik, hogy a privát bejelentkezési végpont gyorsítótárból (HIT) szolgáltat adatokat. Zárd ki ezt a végpontot az oldalgyorsítótárazásból és a CDN-ekből."
+
+#: classes/diagnostics.php:905
+msgid "Verify that this cache status does not allow public caching of authentication responses."
+msgstr "Ellenőrizd, hogy ez a gyorsítótár-állapot nem teszi-e lehetővé a hitelesítési válaszok nyilvános gyorsítótárazását."
+
+#: classes/diagnostics.php:915
+msgid "A positive Age header suggests cached content; compare this result with the cache plugin and hosting configuration."
+msgstr "A pozitív Age fejléc gyorsítótárazott tartalomra utal. Hasonlítsd össze az eredményt a gyorsítótár-bővítmény és a tárhely beállításaival."
+
+#: classes/diagnostics.php:923
+msgid "Cache-Control is missing"
+msgstr "Hiányzik a Cache-Control fejléc"
+
+#: classes/diagnostics.php:925
+msgid "Missing cache headers do not prove uncached behaviour. Add a no-store policy for the private login route if supported by your cache layer."
+msgstr "A gyorsítótár-fejlécek hiánya nem bizonyítja, hogy a tartalom nincs gyorsítótárazva. Ha a gyorsítótárazási réteg támogatja, állíts be no-store irányelvet a privát bejelentkezési útvonalhoz."
+
+#: classes/diagnostics.php:933
+msgid "Publicly cacheable directives may permit authentication responses to be cached. Exclude the private login endpoint."
+msgstr "A nyilvános gyorsítótárazást engedélyező irányelvek lehetővé tehetik a hitelesítési válaszok tárolását. Zárd ki a privát bejelentkezési végpontot."
+
+#: classes/diagnostics.php:939
+msgid "The response requests no storage. Keep the private login route excluded as a defense in depth."
+msgstr "A válasz megtiltja a tárolást. További védelmi intézkedésként továbbra is zárd ki a privát bejelentkezési útvonalat a gyorsítótárazásból."
+
+#: classes/diagnostics.php:945
+msgid "The directives do not clearly allow or forbid caching. Review the cache plugin, proxy and CDN rules."
+msgstr "Az irányelvek nem engedélyezik és nem is tiltják egyértelműen a gyorsítótárazást. Ellenőrizd a gyorsítótár-bővítmény, a proxy és a CDN szabályait."
+
+#: classes/diagnostics.php:955
+msgid "Vary varies cached variants, but it does not by itself prevent caching of authentication responses."
+msgstr "A Vary fejléc a gyorsítótárazott változatokat különbözteti meg, de önmagában nem akadályozza meg a hitelesítési válaszok tárolását."
+
+#: classes/diagnostics.php:963
+msgid "A no-cache pragma was observed. Verify it is also enforced by intermediaries."
+msgstr "no-cache pragma irányelvet észleltünk. Ellenőrizd, hogy a köztes rendszerek is érvényesítik-e."
+
+#: classes/diagnostics.php:971
+msgid "Entity tags indicate cache validation may occur. Exclude login routes from public caches."
+msgstr "Az entitáscímkék arra utalnak, hogy gyorsítótár-érvényesítés történhet. Zárd ki a bejelentkezési útvonalakat a nyilvános gyorsítótárakból."
+
+#: classes/diagnostics.php:982
+msgid "The Expires date is already in the past, which normally marks the response as stale rather than fresh."
+msgstr "Az Expires dátum már a múltban van, ami általában azt jelenti, hogy a válasz lejárt, nem pedig friss."
+
+#: classes/diagnostics.php:988
+msgid "The Expires date is in the future. Verify that this authentication endpoint is excluded from cache freshness rules."
+msgstr "Az Expires dátum a jövőben van. Ellenőrizd, hogy ez a hitelesítési végpont ki van-e zárva a gyorsítótár frissességi szabályai alól."
+
+#: classes/diagnostics.php:994
+msgid "The Expires value could not be parsed as a valid HTTP date."
+msgstr "Az Expires értékét nem sikerült érvényes HTTP-dátumként feldolgozni."
+
+#: classes/diagnostics.php:1001
+msgid "Inconsistent Cache-Control between requests"
+msgstr "Eltérő Cache-Control értékek a kérések között"
+
+#: classes/diagnostics.php:1003
+msgid "Two bounded requests produced different cache-control values. Investigate proxy or cache-layer behavior."
+msgstr "Két korlátozott kérés eltérő Cache-Control értékeket adott. Vizsgáld meg a proxy vagy a gyorsítótárazási réteg működését."
+
+#: classes/diagnostics.php:1028
+msgid "Loopback request unavailable"
+msgstr "A visszacsatolásos kérés nem érhető el"
+
+#: classes/diagnostics.php:1030
+msgid "The local HTTP request could not be completed. Hosting firewalls or WordPress HTTP restrictions may block loopback tests."
+msgstr "A helyi HTTP-kérést nem sikerült végrehajtani. A tárhely tűzfala vagy a WordPress HTTP-korlátozásai blokkolhatják a visszacsatolásos teszteket."
+
+#: classes/diagnostics.php:1041
+msgid "Detected cache software: "
+msgstr "Észlelt gyorsítótárazó szoftver: "
+
+#: classes/diagnostics.php:1043
+msgid "Detection does not prove that the private endpoint is cached. Exclude its exact path and POST authentication requests in the cache plugin, CDN and reverse proxy."
+msgstr "Az észlelés nem bizonyítja, hogy a privát végpont gyorsítótárazva van. Zárd ki a pontos útvonalát és a POST-alapú hitelesítési kéréseket a gyorsítótár-bővítményben, a CDN-en és a fordított proxyn."
+
+#: classes/diagnostics.php:1047
+msgid "No recognized active cache plugin detected"
+msgstr "Nem található ismert aktív gyorsítótár-bővítmény"
+
+#: classes/diagnostics.php:1049
+msgid "No recognized WordPress cache plugin is active. This result does not indicate caching; it only means server, reverse-proxy or CDN settings must be checked separately."
+msgstr "Nincs aktív, ismert WordPress gyorsítótár-bővítmény. Ez az eredmény nem jelenti azt, hogy nincs gyorsítótárazás, csupán azt, hogy a szerver, a fordított proxy vagy a CDN beállításait külön kell ellenőrizni."
+
+#: classes/plugin.php:659
+msgid "Enter a valid login URL slug that is not reserved or the same as the redirection URL."
+msgstr "Adj meg egy érvényes bejelentkezési URL-útvonalat, amely nincs fenntartva, és nem egyezik meg az átirányítási URL útvonalával."
+
+#: classes/plugin.php:688
+msgid "Enter a valid redirection URL slug that differs from the login URL."
+msgstr "Adj meg egy érvényes átirányítási URL-útvonalat, amely különbözik a bejelentkezési URL útvonalától."
+
+#: classes/plugin.php:822
+msgid "A secure login URL is unavailable because the system random number generator failed. Restore access with WP-CLI by deactivating Playful Sparkle Hide Login."
+msgstr "A biztonságos bejelentkezési URL nem érhető el, mert a rendszer véletlenszám-generátora hibát jelzett. A hozzáférés helyreállításához tiltsd le a Playful Sparkle Hide Login bővítményt a WP-CLI használatával."
+
+#: classes/plugin.php:939
+msgid "Please upgrade to the latest version of WordPress to activate"
+msgstr "A bővítmény aktiválásához frissítsd a WordPress rendszert a legújabb verzióra."
+
+#: classes/plugin.php:947
+msgid "Playful Sparkle Hide Login could not be activated because Rename wp-login.php is active. Deactivate the conflicting plugin to use Playful Sparkle Hide Login."
+msgstr "A Playful Sparkle Hide Login nem aktiválható, mert a Rename wp-login.php bővítmény aktív. A Playful Sparkle Hide Login használatához tiltsd le az ütköző bővítményt."
+
+#: classes/plugin.php:1050
+msgid "A secure login URL could not be generated because the system random number generator is unavailable. Please check the server PHP environment before activating this plugin."
+msgstr "Nem sikerült biztonságos bejelentkezési URL-t létrehozni, mert a rendszer véletlenszám-generátora nem érhető el. A bővítmény aktiválása előtt ellenőrizd a szerver PHP-környezetét."
+
+#: classes/plugin.php:1075
+msgid "Set the network-wide default login URL and the URL used as a decoy for blocked requests. Individual sites can override the login URL in their own settings."
+msgstr "Állítsd be a teljes hálózatra érvényes alapértelmezett bejelentkezési URL-t, valamint azt az URL-t, amelyre a blokkolt kérések átirányulnak. Az egyes webhelyek saját beállításaikban felülbírálhatják a bejelentkezési URL-t."
+
+#: classes/plugin.php:1078
+msgid "Network-wide login URL"
+msgstr "Hálózatszintű bejelentkezési URL"
+
+#: classes/plugin.php:1090
+#: classes/plugin.php:1164
+msgid "Redirection URL"
+msgstr "Átirányítási URL"
+
+#: classes/plugin.php:1093
+#: classes/plugin.php:1311
+msgid "Redirection URL destination"
+msgstr "Az átirányítási URL célja"
+
+#: classes/plugin.php:1096
+#: classes/plugin.php:1314
+msgid "Homepage"
+msgstr "Kezdőlap"
+
+#: classes/plugin.php:1101
+#: classes/plugin.php:1319
+msgid "Custom:"
+msgstr "Egyéni:"
+
+#: classes/plugin.php:1103
+#: classes/plugin.php:1321
+msgid "Custom redirection URL slug"
+msgstr "Egyéni átirányítási URL-útvonal"
+
+#: classes/plugin.php:1140
+msgid "The network login URL and redirection URL must be valid, distinct path segments. Existing settings were preserved."
+msgstr "A hálózatszintű bejelentkezési URL-nek és az átirányítási URL-nek érvényes, egymástól különböző útvonalszegmensnek kell lennie. A meglévő beállításokat megőriztük."
+
+#: classes/plugin.php:1156
+msgid "Login URL"
+msgstr "Bejelentkezési URL"
+
+#: classes/plugin.php:1182
+msgid "Choose a private login URL and a separate destination for visitors who request the default WordPress login or admin endpoints while logged out. Keep the login URL bookmarked."
+msgstr "Válassz privát bejelentkezési URL-t, valamint külön célcímet azoknak a látogatóknak, akik kijelentkezett állapotban a WordPress alapértelmezett bejelentkezési vagy adminisztrációs végpontját próbálják megnyitni. Mentsd el könyvjelzőként a bejelentkezési URL-t."
+
+#: classes/plugin.php:1194
+msgid "Generate secure suffix"
+msgstr "Biztonságos utótag generálása"
+
+#: classes/plugin.php:1227
+msgid "Caching recommendation"
+msgstr "Gyorsítótárazási javaslat"
+
+#: classes/plugin.php:1230
+msgid "Exclude each site’s private login URL from page caching at every cache layer, including cache plugins, hosting or server caches, reverse proxies, and CDNs."
+msgstr "Zárd ki az egyes webhelyek privát bejelentkezési URL-jét az oldalgyorsítótárazásból minden gyorsítótárazási rétegen, beleértve a bővítményeket, a tárhely- vagy szerveroldali gyorsítótárakat, a fordított proxykat és a CDN-eket."
+
+#: classes/plugin.php:1232
+msgid "Exclude this private login URL from page caching at every cache layer, including cache plugins, hosting or server caches, reverse proxies, and CDNs."
+msgstr "Zárd ki ezt a privát bejelentkezési URL-t az oldalgyorsítótárazásból minden gyorsítótárazási rétegen, beleértve a bővítményeket, a tárhely- vagy szerveroldali gyorsítótárakat, a fordított proxykat és a CDN-eket."
+
+#: classes/plugin.php:1238
+msgid "Login URL path to exclude:"
+msgstr "A gyorsítótárazásból kizárandó bejelentkezési URL útvonala:"
+
+#: classes/plugin.php:1244
+msgid "In WP Rocket, add the path under Cache → Never Cache URL(s). Custom login URLs are not excluded automatically."
+msgstr "A WP Rocket bővítményben add hozzá az útvonalat a Gyorsítótár → Soha ne gyorsítótárazza ezeket az URL-eket résznél. Az egyéni bejelentkezési URL-ek kizárása nem történik meg automatikusan."
+
+#. translators: 1: WP-CLI recovery command, 2: --network command-line option.
+#: classes/plugin.php:1261
+#, php-format
+msgid "Recovery: if you lose this URL, run the WP-CLI command %1$s to restore the standard WordPress login route. Use %2$s for a network-activated multisite installation."
+msgstr "Helyreállítás: ha elveszíted ezt az URL-t, futtasd a %1$s WP-CLI-parancsot a WordPress alapértelmezett bejelentkezési útvonalának visszaállításához. Hálózati szinten aktivált Multisite-telepítés esetén használd a %2$s kapcsolót."
+
+#. translators: %s: URL to the WordPress Network Settings page.
+#: classes/plugin.php:1279
+#, php-format
+msgid "To set a network-wide default, go to <a href=\"%s\">Network Settings</a>."
+msgstr "A hálózatszintű alapértelmezés beállításához nyisd meg a <a href=\"%s\">Hálózati beállítások</a> oldalt."
+
+#: classes/plugin.php:1303
+msgid "A cryptographically random, URL-safe suffix is added to the login path automatically on new installations. Generate a new suffix at any time to preserve the current base path, then save the settings."
+msgstr "Új telepítéskor a rendszer automatikusan kriptográfiailag véletlenszerű, URL-biztos utótagot ad a bejelentkezési útvonalhoz. Bármikor létrehozhatsz új utótagot a jelenlegi alapútvonal megtartásával, majd mentsd el a beállításokat."
+
+#: classes/plugin.php:1304
+msgid "Protect your website by changing the login URL and preventing access to the wp-login.php page and the wp-admin directory to non-connected people."
+msgstr "Védd meg a webhelyedet a bejelentkezési URL módosításával, és akadályozd meg, hogy a be nem jelentkezett látogatók hozzáférjenek a wp-login.php oldalhoz és a wp-admin könyvtárhoz."
+
+#: classes/plugin.php:1330
+msgid "Redirect URL when someone tries to access the wp-login.php page and the wp-admin directory while not logged in."
+msgstr "Az az átirányítási URL, amelyre a rendszer akkor irányít, ha valaki bejelentkezés nélkül próbálja megnyitni a wp-login.php oldalt vagy a wp-admin könyvtárat."
+
+#. translators: 1: Login URL; 2: Human-readable login URL.
+#: classes/plugin.php:1347
+#, php-format
+msgid "Your login page is now here: <strong><a href=\"%1$s\">%2$s</a></strong>. Bookmark this page!"
+msgstr "A bejelentkezési oldal új címe: <strong><a href=\"%1$s\">%2$s</a></strong>. Mentsd el ezt az oldalt könyvjelzőként!"
+
+#: classes/plugin.php:1364
+#: classes/plugin.php:1369
+msgid "Settings"
+msgstr "Beállítások"
+
+#: classes/plugin.php:1365
+#: classes/plugin.php:1370
+msgid "Diagnostics"
+msgstr "Diagnosztika"
+
+#: classes/plugin.php:1474
+msgid "This has been disabled"
+msgstr "Ez a funkció le van tiltva."
+
+#: classes/plugin.php:1804
+msgid "Configure your private login URL and decoy destination in the General Settings section."
+msgstr "A privát bejelentkezési URL-t és az átirányítás célcímét az Általános beállítások részben konfigurálhatod."
+
+#: classes/plugin.php:1805
+msgid "Open login settings"
+msgstr "Bejelentkezési beállítások megnyitása"
+
+#: classes/plugin.php:1938
 msgid "You are not allowed to generate a login URL."
-msgstr "Nincs jogosultságod bejelentkezési URL generálásához."
+msgstr "Nincs jogosultságod bejelentkezési URL létrehozásához."
 
-#: classes/plugin.php:1950
+#: classes/plugin.php:1954
 msgid "Enter a valid base path before generating a secure suffix."
-msgstr "A biztonságos utótag generálása előtt adj meg érvényes alapútvonalat."
+msgstr "A biztonságos utótag létrehozása előtt adj meg egy érvényes alapútvonalat."
 
-#: classes/plugin.php:1962
+#: classes/plugin.php:1966
 msgid "The secure random number generator is unavailable. No URL was generated."
-msgstr "A biztonságos véletlenszám-generátor nem érhető el. Nem készült URL."
+msgstr "A biztonságos véletlenszám-generátor nem érhető el. Nem jött létre URL."
 
-#: classes/plugin.php:1965
+#: classes/plugin.php:1969
 msgid "A unique login URL could not be generated. Please try again."
-msgstr "Nem sikerült egyedi bejelentkezési URL-t generálni. Próbáld újra."
+msgstr "Nem sikerült egyedi bejelentkezési URL-t létrehozni. Próbáld meg újra."
 
-#: classes/plugin.php:2021
+#: classes/plugin.php:2025
 msgid "New login suffix generated. Save the settings to apply it."
-msgstr "Elkészült az új bejelentkezési URL-utótag. Az alkalmazásához mentsd a beállításokat."
+msgstr "Új bejelentkezési utótag készült. Az alkalmazásához mentsd el a beállításokat."
 
-#: classes/plugin.php:2022
+#: classes/plugin.php:2026
 msgid "The URL could not be generated. Please try again."
-msgstr "Nem sikerült létrehozni az URL-t. Próbáld újra."
+msgstr "Nem sikerült létrehozni az URL-t. Próbáld meg újra."
 
-#: classes/plugin.php:2023
+#: classes/plugin.php:2027
 msgid "The server returned an empty or invalid response. Reload this page and try again."
-msgstr "A szerver üres vagy érvénytelen választ adott. Töltsd újra az oldalt, majd próbáld meg ismét."
+msgstr "A szerver üres vagy érvénytelen választ küldött. Töltsd újra az oldalt, majd próbáld meg ismét."
 
-#: classes/plugin.php:2072
+#: classes/plugin.php:2076
 msgid "Dismiss this notice."
 msgstr "Értesítés bezárása."
 
-#: classes/plugin.php:2086
+#: classes/plugin.php:2090
 msgid "Playful Sparkle Hide Login: if the “Users must be registered and logged in to comment” option is enabled, the login link in the comment form cannot be hidden."
-msgstr "Playful Sparkle Hide Login: ha engedélyezve van a „A hozzászóláshoz a felhasználóknak regisztrálniuk kell, és be kell jelentkezniük” lehetőség, a hozzászólási űrlapon nem rejthető el a bejelentkezési hivatkozás."
+msgstr "Playful Sparkle Hide Login: ha be van kapcsolva a „Csak regisztrált és bejelentkezett felhasználók szólhatnak hozzá” beállítás, a hozzászólási űrlapon megjelenő bejelentkezési hivatkozás nem rejthető el."
 
-#: classes/plugin.php:2121
+#: classes/plugin.php:2125
 msgid "Dashboard"
 msgstr "Vezérlőpult"
 
-#: classes/plugin.php:2145
+#: classes/plugin.php:2149
 msgid "This feature is not enabled."
 msgstr "Ez a funkció nincs engedélyezve."

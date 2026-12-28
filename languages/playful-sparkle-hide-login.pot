@@ -4,11 +4,12 @@ msgid ""
 msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Last-Translator: Playful Sparkle <hello@playfulsparkle.com>\n"
+"Language-Team: Playful Sparkle <hello@playfulsparkle.com>\n"
+"Language: en_GB\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-28T14:58:28+00:00\n"
+"POT-Creation-Date: 2026-12-28T15:21:36+00:00\n"
 "Project-Id-Version: Playful Sparkle Hide Login 1.0.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/playful-sparkle-hide-login\n"
 "X-Domain: playful-sparkle-hide-login\n"
@@ -65,23 +66,26 @@ msgid "You are not allowed to run diagnostics."
 msgstr ""
 
 #: classes/diagnostics.php:209
-msgid "Running diagnostic…"
-msgstr ""
-
-#: classes/diagnostics.php:210
 msgid "The diagnostic could not be completed. Try again."
 msgstr ""
 
-#: classes/diagnostics.php:211
+#: classes/diagnostics.php:210
 msgid "The server returned an invalid response."
 msgstr ""
 
-#: classes/diagnostics.php:212
+#: classes/diagnostics.php:211
 msgid "Scan cancelled."
 msgstr ""
 
-#: classes/diagnostics.php:213
+#: classes/diagnostics.php:212
 msgid "No references were found in the scanned content."
+msgstr ""
+
+#: classes/diagnostics.php:213
+#: classes/diagnostics.php:259
+#: classes/diagnostics.php:279
+#: classes/diagnostics.php:295
+msgid "No scan has been run."
 msgstr ""
 
 #: classes/diagnostics.php:228
@@ -121,10 +125,6 @@ msgstr ""
 msgid "Scan"
 msgstr ""
 
-#: classes/diagnostics.php:256
-msgid "Initiate a scan to check login routing."
-msgstr ""
-
 #: classes/diagnostics.php:258
 msgid "Check"
 msgstr ""
@@ -143,12 +143,6 @@ msgstr ""
 msgid "Details"
 msgstr ""
 
-#: classes/diagnostics.php:259
-#: classes/diagnostics.php:279
-#: classes/diagnostics.php:295
-msgid "No scan has been run."
-msgstr ""
-
 #: classes/diagnostics.php:267
 msgid "Searches public content, menus and active widgets for default or configured private login URL references."
 msgstr ""
@@ -159,10 +153,6 @@ msgstr ""
 
 #: classes/diagnostics.php:273
 msgid "Cancel"
-msgstr ""
-
-#: classes/diagnostics.php:276
-msgid "Initiate a scan to search public content."
 msgstr ""
 
 #: classes/diagnostics.php:278
@@ -183,10 +173,6 @@ msgstr ""
 
 #: classes/diagnostics.php:287
 msgid "Makes two bounded, unauthenticated requests to the private login endpoint and compares recognizable cache headers."
-msgstr ""
-
-#: classes/diagnostics.php:292
-msgid "Initiate a scan to inspect cache behaviour."
 msgstr ""
 
 #: classes/diagnostics.php:294
@@ -410,40 +396,48 @@ msgstr ""
 msgid "Entity tags indicate cache validation may occur. Exclude login routes from public caches."
 msgstr ""
 
-#: classes/diagnostics.php:979
-msgid "An Expires header may establish freshness. Verify that it is not used to cache authentication responses."
+#: classes/diagnostics.php:982
+msgid "The Expires date is already in the past, which normally marks the response as stale rather than fresh."
 msgstr ""
 
-#: classes/diagnostics.php:985
+#: classes/diagnostics.php:988
+msgid "The Expires date is in the future. Verify that this authentication endpoint is excluded from cache freshness rules."
+msgstr ""
+
+#: classes/diagnostics.php:994
+msgid "The Expires value could not be parsed as a valid HTTP date."
+msgstr ""
+
+#: classes/diagnostics.php:1001
 msgid "Inconsistent Cache-Control between requests"
 msgstr ""
 
-#: classes/diagnostics.php:987
+#: classes/diagnostics.php:1003
 msgid "Two bounded requests produced different cache-control values. Investigate proxy or cache-layer behavior."
 msgstr ""
 
-#: classes/diagnostics.php:1012
+#: classes/diagnostics.php:1028
 msgid "Loopback request unavailable"
 msgstr ""
 
-#: classes/diagnostics.php:1014
+#: classes/diagnostics.php:1030
 msgid "The local HTTP request could not be completed. Hosting firewalls or WordPress HTTP restrictions may block loopback tests."
 msgstr ""
 
-#: classes/diagnostics.php:1025
+#: classes/diagnostics.php:1041
 msgid "Detected cache software: "
 msgstr ""
 
-#: classes/diagnostics.php:1027
+#: classes/diagnostics.php:1043
 msgid "Detection does not prove that the private endpoint is cached. Exclude its exact path and POST authentication requests in the cache plugin, CDN and reverse proxy."
 msgstr ""
 
-#: classes/diagnostics.php:1031
+#: classes/diagnostics.php:1047
 msgid "No recognized active cache plugin detected"
 msgstr ""
 
-#: classes/diagnostics.php:1033
-msgid "Check hosting, server, reverse-proxy and CDN cache rules separately. Absence of a recognized plugin is not evidence of no caching."
+#: classes/diagnostics.php:1049
+msgid "No recognized WordPress cache plugin is active. This result does not indicate caching; it only means server, reverse-proxy or CDN settings must be checked separately."
 msgstr ""
 
 #: classes/plugin.php:659
