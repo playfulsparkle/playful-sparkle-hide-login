@@ -23,6 +23,7 @@ class Plugin {
 	 */
 	const OPTION_LOGIN_SLUG = 'playful_sparkle_hide_login_login_slug';
 	const OPTION_REDIRECT_SLUG = 'playful_sparkle_hide_login_redirect_slug';
+	const OPTION_REDIRECT_DESTINATION = 'playful_sparkle_hide_login_redirect_destination';
 	const SETTINGS_SECTION_ID = 'playful_sparkle_hide_login_settings_section';
 	const SETTINGS_NETWORK_ERROR_ID = 'playful_sparkle_hide_login_network';
 	const SETTINGS_ERROR_LOGIN_SLUG = 'invalid_login_slug';
@@ -35,6 +36,7 @@ class Plugin {
 	const DISMISSIBLE_NOTICE_WARNING_COMMENTS = 'playful_sparkle_hide_login_disable_notice_warning_comments';
 	const HTML_LOGIN_SLUG_ID = 'playful-sparkle-hide-login-login-slug';
 	const HTML_REDIRECT_SLUG_ID = 'playful-sparkle-hide-login-redirect-slug';
+	const HTML_REDIRECT_DESTINATION_ID = 'playful-sparkle-hide-login-redirect-destination';
 
 
 
@@ -644,7 +646,11 @@ class Plugin {
 		$login_slug    = $this->get_submitted_slug( self::OPTION_LOGIN_SLUG, $value );
 		$redirect_slug = $this->get_submitted_slug( self::OPTION_REDIRECT_SLUG, $this->get_effective_setting_slug( self::OPTION_REDIRECT_SLUG, '404' ) );
 
-		if ( ! $this->is_valid_settings_pair( $login_slug, $redirect_slug ) ) {
+		$valid_slug = $this->is_submitted_redirect_destination_homepage()
+			? $this->is_valid_login_slug( $login_slug, '' )
+			: $this->is_valid_settings_pair( $login_slug, $redirect_slug );
+
+		if ( ! $valid_slug ) {
 			add_settings_error(
 				self::OPTION_LOGIN_SLUG,
 				self::SETTINGS_ERROR_LOGIN_SLUG,
@@ -668,6 +674,10 @@ class Plugin {
 		$saved_pair    = $this->get_safe_saved_settings_pair();
 		$login_slug    = $this->get_submitted_slug( self::OPTION_LOGIN_SLUG, $this->get_effective_setting_slug( self::OPTION_LOGIN_SLUG, 'login' ) );
 		$redirect_slug = $this->get_submitted_slug( self::OPTION_REDIRECT_SLUG, $value );
+
+		if ( $this->is_submitted_redirect_destination_homepage() ) {
+			return $saved_pair['redirect'];
+		}
 
 		if ( ! $this->is_valid_settings_pair( $login_slug, $redirect_slug ) ) {
 			add_settings_error(
@@ -859,6 +869,34 @@ class Plugin {
 		return '404' === $this->new_login_slug() ? 'not-found' : '404';
 	}
 
+	private function new_redirect_destination() {
+		$destination = $this->get_site_setting_option( self::OPTION_REDIRECT_DESTINATION, false );
+
+		if ( 'homepage' === $destination || 'custom' === $destination ) {
+			return $destination;
+		}
+
+		if ( is_multisite() && is_plugin_active_for_network( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME ) ) {
+			$network_destination = $this->get_network_setting_option( self::OPTION_REDIRECT_DESTINATION, 'custom' );
+			if ( 'homepage' === $network_destination || 'custom' === $network_destination ) {
+				return $network_destination;
+			}
+		}
+
+		return 'custom';
+	}
+
+	public function sanitize_redirect_destination( $value ) {
+		return 'homepage' === $value ? 'homepage' : 'custom';
+	}
+
+	private function is_submitted_redirect_destination_homepage() {
+		$destination = $this->get_post_parameter( self::OPTION_REDIRECT_DESTINATION );
+
+		return is_string( $destination )
+			&& 'homepage' === sanitize_key( $destination );
+	}
+
 	public function new_login_url( $scheme = null, $blog_id = null ) {
 
 		if ( is_multisite() && null !== $blog_id && (int) $blog_id > 0 ) {
@@ -877,6 +915,9 @@ class Plugin {
 	}
 
 	public function new_redirect_url( $scheme = null ) {
+		if ( 'homepage' === $this->new_redirect_destination() ) {
+			return home_url( '/', $scheme );
+		}
 
 		if ( get_option( 'permalink_structure' ) ) {
 
@@ -1018,14 +1059,17 @@ class Plugin {
 
 		$network_login_slug    = $this->normalize_slug( $this->get_network_setting_option( self::OPTION_LOGIN_SLUG, $this->new_login_slug() ) );
 		$network_redirect_slug = $this->normalize_slug( $this->get_network_setting_option( self::OPTION_REDIRECT_SLUG, '404' ) );
+		$network_destination   = $this->sanitize_redirect_destination( $this->get_network_setting_option( self::OPTION_REDIRECT_DESTINATION, 'custom' ) );
 		if ( ! $this->is_valid_settings_pair( $network_login_slug, $network_redirect_slug ) ) {
 			$network_login_slug    = $this->new_login_slug();
 			$network_redirect_slug = '404' === $network_login_slug ? 'not-found' : '404';
 		}
 
-		settings_errors( self::SETTINGS_NETWORK_ERROR_ID );
 		?>
 		<h3><?php esc_html_e( 'Playful Sparkle Hide Login', 'playful-sparkle-hide-login' ); ?></h3>
+		<?php settings_errors( self::SETTINGS_NETWORK_ERROR_ID ); ?>
+		<?php $this->render_recovery_notice(); ?>
+		<?php $this->render_login_cache_notice( true ); ?>
 		<p><?php esc_html_e( 'Set the network-wide default login URL and the URL used as a decoy for blocked requests. Individual sites can override the login URL in their own settings.', 'playful-sparkle-hide-login' ); ?></p>
 		<table class="form-table" role="presentation">
 			<tr>
@@ -1037,13 +1081,28 @@ class Plugin {
 							<?php $this->render_login_slug_generator_controls(); ?>
 						</div>
 						<?php $this->render_login_slug_generator_notice(); ?>
-						<?php $this->render_login_cache_notice( true ); ?>
 					</div>
 				</td>
 			</tr>
 			<tr>
 				<th scope="row"><label for="<?php echo esc_attr( self::HTML_REDIRECT_SLUG_ID ); ?>"><?php esc_html_e( 'Redirection URL', 'playful-sparkle-hide-login' ); ?></label></th>
-				<td><input id="<?php echo esc_attr( self::HTML_REDIRECT_SLUG_ID ); ?>" type="text" name="<?php echo esc_attr( self::OPTION_REDIRECT_SLUG ); ?>" value="<?php echo esc_attr( $network_redirect_slug ); ?>" class="regular-text"></td>
+				<td>
+					<fieldset class="playful-sparkle-hide-login-redirect-options" data-redirect-destination>
+						<legend class="screen-reader-text"><?php esc_html_e( 'Redirection URL destination', 'playful-sparkle-hide-login' ); ?></legend>
+						<label>
+							<input id="<?php echo esc_attr( self::HTML_REDIRECT_DESTINATION_ID ); ?>" name="<?php echo esc_attr( self::OPTION_REDIRECT_DESTINATION ); ?>" type="radio" value="homepage"<?php checked( $network_destination, 'homepage' ); ?>>
+							<span><?php esc_html_e( 'Homepage', 'playful-sparkle-hide-login' ); ?></span>
+						</label>
+						<br>
+						<label>
+							<input name="<?php echo esc_attr( self::OPTION_REDIRECT_DESTINATION ); ?>" type="radio" value="custom"<?php checked( $network_destination, 'custom' ); ?>>
+							<span><?php esc_html_e( 'Custom:', 'playful-sparkle-hide-login' ); ?></span>
+						</label>
+						<label class="screen-reader-text" for="<?php echo esc_attr( self::HTML_REDIRECT_SLUG_ID ); ?>"><?php esc_html_e( 'Custom redirection URL slug', 'playful-sparkle-hide-login' ); ?></label>
+						<code><?php echo esc_html( trailingslashit( home_url() ) . ( get_option( 'permalink_structure' ) ? '' : '?' ) ); ?></code>
+						<input id="<?php echo esc_attr( self::HTML_REDIRECT_SLUG_ID ); ?>" type="text" name="<?php echo esc_attr( self::OPTION_REDIRECT_SLUG ); ?>" value="<?php echo esc_attr( $network_redirect_slug ); ?>" class="regular-text" data-redirect-custom-input<?php disabled( 'homepage', $network_destination ); ?>>
+					</fieldset>
+				</td>
 			</tr>
 		</table>
 		<?php
@@ -1060,10 +1119,16 @@ class Plugin {
 		$redirect_fallback = $this->get_network_setting_option( self::OPTION_REDIRECT_SLUG, '404' );
 		$login_slug        = $this->get_submitted_slug( self::OPTION_LOGIN_SLUG, $login_fallback );
 		$redirect_slug     = $this->get_submitted_slug( self::OPTION_REDIRECT_SLUG, $redirect_fallback );
+		$destination       = isset( $_POST[ self::OPTION_REDIRECT_DESTINATION ] ) && 'homepage' === sanitize_key( wp_unslash( $_POST[ self::OPTION_REDIRECT_DESTINATION ] ) ) ? 'homepage' : 'custom';
 
-		if ( $this->is_valid_settings_pair( $login_slug, $redirect_slug ) ) {
+		$valid_slug = 'homepage' === $destination
+			? $this->is_valid_login_slug( $login_slug, '' )
+			: $this->is_valid_settings_pair( $login_slug, $redirect_slug );
+
+		if ( $valid_slug ) {
 			update_site_option( self::OPTION_LOGIN_SLUG, $login_slug );
 			update_site_option( self::OPTION_REDIRECT_SLUG, $redirect_slug );
+			update_site_option( self::OPTION_REDIRECT_DESTINATION, $destination );
 			return;
 		}
 
@@ -1086,7 +1151,7 @@ class Plugin {
 
 		add_settings_field(
 				self::OPTION_LOGIN_SLUG,
-				'<label for="' . esc_attr( self::HTML_LOGIN_SLUG_ID ) . '">' . esc_html__( 'Login url', 'playful-sparkle-hide-login' ) . '</label>',
+				'<label for="' . esc_attr( self::HTML_LOGIN_SLUG_ID ) . '">' . esc_html__( 'Login URL', 'playful-sparkle-hide-login' ) . '</label>',
 				array( $this, 'login_slug_input' ),
 				'general',
 				self::SETTINGS_SECTION_ID
@@ -1094,7 +1159,7 @@ class Plugin {
 
 		add_settings_field(
 				self::OPTION_REDIRECT_SLUG,
-				'<label for="' . esc_attr( self::HTML_REDIRECT_SLUG_ID ) . '">' . esc_html__( 'Redirection url', 'playful-sparkle-hide-login' ) . '</label>',
+				'<label for="' . esc_attr( self::HTML_REDIRECT_SLUG_ID ) . '">' . esc_html__( 'Redirection URL', 'playful-sparkle-hide-login' ) . '</label>',
 				array( $this, 'redirect_slug_input' ),
 				'general',
 				self::SETTINGS_SECTION_ID
@@ -1102,6 +1167,7 @@ class Plugin {
 
 		register_setting( 'general', self::OPTION_LOGIN_SLUG, array( $this, 'sanitize_login_slug' ) );
 		register_setting( 'general', self::OPTION_REDIRECT_SLUG, array( $this, 'sanitize_redirect_slug' ) );
+		register_setting( 'general', self::OPTION_REDIRECT_DESTINATION, array( $this, 'sanitize_redirect_destination' ) );
 
 
 	}
@@ -1109,38 +1175,11 @@ class Plugin {
 	public function settings_section_description() {
 		?>
 		<div id="playful-sparkle-hide-login-settings">
+			<?php $this->render_recovery_notice(); ?>
+			<?php $this->render_login_cache_notice(); ?>
 			<p><?php esc_html_e( 'Choose a private login URL and a separate destination for visitors who request the default WordPress login or admin endpoints while logged out. Keep the login URL bookmarked.', 'playful-sparkle-hide-login' ); ?></p>
-			<p class="description"><?php esc_html_e( 'Login integrations that use site_url(), network_site_url(), wp_login_url(), or WordPress login and authentication hooks continue through the standard login process. Links that hard-code wp-login.php may need to be updated.', 'playful-sparkle-hide-login' ); ?></p>
-			<p><?php
-			printf(
-				'%s',
-				wp_kses(
-					sprintf(
-						/* translators: 1: WP-CLI recovery command, 2: --network command-line option. */
-						__( 'Recovery: if you lose this URL, run the WP-CLI command %1$s to restore the standard WordPress login route. Use %2$s for a network-activated multisite installation.', 'playful-sparkle-hide-login' ),
-						'<code>' . esc_html( 'wp plugin deactivate playful-sparkle-hide-login' ) . '</code>',
-						'<code>' . esc_html( '--network' ) . '</code>'
-					),
-					array( 'code' => array() )
-				)
-			);
-			?></p>
 		</div>
 		<?php
-
-		if ( is_multisite() && is_super_admin() && is_plugin_active_for_network( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME ) ) {
-			printf(
-				'<p>%s</p>',
-				wp_kses(
-					sprintf(
-						/* translators: %s: URL to the WordPress Network Settings page. */
-						__( 'To set a network-wide default, go to <a href="%s">Network Settings</a>.', 'playful-sparkle-hide-login' ),
-						esc_url( network_admin_url( 'settings.php#playful-sparkle-hide-login-settings' ) )
-					),
-					array( 'a' => array( 'href' => array() ) )
-				)
-			);
-		}
 	}
 
 	/**
@@ -1172,7 +1211,7 @@ class Plugin {
 	 * @param bool $network Whether the notice is rendered for network-wide settings.
 	 * @return void
 	 */
-	private function render_login_cache_notice( $network = false ) {
+	public function render_login_cache_notice( $network = false ) {
 		$login_url = $this->new_login_url();
 		$url_parts = parse_url( $login_url );
 		$cache_path = is_array( $url_parts ) && isset( $url_parts['path'] ) ? $url_parts['path'] : '/';
@@ -1181,7 +1220,7 @@ class Plugin {
 			$cache_path .= '?' . $url_parts['query'];
 		}
 		?>
-		<div class="notice notice-warning inline playful-sparkle-hide-login-cache-notice" role="note">
+		<div class="notice notice-warning inline playful-sparkle-hide-login-cache-notice<?php echo $network ? ' playful-sparkle-hide-login-cache-notice-network' : ''; ?>" role="note">
 			<p>
 				<strong><?php esc_html_e( 'Caching recommendation', 'playful-sparkle-hide-login' ); ?></strong>
 				<?php
@@ -1207,6 +1246,43 @@ class Plugin {
 		<?php
 	}
 
+	public function render_recovery_notice() {
+		?>
+		<div class="notice notice-info inline playful-sparkle-hide-login-recovery-notice" role="note">
+			<p>
+			<?php
+			printf(
+				'%s',
+				wp_kses(
+					sprintf(
+						/* translators: 1: WP-CLI recovery command, 2: --network command-line option. */
+						__( 'Recovery: if you lose this URL, run the WP-CLI command %1$s to restore the standard WordPress login route. Use %2$s for a network-activated multisite installation.', 'playful-sparkle-hide-login' ),
+						'<code>' . esc_html( 'wp plugin deactivate playful-sparkle-hide-login' ) . '</code>',
+						'<code>' . esc_html( '--network' ) . '</code>'
+					),
+					array( 'code' => array() )
+				)
+			);
+			?>
+			</p>
+		</div>
+		<?php
+
+		if ( is_multisite() && is_super_admin() && is_plugin_active_for_network( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME ) ) {
+			printf(
+				'<p>%s</p>',
+				wp_kses(
+					sprintf(
+						/* translators: %s: URL to the WordPress Network Settings page. */
+						__( 'To set a network-wide default, go to <a href="%s">Network Settings</a>.', 'playful-sparkle-hide-login' ),
+						esc_url( network_admin_url( 'settings.php#playful-sparkle-hide-login-settings' ) )
+					),
+					array( 'a' => array( 'href' => array() ) )
+				)
+			);
+		}
+	}
+
 	public function login_slug_input() {
 		$login_slug = $this->new_login_slug();
 		?>
@@ -1220,7 +1296,6 @@ class Plugin {
 				<?php $this->render_login_slug_generator_controls(); ?>
 			</div>
 			<?php $this->render_login_slug_generator_notice(); ?>
-			<?php $this->render_login_cache_notice(); ?>
 		</div>
 		<?php
 		echo '<p class="description">' . esc_html__( 'A cryptographically random, URL-safe suffix is added to the login path automatically on new installations. Generate a new suffix at any time to preserve the current base path, then save the settings.', 'playful-sparkle-hide-login' ) . '</p>';
@@ -1228,15 +1303,27 @@ class Plugin {
 	}
 
 	public function redirect_slug_input() {
-		if ( get_option( 'permalink_structure' ) ) {
-
-			echo '<code>' . esc_html( trailingslashit( home_url() ) ) . '</code> <input id="' . esc_attr( self::HTML_REDIRECT_SLUG_ID ) . '" type="text" name="' . esc_attr( self::OPTION_REDIRECT_SLUG ) . '" value="' . esc_attr( $this->new_redirect_slug() ) . '">' . ( $this->use_trailing_slashes() ? ' <code>/</code>' : '' );
-
-		} else {
-
-			echo '<code>' . esc_html( trailingslashit( home_url() ) ) . '?</code> <input id="' . esc_attr( self::HTML_REDIRECT_SLUG_ID ) . '" type="text" name="' . esc_attr( self::OPTION_REDIRECT_SLUG ) . '" value="' . esc_attr( $this->new_redirect_slug() ) . '">';
-
-		}
+		$destination = $this->new_redirect_destination();
+		?>
+		<fieldset class="playful-sparkle-hide-login-redirect-options" data-redirect-destination>
+			<legend class="screen-reader-text"><?php esc_html_e( 'Redirection URL destination', 'playful-sparkle-hide-login' ); ?></legend>
+			<label>
+				<input id="<?php echo esc_attr( self::HTML_REDIRECT_DESTINATION_ID ); ?>" name="<?php echo esc_attr( self::OPTION_REDIRECT_DESTINATION ); ?>" type="radio" value="homepage"<?php checked( $destination, 'homepage' ); ?>>
+				<span><?php esc_html_e( 'Homepage', 'playful-sparkle-hide-login' ); ?></span>
+			</label>
+			<br>
+			<label>
+				<input name="<?php echo esc_attr( self::OPTION_REDIRECT_DESTINATION ); ?>" type="radio" value="custom"<?php checked( $destination, 'custom' ); ?>>
+				<span><?php esc_html_e( 'Custom:', 'playful-sparkle-hide-login' ); ?></span>
+			</label>
+			<label class="screen-reader-text" for="<?php echo esc_attr( self::HTML_REDIRECT_SLUG_ID ); ?>"><?php esc_html_e( 'Custom redirection URL slug', 'playful-sparkle-hide-login' ); ?></label>
+			<code><?php echo esc_html( trailingslashit( home_url() ) . ( get_option( 'permalink_structure' ) ? '' : '?' ) ); ?></code>
+			<input id="<?php echo esc_attr( self::HTML_REDIRECT_SLUG_ID ); ?>" type="text" name="<?php echo esc_attr( self::OPTION_REDIRECT_SLUG ); ?>" value="<?php echo esc_attr( $this->new_redirect_slug() ); ?>" data-redirect-custom-input<?php disabled( 'homepage', $destination ); ?>>
+			<?php if ( get_option( 'permalink_structure' ) && $this->use_trailing_slashes() ) : ?>
+				<code>/</code>
+			<?php endif; ?>
+		</fieldset>
+		<?php
 
 		echo '<p class="description">' . esc_html__( 'Redirect URL when someone tries to access the wp-login.php page and the wp-admin directory while not logged in.', 'playful-sparkle-hide-login' ) . '</p>';
 	}

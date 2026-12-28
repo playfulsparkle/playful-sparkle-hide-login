@@ -12,6 +12,19 @@ if ( ! function_exists( 'sanitize_title_with_dashes' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wp_unslash' ) ) {
+	function wp_unslash( $value ) {
+		return is_string( $value ) ? stripslashes( $value ) : $value;
+	}
+}
+
+if ( ! function_exists( 'sanitize_key' ) ) {
+	function sanitize_key( $key ) {
+		$key = strtolower( (string) $key );
+		return preg_replace( '/[^a-z0-9_\-]/', '', $key );
+	}
+}
+
 if ( ! class_exists( 'WP' ) ) {
 	class WP {
 		public $public_query_vars = array( 'm', 'p', 'name', 'page_id' );

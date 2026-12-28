@@ -1,56 +1,51 @@
-/*
- * Keep the login URL input, trailing slash, generator button, and spinner
- * on one row.
- */
 .playful-sparkle-hide-login-login-url-field {
 	width: 100%;
 	max-width: 100%;
 	min-width: 0;
 }
 
+.playful-sparkle-hide-login-redirect-options {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.playful-sparkle-hide-login-redirect-options label {
+	margin-right: 8px;
+}
+
+.playful-sparkle-hide-login-redirect-options [data-redirect-custom-input] {
+	max-width: 25em;
+	margin-left: 4px;
+}
+
 .form-table .playful-sparkle-hide-login-login-url-control {
-	display: flex !important;
-	flex-direction: row;
-	flex-wrap: nowrap !important;
-	align-items: center;
-	gap: 8px;
+	display: block;
 	width: 100%;
-	max-width: 100%;
-	min-width: 0;
-	overflow-x: auto;
 }
 
 .playful-sparkle-hide-login-login-url-control > code {
-	flex: 0 1 auto;
-	min-width: 0;
-	max-width: 45%;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	display: inline;
+	overflow-wrap: anywhere;
 }
 
 .playful-sparkle-hide-login-login-url-control > input.regular-text[type="text"] {
-	flex: 1 1 14rem;
-	width: 1%;
-	min-width: 6rem;
-	max-width: 34rem;
-	box-sizing: border-box;
-	margin: 0;
+	width: 25em;
+	max-width: calc(100% - 12em);
+	margin: 0 8px;
+	vertical-align: middle;
 }
 
 .playful-sparkle-hide-login-login-url-control > .button {
-	display: inline-flex;
-	flex: 0 0 auto;
-	align-items: center;
-	justify-content: center;
 	margin: 0;
 	white-space: nowrap;
+	vertical-align: middle;
 }
 
 .playful-sparkle-hide-login-login-url-control > .spinner {
 	float: none;
-	flex: 0 0 20px;
 	margin: 0;
+	vertical-align: middle;
 }
 
 .playful-sparkle-hide-login-generator-message {
@@ -64,19 +59,51 @@
 @media screen and (max-width: 782px) {
 
 	.form-table .playful-sparkle-hide-login-login-url-control {
-		gap: 6px;
+		display: block;
 	}
 
 	.playful-sparkle-hide-login-login-url-control > input.regular-text[type="text"] {
-		flex-basis: 8rem;
-		min-width: 5rem;
+		width: 100%;
+		max-width: 100%;
+		margin: 8px 0;
+	}
+
+	.form-table .playful-sparkle-hide-login-cache-notice {
+		width: 100%;
+		margin-left: 0;
+	}
+
+	.form-table .playful-sparkle-hide-login-recovery-notice {
+		width: 100%;
+		margin: 16px 0 0;
 	}
 }
 
-/* Keep cache guidance compact and readable inside the settings form. */
 .playful-sparkle-hide-login-cache-notice {
 	margin: 8px 0 0;
-	max-width: 760px;
+	max-width: none;
+}
+
+.form-table .playful-sparkle-hide-login-cache-notice {
+	width: calc(100% + 200px);
+	margin-left: -200px;
+	box-sizing: border-box;
+}
+
+.playful-sparkle-hide-login-cache-notice-network {
+	width: 100%;
+	margin-left: 0;
+}
+
+.playful-sparkle-hide-login-recovery-notice {
+	margin: 16px 0 8px;
+	max-width: none;
+	box-sizing: border-box;
+}
+
+.form-table .playful-sparkle-hide-login-recovery-notice {
+	width: calc(100% + 200px);
+	margin: 16px 0 8px -200px;
 }
 
 .playful-sparkle-hide-login-cache-notice code {

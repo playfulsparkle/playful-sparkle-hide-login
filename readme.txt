@@ -9,13 +9,13 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Change the WordPress login URL and route unauthenticated requests to default login and protected admin endpoints to a decoy URL.
+Change the WordPress login URL and route unauthenticated requests to default login and protected admin endpoints to the homepage or a decoy URL.
 
 == Description ==
 
 Playful Sparkle Hide Login changes the public URL of the WordPress login form without renaming or modifying WordPress core files and without adding rewrite rules. It uses WordPress request hooks to route the login form through the configured private URL.
 
-Unauthenticated requests to the default wp-login.php and protected administration endpoints are routed to a separate decoy URL. Requests to the configured private login URL continue through WordPress's normal login processing.
+Unauthenticated requests to the default wp-login.php and protected administration endpoints can be routed to the homepage or to a separate custom decoy URL. Requests to the configured private login URL continue through WordPress's normal login processing.
 
 New installations receive a login- path followed by a 32-character hexadecimal suffix generated from 128 bits of cryptographically secure randomness. Administrators can generate a replacement suffix from the plugin settings screen.
 
@@ -30,7 +30,7 @@ Changing the login URL is an additional obscurity measure. It is not a replaceme
 1. Upload the plugin ZIP through Plugins > Add New Plugin > Upload Plugin.
 2. Activate Playful Sparkle Hide Login.
 3. Open Settings > Playful Sparkle Hide Login.
-4. Review the generated login URL and configure a separate decoy path.
+4. Review the generated login URL and choose whether blocked requests go to the homepage or a custom decoy path.
 5. Use Generate secure suffix to create a replacement login path when required, then save the settings.
 6. Bookmark the complete login URL and exclude it from full-page caching, CDN cache rules, and security rules that would block WordPress authentication requests.
 
@@ -40,9 +40,12 @@ Existing saved login paths are preserved when the plugin is updated. A new insta
 
 The plugin changes the login URL through WordPress request hooks. It does not rename, move, or modify WordPress core files and does not add rewrite rules.
 
-Unauthenticated requests to the default wp-login.php and protected administration endpoints are routed to the configured decoy URL. Requests to the configured private login URL continue through WordPress's normal login processing.
+Unauthenticated requests to the default wp-login.php and protected administration endpoints use the Redirection URL option:
 
-The login path and decoy path must be different. The plugin validates the configured values and uses safe defaults when stored values are malformed.
+Homepage redirects blocked requests to the WordPress homepage.
+Custom redirects blocked requests to the configured decoy path on the site. The login path and custom decoy path must be different.
+
+Requests to the configured private login URL continue through WordPress's normal login processing. The plugin validates custom values and uses safe defaults when stored values are malformed.
 
 == Login Integration Compatibility ==
 
@@ -94,9 +97,9 @@ https://wp-rocket.me/docs/exclude-pages-from-the-cache/
 
 Changing the login URL is an additional obscurity measure. It is not a replacement for strong unique passwords, multi-factor authentication, timely updates, backups, or server-level security controls.
 
-= Keep the login and decoy paths separate =
+= Keep a custom login and decoy path separate =
 
-Do not configure the same path for the private login URL and the decoy destination. The plugin validates the pair to prevent conflicting routes and redirect loops.
+When the Custom redirection option is selected, do not configure the same path for the private login URL and the decoy destination. The plugin validates the pair to prevent conflicting routes and redirect loops. The Homepage option does not require a custom decoy path.
 
 == Known Limitations ==
 

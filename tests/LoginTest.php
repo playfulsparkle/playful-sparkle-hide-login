@@ -64,4 +64,24 @@ final class LoginTest extends TestCase {
 		$this->assertSame( 1, preg_match( '/^[a-f0-9]{32}$/D', $suffix ) );
 		$this->assertSame( 1, preg_match( '/^login-[a-f0-9]{32}$/D', $slug ) );
 	}
+
+	public function test_detects_homepage_destination_from_submission() {
+		$_POST[ Plugin::OPTION_REDIRECT_DESTINATION ] = 'homepage';
+		$this->assertTrue(
+			$this->invoke_plugin_method(
+				'is_submitted_redirect_destination_homepage',
+				array()
+			)
+		);
+
+		$_POST[ Plugin::OPTION_REDIRECT_DESTINATION ] = 'custom';
+		$this->assertFalse(
+			$this->invoke_plugin_method(
+				'is_submitted_redirect_destination_homepage',
+				array()
+			)
+		);
+
+		unset( $_POST[ Plugin::OPTION_REDIRECT_DESTINATION ] );
+	}
 }

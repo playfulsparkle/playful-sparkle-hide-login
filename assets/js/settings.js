@@ -213,4 +213,38 @@
 	}
 
 	document.addEventListener( 'click', handleGenerateClick );
+
+	if ( 'function' !== typeof document.querySelectorAll ) {
+		return;
+	}
+
+	document
+		.querySelectorAll( '[data-redirect-destination]' )
+		.forEach( function ( fieldset ) {
+			const radios = fieldset.querySelectorAll(
+				'input[name][type="radio"]'
+			);
+			const customInput = fieldset.querySelector(
+				'[data-redirect-custom-input]'
+			);
+
+			function updateCustomInput() {
+				if ( ! customInput ) {
+					return;
+				}
+
+				const customRadio = Array.from( radios ).find(
+					function ( radio ) {
+						return 'custom' === radio.value;
+					}
+				);
+				customInput.disabled = ! customRadio || ! customRadio.checked;
+			}
+
+			radios.forEach( function ( radio ) {
+				radio.addEventListener( 'change', updateCustomInput );
+			} );
+
+			updateCustomInput();
+		} );
 } )();

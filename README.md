@@ -14,7 +14,7 @@ Change the public WordPress login URL and route unauthenticated requests to the 
 - Use WordPress request hooks instead of adding rewrite rules.
 - Generate a private login path automatically on new installations. The default path uses `login-` followed by a 32-character hexadecimal suffix generated from 128 bits of cryptographically secure randomness.
 - Generate a replacement secure login suffix from the settings screen.
-- Configure a separate decoy path for unauthenticated requests to the default login and protected administration endpoints.
+- Configure either the homepage or a separate decoy path for unauthenticated requests to the default login and protected administration endpoints.
 - Preserve supported WordPress login, logout, password recovery, registration, and account-confirmation workflows.
 - Support network activation, network-wide defaults, and per-site login settings on multisite installations.
 - Restore the standard WordPress login route by deactivating the plugin.
@@ -25,7 +25,7 @@ Change the public WordPress login URL and route unauthenticated requests to the 
 1. Upload the plugin ZIP through **Plugins → Add New Plugin → Upload Plugin**.
 2. Activate **Playful Sparkle Hide Login**.
 3. Open **Settings → Playful Sparkle Hide Login**.
-4. Review the generated login URL and configure a separate decoy path.
+4. Review the generated login URL and choose whether blocked requests go to the homepage or a custom decoy path.
 5. Use **Generate secure suffix** to create a replacement login path when required, then save the settings.
 6. Bookmark the complete login URL and exclude it from full-page caching, CDN cache rules, and security rules that would block WordPress authentication requests.
 
@@ -35,9 +35,12 @@ Existing saved login paths are preserved when the plugin is updated. A new insta
 
 The plugin changes the login URL through WordPress request hooks. It does not rename, move, or modify WordPress core files and does not add rewrite rules.
 
-Unauthenticated requests to the default `wp-login.php` and protected administration endpoints are routed to the configured decoy URL. Requests to the configured private login URL continue through WordPress's normal login processing.
+Unauthenticated requests to the default `wp-login.php` and protected administration endpoints use the **Redirection URL** option:
 
-The login path and decoy path must be different. The plugin validates the configured values and uses safe defaults when stored values are malformed.
+- **Homepage** redirects blocked requests to the WordPress homepage.
+- **Custom** redirects blocked requests to the configured decoy path on the site. The login path and custom decoy path must be different.
+
+Requests to the configured private login URL continue through WordPress's normal login processing. The plugin validates custom values and uses safe defaults when stored values are malformed.
 
 ## Login integration compatibility
 
@@ -91,9 +94,9 @@ WP Rocket does not automatically exclude custom login URLs. Add the current logi
 
 Changing the login URL is an additional obscurity measure. It is not a replacement for strong unique passwords, multi-factor authentication, timely updates, backups, or server-level security controls.
 
-### Keep the login and decoy paths separate
+### Keep a custom login and decoy path separate
 
-Do not configure the same path for the private login URL and the decoy destination. The plugin validates the pair to prevent conflicting routes and redirect loops.
+When the **Custom** redirection option is selected, do not configure the same path for the private login URL and the decoy destination. The plugin validates the pair to prevent conflicting routes and redirect loops. The **Homepage** option does not require a custom decoy path.
 
 ## Support
 
