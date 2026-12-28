@@ -5,7 +5,7 @@
 Change the public WordPress login URL and route unauthenticated requests to the default login and protected administration endpoints to a separate decoy URL.
 
 **Requirements:** WordPress 4.1 or later · PHP 7.0 or later
-**Version:** 1.0.0
+**Version:** 1.0.1
 **License:** GPL-2.0-or-later
 
 ## Features
