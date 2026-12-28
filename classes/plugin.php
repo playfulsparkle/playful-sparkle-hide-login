@@ -134,6 +134,8 @@ class Plugin {
 		add_action( 'admin_notices', array( $this, 'warning_options_discussion' ) );
 
 		add_filter( 'manage_sites_action_links', array( $this, 'manage_sites_action_links' ), 10, 3 );
+
+		Diagnostics::get_instance();
 	}
 
 	/**
@@ -1360,10 +1362,12 @@ class Plugin {
 			 && is_plugin_active_for_network( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME ) ) {
 
 			array_unshift( $links, '<a href="' . esc_url( network_admin_url( 'settings.php#playful-sparkle-hide-login-settings' ) ) . '">' . esc_html__( 'Settings', 'playful-sparkle-hide-login' ) . '</a>' );
+			array_unshift( $links, '<a href="' . esc_url( network_admin_url( 'plugins.php?page=' . Diagnostics::PAGE_SLUG ) ) . '">' . esc_html__( 'Diagnostics', 'playful-sparkle-hide-login' ) . '</a>' );
 
 		} elseif ( ! is_network_admin() ) {
 
 			array_unshift( $links, '<a href="' . esc_url( admin_url( 'options-general.php#playful-sparkle-hide-login-settings' ) ) . '">' . esc_html__( 'Settings', 'playful-sparkle-hide-login' ) . '</a>' );
+			array_unshift( $links, '<a href="' . esc_url( admin_url( 'plugins.php?page=' . Diagnostics::PAGE_SLUG ) ) . '">' . esc_html__( 'Diagnostics', 'playful-sparkle-hide-login' ) . '</a>' );
 
 		}
 

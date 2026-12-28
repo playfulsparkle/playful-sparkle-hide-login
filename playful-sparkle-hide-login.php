@@ -26,6 +26,7 @@ define( 'PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME', plugin_basename( __FILE__ ) );
 
 require_once PLAYFUL_SPARKLE_HIDE_LOGIN_DIR . 'classes/singleton.php';
 require_once PLAYFUL_SPARKLE_HIDE_LOGIN_DIR . 'classes/plugin.php';
+require_once PLAYFUL_SPARKLE_HIDE_LOGIN_DIR . 'classes/diagnostics.php';
 
 register_activation_hook( __FILE__, array( '\PlayfulSparkle\HideLogin\Plugin', 'activate' ) );
 

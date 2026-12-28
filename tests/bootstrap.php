@@ -25,6 +25,42 @@ if ( ! function_exists( 'sanitize_key' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sanitize_text_field' ) ) {
+	function sanitize_text_field( $value ) {
+		return trim( (string) $value );
+	}
+}
+
+if ( ! function_exists( '__' ) ) {
+	function __( $text, $domain = null ) {
+		return (string) $text;
+	}
+}
+
+if ( ! function_exists( 'wp_parse_url' ) ) {
+	function wp_parse_url( $url ) {
+		return parse_url( (string) $url );
+	}
+}
+
+if ( ! function_exists( 'site_url' ) ) {
+	function site_url( $path = '' ) {
+		return 'https://example.test' . $path;
+	}
+}
+
+if ( ! function_exists( 'wp_strip_all_tags' ) ) {
+	function wp_strip_all_tags( $text ) {
+		return strip_tags( (string) $text );
+	}
+}
+
+if ( ! function_exists( 'untrailingslashit' ) ) {
+	function untrailingslashit( $value ) {
+		return rtrim( (string) $value, '/\\' );
+	}
+}
+
 if ( ! class_exists( 'WP' ) ) {
 	class WP {
 		public $public_query_vars = array( 'm', 'p', 'name', 'page_id' );
@@ -34,3 +70,4 @@ if ( ! class_exists( 'WP' ) ) {
 
 require_once dirname( __DIR__ ) . '/classes/singleton.php';
 require_once dirname( __DIR__ ) . '/classes/plugin.php';
+require_once dirname( __DIR__ ) . '/classes/diagnostics.php';

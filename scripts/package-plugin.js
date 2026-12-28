@@ -19,10 +19,13 @@ const requiredFiles = [
 	`${ pluginSlug }.php`,
 	'classes/singleton.php',
 	'classes/plugin.php',
+	'classes/diagnostics.php',
 	'uninstall.php',
 	'assets/js/functions.js',
 	'assets/js/settings.js',
+	'assets/js/diagnostics.js',
 	'assets/css/settings.css',
+	'assets/css/diagnostics.css',
 	'readme.txt',
 	'LICENSE',
 ];

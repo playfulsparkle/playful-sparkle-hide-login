@@ -1,0 +1,27 @@
+.playful-sparkle-hide-login-diagnostics .nav-tab-wrapper {
+	margin-bottom: 16px;
+}
+
+.pshl-diagnostic-panel {
+	max-width: 1200px;
+}
+
+.pshl-diagnostic-panel .notice {
+	margin: 12px 0;
+}
+
+.pshl-status-success {
+	color: #008a20;
+}
+
+.pshl-status-warning {
+	color: #996800;
+}
+
+.pshl-status-error {
+	color: #b32d2e;
+}
+
+.pshl-status-info {
+	color: #3c434a;
+}

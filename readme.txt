@@ -25,6 +25,35 @@ Deactivating the plugin restores the standard WordPress login and administration
 
 Changing the login URL is an additional obscurity measure. It is not a replacement for strong unique passwords, multi-factor authentication, timely updates, backups, or server-level security controls. Exclude the private login URL from full-page caching and ensure that CDN, reverse-proxy, firewall, and security rules allow the authentication requests.
 
+== Diagnostics Dashboard ==
+
+Open the plugin's Diagnostics action link on the Plugins screen to run diagnostic tools separately. No diagnostic executes when the dashboard or a tab loads.
+
+= Login Route Health Check =
+
+The health check makes a limited set of same-origin, unauthenticated requests to verify the private login route, the default wp-login.php route, /wp-admin/, password recovery and logout URL generation. It detects recognizable login form markup, redirects, blocked endpoints, loopback failures and repeated route values. It never submits authentication or recovery forms, executes logout or invalidates the current administrator session.
+
+= Login URL Exposure Scanner =
+
+The exposure scanner searches published posts, pages and public custom post types, navigation menu URLs, and currently active text, custom HTML, navigation menu and block widgets. It may optionally inspect the homepage and a bounded sample of up to 25 public URLs. Scanning uses batches of approximately 25 records and can be cancelled.
+
+The scanner identifies references to wp-login.php or the configured private login path. It is read-only and never rewrites content or changes plugin settings. A finding is a potential exposure, not automatically a security vulnerability. Password-protected content is excluded from the rendered sample.
+
+= Cache Diagnostics =
+
+Cache diagnostics make two bounded, no-cookie GET requests to the private login endpoint. They inspect Cache-Control, Pragma, Expires, Age, Vary, ETag, cache HIT values, LiteSpeed, Cloudflare and other cache headers. Recognized active caching plugins are identified for context only.
+
+A confirmed cache HIT or public cache directive is a cache concern. Missing cache headers, plugin detection or inconsistent headers are warnings or inconclusive evidence. The tool does not modify cache plugin, CDN, server or .htaccess configuration.
+
+= Result Statuses =
+
+Passed means the checked behaviour was consistent with the expected result.
+Warning means a result requires review or suggests a possible routing or cache risk.
+Failed means a definite blocked, exposed or publicly cacheable concern was detected.
+Inconclusive means loopback or response evidence was unavailable, so no security conclusion was drawn.
+
+All loopback requests validate the scheme, host and port against the current WordPress origin and never follow external redirects. Findings are kept only in the dashboard response and are not stored in a database or sent to external services.
+
 == Installation ==
 
 1. Upload the plugin ZIP through Plugins > Add New Plugin > Upload Plugin.

@@ -19,6 +19,36 @@ Change the public WordPress login URL and route unauthenticated requests to the 
 - Support network activation, network-wide defaults, and per-site login settings on multisite installations.
 - Restore the standard WordPress login route by deactivating the plugin.
 - Use lightweight local admin assets without external runtime services, telemetry, or third-party runtime dependencies.
+- Run three separate on-demand diagnostics from the plugin's **Diagnostics** action link on the Plugins screen.
+
+## Diagnostics dashboard
+
+Open **Settings → Playful Sparkle Hide Login Diagnostics** to run the tools independently. Diagnostics never execute when the dashboard or a tab loads.
+
+### Login Route Health Check
+
+The health check makes a limited set of same-origin, no-cookie HTTP requests to verify the configured private login route, the default `wp-login.php` route, `wp-admin/`, password recovery and logout URL generation. It detects recognizable login form markup, blocked or redirected endpoints, loopback failures and repeated route values. It never submits a login or recovery form, executes logout, or invalidates the current session.
+
+### Login URL Exposure Scanner
+
+The exposure scanner checks published posts, pages and public custom post types; navigation menu URLs; and currently active text, custom HTML, navigation menu and block widgets. An optional stage requests the homepage and a bounded sample of up to 25 public URLs. It uses bounded batches of 25 records and can be cancelled.
+
+Findings identify references to `wp-login.php` or the configured private path. The scanner never rewrites content or changes settings. A reference is a potential exposure, not proof of a vulnerability. Password-protected content is excluded from the rendered sample.
+
+### Cache Diagnostics
+
+Cache diagnostics make two bounded, unauthenticated GET requests to the private login endpoint with no cookies or credentials. It inspects cache-control, pragma, expires, age, vary, ETag, cache HIT headers and LiteSpeed, Cloudflare and other recognizable cache headers. It also detects recognized active caching plugins.
+
+A cache HIT or public-cache directive is a confirmed or strong cache concern; missing cache headers, varying responses or plugin detection alone are warnings or inconclusive results. Diagnostics do not modify cache plugin, CDN, server or `.htaccess` configuration.
+
+### Result status meanings
+
+- **Passed:** the checked behaviour was consistent with the expected result.
+- **Warning:** the result suggests a review or possible caching/routing risk.
+- **Failed:** the result indicates a definite blocked, exposed or cacheable concern.
+- **Inconclusive:** loopback or response evidence was unavailable, so no security conclusion was drawn.
+
+All loopback requests validate the scheme, host and port against the current site origin. Redirects to external hosts are not followed. Results are kept only in the dashboard response and are not stored in the database or sent to external services.
 
 ## Installation
 
