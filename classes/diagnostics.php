@@ -206,11 +206,11 @@ class Diagnostics {
 				'exposureNonce'    => wp_create_nonce( self::NONCE_EXPOSURE ),
 				'cacheAction'      => self::ACTION_CACHE,
 				'cacheNonce'       => wp_create_nonce( self::NONCE_CACHE ),
-				'runningText'      => __( 'Running diagnostic…', 'playful-sparkle-hide-login' ),
 				'genericErrorText' => __( 'The diagnostic could not be completed. Try again.', 'playful-sparkle-hide-login' ),
 				'invalidText'      => __( 'The server returned an invalid response.', 'playful-sparkle-hide-login' ),
 				'cancelText'       => __( 'Scan cancelled.', 'playful-sparkle-hide-login' ),
 				'emptyText'        => __( 'No references were found in the scanned content.', 'playful-sparkle-hide-login' ),
+				'emptyTableText'   => __( 'No scan has been run.', 'playful-sparkle-hide-login' ),
 			)
 		);
 	}
@@ -253,7 +253,7 @@ class Diagnostics {
 						<button type="button" id="pshl-health-scan" class="button button-primary"><?php esc_html_e( 'Scan', 'playful-sparkle-hide-login' ); ?></button>
 						<span id="pshl-health-spinner" class="spinner" style="float: none;" aria-hidden="true"></span>
 					</p>
-					<div id="pshl-health-status" class="notice notice-info" role="status" aria-live="polite"><p><?php esc_html_e( 'Initiate a scan to check login routing.', 'playful-sparkle-hide-login' ); ?></p></div>
+					<div id="pshl-health-status" class="notice notice-info" role="status" aria-live="polite" hidden></div>
 					<table class="widefat striped" id="pshl-health-results">
 						<thead><tr><th scope="col"><?php esc_html_e( 'Check', 'playful-sparkle-hide-login' ); ?></th><th scope="col"><?php esc_html_e( 'Status', 'playful-sparkle-hide-login' ); ?></th><th scope="col"><?php esc_html_e( 'Result', 'playful-sparkle-hide-login' ); ?></th><th scope="col"><?php esc_html_e( 'Details', 'playful-sparkle-hide-login' ); ?></th></tr></thead>
 						<tbody><tr><td colspan="4"><?php esc_html_e( 'No scan has been run.', 'playful-sparkle-hide-login' ); ?></td></tr></tbody>
@@ -273,7 +273,7 @@ class Diagnostics {
 						<button type="button" id="pshl-exposure-cancel" class="button button-secondary" hidden><?php esc_html_e( 'Cancel', 'playful-sparkle-hide-login' ); ?></button>
 						<span id="pshl-exposure-spinner" class="spinner" style="float: none;" aria-hidden="true"></span>
 					</p>
-					<div id="pshl-exposure-status" class="notice notice-info" role="status" aria-live="polite"><p><?php esc_html_e( 'Initiate a scan to search public content.', 'playful-sparkle-hide-login' ); ?></p></div>
+					<div id="pshl-exposure-status" class="notice notice-info" role="status" aria-live="polite" hidden></div>
 					<table class="widefat striped" id="pshl-exposure-results">
 						<thead><tr><th scope="col"><?php esc_html_e( 'Location', 'playful-sparkle-hide-login' ); ?></th><th scope="col"><?php esc_html_e( 'Type', 'playful-sparkle-hide-login' ); ?></th><th scope="col"><?php esc_html_e( 'Finding', 'playful-sparkle-hide-login' ); ?></th><th scope="col"><?php esc_html_e( 'Details', 'playful-sparkle-hide-login' ); ?></th><th scope="col"><?php esc_html_e( 'Action', 'playful-sparkle-hide-login' ); ?></th></tr></thead>
 						<tbody><tr><td colspan="5"><?php esc_html_e( 'No scan has been run.', 'playful-sparkle-hide-login' ); ?></td></tr></tbody>
@@ -289,7 +289,7 @@ class Diagnostics {
 						<button type="button" id="pshl-cache-scan" class="button button-primary"><?php esc_html_e( 'Scan', 'playful-sparkle-hide-login' ); ?></button>
 						<span id="pshl-cache-spinner" class="spinner" style="float: none;" aria-hidden="true"></span>
 					</p>
-					<div id="pshl-cache-status" class="notice notice-info" role="status" aria-live="polite"><p><?php esc_html_e( 'Initiate a scan to inspect cache behaviour.', 'playful-sparkle-hide-login' ); ?></p></div>
+					<div id="pshl-cache-status" class="notice notice-info" role="status" aria-live="polite" hidden></div>
 					<table class="widefat striped" id="pshl-cache-results">
 						<thead><tr><th scope="col"><?php esc_html_e( 'Endpoint', 'playful-sparkle-hide-login' ); ?></th><th scope="col"><?php esc_html_e( 'Indicator', 'playful-sparkle-hide-login' ); ?></th><th scope="col"><?php esc_html_e( 'Status', 'playful-sparkle-hide-login' ); ?></th><th scope="col"><?php esc_html_e( 'Recommendation', 'playful-sparkle-hide-login' ); ?></th></tr></thead>
 						<tbody><tr><td colspan="4"><?php esc_html_e( 'No scan has been run.', 'playful-sparkle-hide-login' ); ?></td></tr></tbody>

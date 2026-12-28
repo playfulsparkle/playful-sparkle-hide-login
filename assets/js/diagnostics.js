@@ -8,7 +8,11 @@
 		if ( ! notice ) {
 			return;
 		}
-		const paragraph = notice.querySelector( 'p' );
+		let paragraph = notice.querySelector( 'p' );
+		if ( ! paragraph ) {
+			paragraph = document.createElement( 'p' );
+			notice.appendChild( paragraph );
+		}
 		if ( paragraph ) {
 			paragraph.textContent = message;
 		}
@@ -58,7 +62,7 @@
 		return { response, payload };
 	}
 
-	async function postDiagnostic( action, nonce, extra ) {
+	async function postDiagnostic( action, nonce, extra, signal ) {
 		const form = new FormData();
 		form.set( 'action', action );
 		form.set( 'nonce', nonce );
@@ -71,6 +75,7 @@
 			cache: 'no-store',
 			headers: { Accept: 'application/json' },
 			body: form,
+			signal,
 		} );
 		const parsed = await parseResponse( result );
 		if (
@@ -188,7 +193,6 @@
 			return;
 		}
 		setRunning( 'pshl-health-scan', 'pshl-health-spinner', true );
-		setNotice( 'pshl-health-status', 'info', settings.runningText );
 		clearTableBody( 'pshl-health-results' );
 		postDiagnostic( settings.healthAction, settings.healthNonce, {} )
 			.then( function ( data ) {
@@ -215,7 +219,6 @@
 			return;
 		}
 		setRunning( 'pshl-cache-scan', 'pshl-cache-spinner', true );
-		setNotice( 'pshl-cache-status', 'info', settings.runningText );
 		clearTableBody( 'pshl-cache-results' );
 		postDiagnostic( settings.cacheAction, settings.cacheNonce, {} )
 			.then( function ( data ) {
@@ -237,8 +240,9 @@
 	}
 
 	let exposureCancelled = false;
+	let exposureController = null;
 
-	async function runExposureBatch( stage, cursor, rendered ) {
+	async function runExposureBatch( stage, cursor, rendered, signal ) {
 		return postDiagnostic(
 			settings.exposureAction,
 			settings.exposureNonce,
@@ -247,8 +251,38 @@
 				cursor,
 				batch: 25,
 				rendered: rendered ? 1 : 0,
-			}
+			},
+			signal
 		);
+	}
+
+	function resetExposureTable() {
+		const body = clearTableBody( 'pshl-exposure-results' );
+		if ( ! body ) {
+			return;
+		}
+		const row = body.ownerDocument.createElement( 'tr' );
+		const cell = body.ownerDocument.createElement( 'td' );
+		cell.colSpan = 5;
+		cell.textContent = settings.emptyTableText || 'No scan has been run.';
+		row.appendChild( cell );
+		body.appendChild( row );
+	}
+
+	function cancelExposure() {
+		if ( ! exposureCancelled ) {
+			exposureCancelled = true;
+			if ( exposureController ) {
+				exposureController.abort();
+			}
+		}
+		setRunning( 'pshl-exposure-scan', 'pshl-exposure-spinner', false );
+		const cancel = document.getElementById( 'pshl-exposure-cancel' );
+		if ( cancel ) {
+			cancel.hidden = true;
+		}
+		resetExposureTable();
+		setNotice( 'pshl-exposure-status', 'warning', settings.cancelText );
 	}
 
 	function runExposure() {
@@ -261,11 +295,14 @@
 			'pshl-exposure-rendered'
 		).checked;
 		exposureCancelled = false;
+		exposureController =
+			typeof AbortController === 'function'
+				? new AbortController()
+				: null;
 		setRunning( 'pshl-exposure-scan', 'pshl-exposure-spinner', true );
 		if ( cancel ) {
 			cancel.hidden = false;
 		}
-		setNotice( 'pshl-exposure-status', 'info', settings.runningText );
 		const body = clearTableBody( 'pshl-exposure-results' );
 		let stage = 'posts';
 		let cursor = 0;
@@ -273,23 +310,16 @@
 
 		async function next() {
 			if ( exposureCancelled ) {
-				setNotice(
-					'pshl-exposure-status',
-					'warning',
-					settings.cancelText
-				);
-				setRunning(
-					'pshl-exposure-scan',
-					'pshl-exposure-spinner',
-					false
-				);
-				if ( cancel ) {
-					cancel.hidden = true;
-				}
+				cancelExposure();
 				return;
 			}
 			try {
-				const data = await runExposureBatch( stage, cursor, rendered );
+				const data = await runExposureBatch(
+					stage,
+					cursor,
+					rendered,
+					exposureController ? exposureController.signal : undefined
+				);
 				if ( Array.isArray( data.findings ) ) {
 					data.findings.forEach( function ( finding ) {
 						renderFinding( body, finding );
@@ -316,13 +346,12 @@
 				}
 				stage = data.stage;
 				cursor = data.cursor;
-				setNotice(
-					'pshl-exposure-status',
-					'info',
-					settings.runningText + ' ' + stage
-				);
 				await next();
 			} catch ( error ) {
+				if ( exposureCancelled || error.name === 'AbortError' ) {
+					cancelExposure();
+					return;
+				}
 				setNotice( 'pshl-exposure-status', 'error', error.message );
 				setRunning(
 					'pshl-exposure-scan',
@@ -360,7 +389,7 @@
 			event.target.closest &&
 			event.target.closest( '#pshl-exposure-cancel' )
 		) {
-			exposureCancelled = true;
+			cancelExposure();
 		}
 	} );
 } )();
