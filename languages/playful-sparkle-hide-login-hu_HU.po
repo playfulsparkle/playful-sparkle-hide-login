@@ -1,0 +1,234 @@
+# Copyright (C) 2026 Playful Sparkle
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Last-Translator: Playful Sparkle <hello@playfulsparkle.com>\n"
+"Language-Team: Playful Sparkle <hello@playfulsparkle.com>\n"
+"Language: hu_HU\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-28T08:46:14+00:00\n"
+"Project-Id-Version: Playful Sparkle Hide Login 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/playful-sparkle-hide-login\n"
+"X-Domain: playful-sparkle-hide-login\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: playful-sparkle-hide-login.php:3
+#: classes/plugin.php:938
+#: classes/plugin.php:1069
+#: classes/plugin.php:1147
+#: classes/plugin.php:1785
+#: classes/plugin.php:1799
+msgid "Playful Sparkle Hide Login"
+msgstr "Playful Sparkle Hide Login"
+
+#. Plugin URI of the plugin
+#: playful-sparkle-hide-login.php:10
+msgid "https://github.com/playfulsparkle/playful-sparkle-hide-login"
+msgstr "https://github.com/playfulsparkle/playful-sparkle-hide-login"
+
+#. Description of the plugin
+#: playful-sparkle-hide-login.php:4
+msgid "Change your WordPress login URL and restrict direct login and admin access for logged-out visitors."
+msgstr "Változtasd meg a WordPress bejelentkezési URL-jét, és korlátozd a közvetlen bejelentkezést, valamint az adminisztrációs felület elérését a kijelentkezett látogatók számára."
+
+#. Author of the plugin
+#: playful-sparkle-hide-login.php:8
+msgid "Playful Sparkle"
+msgstr "Playful Sparkle"
+
+#. Author URI of the plugin
+#: playful-sparkle-hide-login.php:9
+msgid "https://playfulsparkle.com/"
+msgstr "https://playfulsparkle.com/"
+
+#: classes/plugin.php:657
+msgid "Enter a valid login URL slug that is not reserved or the same as the redirection URL."
+msgstr "Adj meg érvényes bejelentkezési URL-útvonalat, amely nincs fenntartva, és nem egyezik meg az átirányítási URL-lel."
+
+#: classes/plugin.php:686
+msgid "Enter a valid redirection URL slug that differs from the login URL."
+msgstr "Adj meg érvényes átirányítási URL-útvonalat, amely eltér a bejelentkezési URL útvonalától."
+
+#: classes/plugin.php:820
+msgid "A secure login URL is unavailable because the system random number generator failed. Restore access with WP-CLI by deactivating Playful Sparkle Hide Login."
+msgstr "Biztonságos bejelentkezési URL nem áll rendelkezésre, mert a rendszer véletlenszám-generátora hibát jelzett. A hozzáférést a Playful Sparkle Hide Login WP-CLI-n keresztüli kikapcsolásával állíthatod helyre."
+
+#: classes/plugin.php:937
+msgid "Please upgrade to the latest version of WordPress to activate"
+msgstr "A bővítmény aktiválásához frissítsd a WordPress-t a legújabb verzióra."
+
+#: classes/plugin.php:945
+msgid "Playful Sparkle Hide Login could not be activated because Rename wp-login.php is active. Deactivate the conflicting plugin to use Playful Sparkle Hide Login."
+msgstr "A Playful Sparkle Hide Login nem aktiválható, mert a Rename wp-login.php bővítmény aktív. A Playful Sparkle Hide Login használatához kapcsold ki az ütköző bővítményt."
+
+#: classes/plugin.php:1048
+msgid "A secure login URL could not be generated because the system random number generator is unavailable. Please check the server PHP environment before activating this plugin."
+msgstr "Nem sikerült biztonságos bejelentkezési URL-t létrehozni, mert a rendszer véletlenszám-generátora nem érhető el. A bővítmény aktiválása előtt ellenőrizd a szerver PHP-környezetét."
+
+#: classes/plugin.php:1073
+msgid "Set the network-wide default login URL and the URL used as a decoy for blocked requests. Individual sites can override the login URL in their own settings."
+msgstr "Állítsd be a teljes hálózatra érvényes alapértelmezett bejelentkezési URL-t, valamint a blokkolt kérésekhez használt álcázó célcímet. Az egyes webhelyek saját beállításaikban felülírhatják a bejelentkezési URL-t."
+
+#: classes/plugin.php:1076
+msgid "Network-wide login URL"
+msgstr "Hálózatszintű bejelentkezési URL"
+
+#: classes/plugin.php:1088
+#: classes/plugin.php:1162
+msgid "Redirection URL"
+msgstr "Átirányítási URL"
+
+#: classes/plugin.php:1091
+#: classes/plugin.php:1309
+msgid "Redirection URL destination"
+msgstr "Átirányítás célcíme"
+
+#: classes/plugin.php:1094
+#: classes/plugin.php:1312
+msgid "Homepage"
+msgstr "Főoldal"
+
+#: classes/plugin.php:1099
+#: classes/plugin.php:1317
+msgid "Custom:"
+msgstr "Egyéni:"
+
+#: classes/plugin.php:1101
+#: classes/plugin.php:1319
+msgid "Custom redirection URL slug"
+msgstr "Egyéni átirányítási URL-útvonal"
+
+#: classes/plugin.php:1138
+msgid "The network login URL and redirection URL must be valid, distinct path segments. Existing settings were preserved."
+msgstr "A hálózati bejelentkezési URL-nek és az átirányítási URL-nek érvényes, egymástól különböző útvonalnak kell lennie. A meglévő beállításokat változatlanul hagytuk."
+
+#: classes/plugin.php:1154
+msgid "Login URL"
+msgstr "Bejelentkezési URL"
+
+#: classes/plugin.php:1180
+msgid "Choose a private login URL and a separate destination for visitors who request the default WordPress login or admin endpoints while logged out. Keep the login URL bookmarked."
+msgstr "Válassz egy nem nyilvános bejelentkezési URL-t, és adj meg egy külön célcímet azoknak a látogatóknak, akik kijelentkezett állapotban a WordPress alapértelmezett bejelentkezési vagy adminisztrációs végpontjait keresik fel. Mentsd el könyvjelzőként a bejelentkezési URL-t."
+
+#: classes/plugin.php:1192
+msgid "Generate secure suffix"
+msgstr "Biztonságos utótag generálása"
+
+#: classes/plugin.php:1225
+msgid "Caching recommendation"
+msgstr "Gyorsítótárazási javaslat"
+
+#: classes/plugin.php:1228
+msgid "Exclude each site’s private login URL from page caching at every cache layer, including cache plugins, hosting or server caches, reverse proxies, and CDNs."
+msgstr "Zárd ki az egyes webhelyek nem nyilvános bejelentkezési URL-jét az oldalgyorsítótárazásból minden rétegen, beleértve a gyorsítótár-bővítményeket, a tárhely- és szerveroldali gyorsítótárakat, a fordított proxykat és a CDN-eket."
+
+#: classes/plugin.php:1230
+msgid "Exclude this private login URL from page caching at every cache layer, including cache plugins, hosting or server caches, reverse proxies, and CDNs."
+msgstr "Zárd ki ezt a nem nyilvános bejelentkezési URL-t az oldalgyorsítótárazásból minden rétegen, beleértve a gyorsítótár-bővítményeket, a tárhely- és szerveroldali gyorsítótárakat, a fordított proxykat és a CDN-eket."
+
+#: classes/plugin.php:1236
+msgid "Login URL path to exclude:"
+msgstr "A gyorsítótárazásból kizárandó bejelentkezési URL-útvonal:"
+
+#: classes/plugin.php:1242
+msgid "In WP Rocket, add the path under Cache → Never Cache URL(s). Custom login URLs are not excluded automatically."
+msgstr "A WP Rocketben add hozzá az útvonalat a Cache → URL-ek soha ne legyenek gyorsítótárazva beállításnál. Az egyéni bejelentkezési URL-ek kizárása nem történik meg automatikusan."
+
+#. translators: 1: WP-CLI recovery command, 2: --network command-line option.
+#: classes/plugin.php:1259
+#, php-format
+msgid "Recovery: if you lose this URL, run the WP-CLI command %1$s to restore the standard WordPress login route. Use %2$s for a network-activated multisite installation."
+msgstr "Helyreállítás: ha elveszíted ezt az URL-t, futtasd a %1$s WP-CLI-parancsot a WordPress alapértelmezett bejelentkezési útvonalának visszaállításához. Hálózati szinten aktivált multisite-telepítés esetén használd a %2$s kapcsolót."
+
+#. translators: %s: URL to the WordPress Network Settings page.
+#: classes/plugin.php:1277
+#, php-format
+msgid "To set a network-wide default, go to <a href=\"%s\">Network Settings</a>."
+msgstr "A hálózatszintű alapértelmezés beállításához nyisd meg a <a href=\"%s\">Hálózati beállításokat</a>."
+
+#: classes/plugin.php:1301
+msgid "A cryptographically random, URL-safe suffix is added to the login path automatically on new installations. Generate a new suffix at any time to preserve the current base path, then save the settings."
+msgstr "Új telepítéskor a rendszer automatikusan egy kriptográfiailag véletlenszerű, URL-biztos utótagot ad a bejelentkezési útvonalhoz. Bármikor generálhatsz új utótagot úgy, hogy a jelenlegi alapútvonal megmaradjon, majd mentsd a beállításokat."
+
+#: classes/plugin.php:1302
+msgid "Protect your website by changing the login URL and preventing access to the wp-login.php page and the wp-admin directory to non-connected people."
+msgstr "Védd meg a webhelyedet a bejelentkezési URL megváltoztatásával, és akadályozd meg, hogy a be nem jelentkezett felhasználók hozzáférjenek a wp-login.php oldalhoz és a wp-admin könyvtárhoz."
+
+#: classes/plugin.php:1328
+msgid "Redirect URL when someone tries to access the wp-login.php page and the wp-admin directory while not logged in."
+msgstr "Az az átirányítási célcím, ahová azok kerülnek, akik bejelentkezés nélkül próbálják elérni a wp-login.php oldalt vagy a wp-admin könyvtárat."
+
+#. translators: 1: Login URL; 2: Human-readable login URL.
+#: classes/plugin.php:1345
+#, php-format
+msgid "Your login page is now here: <strong><a href=\"%1$s\">%2$s</a></strong>. Bookmark this page!"
+msgstr "A bejelentkezési oldalad mostantól itt érhető el: <strong><a href=\"%1$s\">%2$s</a></strong>. Tedd könyvjelzőbe ezt az oldalt!"
+
+#: classes/plugin.php:1362
+#: classes/plugin.php:1366
+msgid "Settings"
+msgstr "Beállítások"
+
+#: classes/plugin.php:1470
+msgid "This has been disabled"
+msgstr "Ez a funkció le lett tiltva."
+
+#: classes/plugin.php:1800
+msgid "Configure your private login URL and decoy destination in the General Settings section."
+msgstr "A nem nyilvános bejelentkezési URL-t és az álcázó célcímet az Általános beállítások részben konfigurálhatod."
+
+#: classes/plugin.php:1801
+msgid "Open login settings"
+msgstr "Bejelentkezési beállítások megnyitása"
+
+#: classes/plugin.php:1926
+msgid "Your session has expired. Reload this page and try again."
+msgstr "A munkameneted lejárt. Töltsd újra az oldalt, majd próbáld meg ismét."
+
+#: classes/plugin.php:1934
+msgid "You are not allowed to generate a login URL."
+msgstr "Nincs jogosultságod bejelentkezési URL generálásához."
+
+#: classes/plugin.php:1950
+msgid "Enter a valid base path before generating a secure suffix."
+msgstr "A biztonságos utótag generálása előtt adj meg érvényes alapútvonalat."
+
+#: classes/plugin.php:1962
+msgid "The secure random number generator is unavailable. No URL was generated."
+msgstr "A biztonságos véletlenszám-generátor nem érhető el. Nem készült URL."
+
+#: classes/plugin.php:1965
+msgid "A unique login URL could not be generated. Please try again."
+msgstr "Nem sikerült egyedi bejelentkezési URL-t generálni. Próbáld újra."
+
+#: classes/plugin.php:2021
+msgid "New login suffix generated. Save the settings to apply it."
+msgstr "Elkészült az új bejelentkezési URL-utótag. Az alkalmazásához mentsd a beállításokat."
+
+#: classes/plugin.php:2022
+msgid "The URL could not be generated. Please try again."
+msgstr "Nem sikerült létrehozni az URL-t. Próbáld újra."
+
+#: classes/plugin.php:2023
+msgid "The server returned an empty or invalid response. Reload this page and try again."
+msgstr "A szerver üres vagy érvénytelen választ adott. Töltsd újra az oldalt, majd próbáld meg ismét."
+
+#: classes/plugin.php:2072
+msgid "Dismiss this notice."
+msgstr "Értesítés bezárása."
+
+#: classes/plugin.php:2086
+msgid "Playful Sparkle Hide Login: if the “Users must be registered and logged in to comment” option is enabled, the login link in the comment form cannot be hidden."
+msgstr "Playful Sparkle Hide Login: ha engedélyezve van a „A hozzászóláshoz a felhasználóknak regisztrálniuk kell, és be kell jelentkezniük” lehetőség, a hozzászólási űrlapon nem rejthető el a bejelentkezési hivatkozás."
+
+#: classes/plugin.php:2121
+msgid "Dashboard"
+msgstr "Vezérlőpult"
+
+#: classes/plugin.php:2145
+msgid "This feature is not enabled."
+msgstr "Ez a funkció nincs engedélyezve."
