@@ -5,7 +5,7 @@ Tags: login url, hide login, login security, multisite, wp-cli
 Requires at least: 4.1
 Requires PHP: 7.0
 Tested up to: 7.2
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -52,7 +52,7 @@ Warning means a result requires review or suggests a possible routing or cache r
 Failed means a definite blocked, exposed or publicly cacheable concern was detected.
 Inconclusive means loopback or response evidence was unavailable, so no security conclusion was drawn.
 
-Loopback requests validate the scheme, host and port against the current WordPress origin. Requests send no authentication cookies, use bounded timeouts and response sizes, and do not follow redirects. Results are returned to the dashboard, not stored in the database or sent to external services.
+Loopback requests validate the configured origin. They send no cookies, use bounded limits, and do not follow redirects. Results are displayed only in the dashboard.
 
 == Installation ==
 
@@ -63,20 +63,20 @@ Loopback requests validate the scheme, host and port against the current WordPre
 5. Use Generate secure suffix to create a replacement login path when required, then save the settings.
 6. Bookmark the complete login URL and exclude it from full-page caching, CDN cache rules, and security rules that would block WordPress authentication requests.
 
-Existing saved login paths are preserved when the plugin is updated. A new installation receives the generated login- path automatically.
+Existing paths are preserved during updates. New installations receive a generated login- path.
 
 == Login URL and Request Handling ==
 
-Unauthenticated requests to the default wp-login.php and protected administration endpoints use the Redirection URL option:
+Unauthenticated requests use the Redirection URL option:
 
 Homepage redirects blocked requests to the WordPress homepage.
 Custom redirects blocked requests to the configured decoy path on the site. The login path and custom decoy path must be different.
 
-Requests to the configured private login URL continue through WordPress's normal login processing. The plugin validates custom values and uses safe defaults when stored values are malformed.
+Requests to the configured private URL continue through WordPress login processing.
 
 == Login Integration Compatibility ==
 
-The custom login route uses WordPress's standard login script and authentication lifecycle. Integrations that obtain login URLs through site_url(), network_site_url() or wp_login_url() and use native authentication hooks can continue to use their existing integration points. Themes or extensions that hard-code wp-login.php bypass WordPress login URL filters; those links may lead to the decoy destination and may need provider or developer changes.
+The custom route uses WordPress's standard login lifecycle. Integrations using WordPress login URL functions remain compatible. Themes or extensions that hard-code wp-login.php may bypass URL filters.
 
 == Multisite ==
 
@@ -88,7 +88,7 @@ Use the network administration settings to manage network defaults. When managin
 
 = I forgot my login URL. =
 
-Deactivate the plugin with WP-CLI from the WordPress installation directory. Deactivation restores the standard WordPress login and administration routes without deleting the saved plugin settings.
+Deactivate with WP-CLI from the WordPress installation directory. Deactivation restores standard routes without deleting settings.
 
 For a normally activated plugin:
 
@@ -102,7 +102,7 @@ If WP-CLI cannot load the plugin, retry while skipping it during command bootstr
 
 `wp --skip-plugins=playful-sparkle-hide-login plugin deactivate playful-sparkle-hide-login`
 
-After deactivation, sign in through /wp-login.php or /wp-admin/. Do not use wp plugin uninstall for recovery because uninstalling removes the plugin's saved settings.
+After deactivation, sign in through /wp-login.php or /wp-admin/. Do not use wp plugin uninstall for recovery.
 
 See the WP-CLI plugin deactivate command documentation:
 https://developer.wordpress.org/cli/commands/plugin/deactivate/
@@ -130,10 +130,19 @@ Anything that prints a WordPress login link publishes the private URL, for examp
 
 == Changelog ==
 
+= 1.0.2 =
+* Added bounded, cursor-based exposure scanner pagination and explicit diagnostic stage validation.
+* Added per-request and aggregate HTTP time budgets to on-demand diagnostics.
+* Added request-local origin and plugin activation caching, versioned legacy settings migration and administration-only diagnostic initialization.
+* Improved exposure scan cancellation, DOM batching and completed-controller cleanup.
+* Corrected plugin dismissal transient cleanup and split frontend/core origin validation.
+* Refined Plugin Check nonce and input-validation handling.
+
 = 1.0.1 =
 * Added a separate, on-demand diagnostics dashboard with Login Route Health Check, Login URL Exposure Scanner and Cache Diagnostics tabs.
 * Added same-origin route checks for the private login, default login, administration and password-recovery endpoints, plus logout URL and route-conflict checks.
 * Added read-only scans for login references in published public content, navigation menus, supported active widgets and an optional rendered-page sample.
+* Bounded diagnostic database and HTTP work, reduced frontend and administration initialization overhead, and corrected plugin uninstall cleanup.
 * Added cache-header inspection, selected cache-plugin detection, result statuses and cancellable exposure scanning.
 
 = 1.0.0 =

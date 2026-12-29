@@ -5,7 +5,7 @@
 Change the public WordPress login URL and route unauthenticated requests to the default login and protected administration endpoints to a separate decoy URL.
 
 **Requirements:** WordPress 4.1 or later · PHP 7.0 or later
-**Version:** 1.0.1
+**Version:** 1.0.2
 **License:** GPL-2.0-or-later
 
 ## Features
@@ -139,6 +139,15 @@ For plugin support, bug reports, or security concerns, contact [Playful Sparkle]
 Please report exploitable security issues privately rather than posting them in a public forum.
 
 ## Changelog
+
+### 1.0.2
+
+- Added bounded, cursor-based exposure scanner pagination and explicit diagnostic stage validation.
+- Added per-request and aggregate HTTP time budgets to on-demand diagnostics.
+- Added request-local origin and plugin activation caching, versioned legacy settings migration and administration-only diagnostic initialization.
+- Improved exposure scan cancellation, DOM batching and completed-controller cleanup.
+- Corrected plugin dismissal transient cleanup and split frontend/core origin validation.
+- Refined Plugin Check nonce and input-validation handling.
 
 ### 1.0.1
 

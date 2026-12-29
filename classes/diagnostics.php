@@ -314,8 +314,7 @@ class Diagnostics {
 		}
 
 		$target = parse_url( $url );
-		$origin = parse_url( site_url() );
-		if ( ! is_array( $target ) || ! is_array( $origin ) ) {
+		if ( ! is_array( $target ) ) {
 			return false;
 		}
 		if ( isset( $target['user'] ) || isset( $target['pass'] ) || isset( $target['fragment'] ) ) {
@@ -325,12 +324,41 @@ class Diagnostics {
 		$scheme = isset( $target['scheme'] ) ? strtolower( $target['scheme'] ) : '';
 		$host   = isset( $target['host'] ) ? strtolower( $target['host'] ) : '';
 		$port   = isset( $target['port'] ) ? (int) $target['port'] : ( 'https' === $scheme ? 443 : 80 );
-		$oport  = isset( $origin['port'] ) ? (int) $origin['port'] : ( 'https' === strtolower( isset( $origin['scheme'] ) ? $origin['scheme'] : '' ) ? 443 : 80 );
+		if ( '' === $host || '' === $scheme || ! in_array( $scheme, array( 'http', 'https' ), true ) ) {
+			return false;
+		}
+		if ( $port < 1 || $port > 65535 ) {
+			return false;
+		}
 
-		return in_array( $scheme, array( 'http', 'https' ), true )
-			&& $scheme === strtolower( isset( $origin['scheme'] ) ? $origin['scheme'] : '' )
-			&& $host === strtolower( isset( $origin['host'] ) ? $origin['host'] : '' )
-			&& $port === $oport;
+		$configured_urls = array(
+			site_url(),
+			home_url(),
+			get_option( 'siteurl' ),
+			get_option( 'home' ),
+		);
+		foreach ( $configured_urls as $configured_url ) {
+			if ( ! is_string( $configured_url ) || '' === $configured_url ) {
+				continue;
+			}
+			$origin = parse_url( $configured_url );
+			if ( ! is_array( $origin ) || isset( $origin['user'] ) || isset( $origin['pass'] ) ) {
+				continue;
+			}
+			$origin_scheme = isset( $origin['scheme'] ) ? strtolower( $origin['scheme'] ) : '';
+			$origin_host = isset( $origin['host'] ) ? strtolower( rtrim( $origin['host'], '.' ) ) : '';
+			$origin_port = isset( $origin['port'] )
+				? (int) $origin['port']
+				: ( 'https' === $origin_scheme ? 443 : 80 );
+			if (
+				$scheme === $origin_scheme
+				&& $host === $origin_host
+				&& $port === $origin_port
+			) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -347,11 +375,11 @@ class Diagnostics {
 		return wp_remote_get(
 			$url,
 			array(
-				'timeout'     => 8,
-				'redirection' => 0,
+				'timeout'             => 5,
+				'redirection'         => 0,
 				'limit_response_size' => 1024 * 1024,
-				'cookies'     => array(),
-				'user-agent'  => 'Playful Sparkle Hide Login Diagnostics',
+				'cookies'             => array(),
+				'user-agent'          => 'Playful Sparkle Hide Login Diagnostics',
 			)
 		);
 	}
@@ -382,6 +410,27 @@ class Diagnostics {
 			'body'    => (string) wp_remote_retrieve_body( $response ),
 			'error'   => '',
 		);
+	}
+
+	/**
+	 * Return an inconclusive result when an aggregate diagnostic budget is exhausted.
+	 *
+	 * @param string $url URL.
+	 * @param float  $started Request budget start timestamp.
+	 * @param float  $budget Maximum seconds.
+	 * @return array
+	 */
+	private function inspect_request_with_budget( $url, $started, $budget ) {
+		if ( microtime( true ) - $started >= $budget ) {
+			return array(
+				'ok'      => false,
+				'status'  => null,
+				'headers' => array(),
+				'body'    => '',
+				'error'   => __( 'The diagnostic request time budget was exhausted.', 'playful-sparkle-hide-login' ),
+			);
+		}
+		return $this->inspect_request( $url );
 	}
 
 	/**
@@ -449,15 +498,16 @@ class Diagnostics {
 	public function ajax_health() {
 		$this->authorize_ajax( self::NONCE_HEALTH );
 
+		$request_budget_start = microtime( true );
 		$private_url = $this->private_login_url();
-		$private     = $this->inspect_request( $private_url );
+		$private     = $this->inspect_request_with_budget( $private_url, $request_budget_start, 16 );
 		$default_url = $this->raw_core_url( '/wp-login.php' );
-		$default     = $this->inspect_request( $default_url );
+		$default     = $this->inspect_request_with_budget( $default_url, $request_budget_start, 16 );
 		$admin_url   = admin_url();
-		$admin       = $this->inspect_request( $admin_url );
+		$admin       = $this->inspect_request_with_budget( $admin_url, $request_budget_start, 16 );
 		$recover     = wp_lostpassword_url();
 		$recover     = is_string( $recover ) ? $recover : site_url( '/wp-login.php?action=lostpassword' );
-		$recovery    = $this->inspect_request( $recover );
+		$recovery    = $this->inspect_request_with_budget( $recover, $request_budget_start, 16 );
 		$logout_url  = wp_logout_url( home_url( '/' ) );
 		$results     = array();
 
@@ -622,17 +672,55 @@ class Diagnostics {
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- The nonce is verified by authorize_ajax() immediately before this block.
 		$stage = isset( $_POST['stage'] ) ? sanitize_key( wp_unslash( $_POST['stage'] ) ) : 'posts';
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- The nonce is verified by authorize_ajax() immediately before this block.
-		$cursor = isset( $_POST['cursor'] ) ? absint( wp_unslash( $_POST['cursor'] ) ) : 0;
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- The nonce is verified by authorize_ajax() immediately before this block.
-		$batch = isset( $_POST['batch'] ) ? absint( wp_unslash( $_POST['batch'] ) ) : 25;
-		$batch = min( 50, max( 25, $batch ) );
+		$supported_stages = array( 'posts', 'menus', 'widgets', 'rendered', 'complete' );
+		if ( ! in_array( $stage, $supported_stages, true ) ) {
+			wp_send_json_error(
+				array( 'message' => __( 'Unsupported diagnostic stage.', 'playful-sparkle-hide-login' ) ),
+				400
+			);
+		}
+		// Cursor and batch values are read only after authorize_ajax() has verified the nonce and capability.
+		// phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$cursor_raw = isset( $_POST['cursor'] )
+			? sanitize_text_field( wp_unslash( $_POST['cursor'] ) )
+			: '0';
+		if ( ! is_string( $cursor_raw ) || ! preg_match( '/^\d{1,10}$/', $cursor_raw ) ) {
+			wp_send_json_error(
+				array( 'message' => __( 'Invalid diagnostic cursor.', 'playful-sparkle-hide-login' ) ),
+				400
+			);
+		}
+		$cursor = (int) $cursor_raw;
+		if ( $cursor > 2147483647 ) {
+			wp_send_json_error(
+				array( 'message' => __( 'Invalid diagnostic cursor.', 'playful-sparkle-hide-login' ) ),
+				400
+			);
+		}
+		$batch_raw = isset( $_POST['batch'] )
+			? sanitize_text_field( wp_unslash( $_POST['batch'] ) )
+			: '25';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		if ( ! is_string( $batch_raw ) || ! preg_match( '/^\d{1,2}$/', $batch_raw ) ) {
+			wp_send_json_error(
+				array( 'message' => __( 'Invalid diagnostic batch size.', 'playful-sparkle-hide-login' ) ),
+				400
+			);
+		}
+		$batch = (int) $batch_raw;
+		if ( $batch < 25 || $batch > 50 ) {
+			wp_send_json_error(
+				array( 'message' => __( 'Invalid diagnostic batch size.', 'playful-sparkle-hide-login' ) ),
+				400
+			);
+		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- The nonce is verified by authorize_ajax() immediately before this block.
 		$rendered = isset( $_POST['rendered'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['rendered'] ) );
 		$private_url = $this->private_login_url();
 		$private_parts = parse_url( $private_url );
 		$private_path = is_array( $private_parts ) && isset( $private_parts['path'] ) ? (string) $private_parts['path'] : '';
 		$findings = array();
+		$inconclusive = array();
 		$next_cursor = $cursor;
 		$done = false;
 
@@ -648,28 +736,55 @@ class Diagnostics {
 				$search_terms[] = $private_path;
 			}
 
-			$matched_posts = array();
+			$matched_ids = array();
 			foreach ( array_unique( $search_terms ) as $search_term ) {
-				$posts = get_posts(
+				global $wpdb;
+				$where_cursor = static function ( $where ) use ( $wpdb, $cursor ) {
+					return $where . $wpdb->prepare(
+						" AND {$wpdb->posts}.ID > %d",
+						$cursor
+					);
+				};
+				add_filter( 'posts_where', $where_cursor, 10, 1 );
+				$ids = get_posts(
 					array(
 						'post_type'      => $post_types,
 						'post_status'    => 'publish',
-						'posts_per_page' => -1,
+						'posts_per_page' => $batch,
+						'paged'          => 1,
 						'orderby'        => 'ID',
 						'order'          => 'ASC',
 						's'              => $search_term,
 						'suppress_filters' => false,
+						'no_found_rows'  => true,
+						'fields'         => 'ids',
+						'cache_results'  => false,
+						'update_post_meta_cache' => false,
+						'update_post_term_cache' => false,
 					)
 				);
-				foreach ( (array) $posts as $post ) {
-					if ( (int) $post->ID > $cursor ) {
-						$matched_posts[ (int) $post->ID ] = $post;
-					}
+				remove_filter( 'posts_where', $where_cursor, 10 );
+				foreach ( (array) $ids as $post_id ) {
+					$matched_ids[ (int) $post_id ] = (int) $post_id;
 				}
 			}
 
-			ksort( $matched_posts );
-			$rows = array_slice( $matched_posts, 0, $batch );
+			ksort( $matched_ids, SORT_NUMERIC );
+			$matched_ids = array_slice( array_values( $matched_ids ), 0, $batch );
+			$rows = empty( $matched_ids ) ? array() : get_posts(
+				array(
+					'post_type'              => $post_types,
+					'post_status'            => 'publish',
+					'post__in'               => $matched_ids,
+					'posts_per_page'         => $batch,
+					'orderby'                 => 'ID',
+					'order'                   => 'ASC',
+					'no_found_rows'           => true,
+					'cache_results'           => false,
+					'update_post_meta_cache'  => false,
+					'update_post_term_cache'  => false,
+				)
+			);
 
 			foreach ( (array) $rows as $post ) {
 				$next_cursor = max( $next_cursor, (int) $post->ID );
@@ -797,6 +912,9 @@ class Diagnostics {
 					'orderby'        => 'ID',
 					'order'          => 'ASC',
 					'no_found_rows'  => true,
+					'cache_results'  => false,
+					'update_post_meta_cache' => false,
+					'update_post_term_cache' => false,
 				)
 			);
 			foreach ( $post_urls as $post ) {
@@ -810,14 +928,32 @@ class Diagnostics {
 			}
 			$urls = array_slice( array_unique( $urls ), 0, 25 );
 			$offset = $cursor;
-			$sample = array_slice( $urls, $offset, $batch );
+			$render_batch = min( 4, $batch );
+			$sample = array_slice( $urls, $offset, $render_batch );
+			$elapsed_start = microtime( true );
+			$processed_urls = 0;
 			foreach ( $sample as $url ) {
-				$next_cursor++;
+				if ( microtime( true ) - $elapsed_start >= 12 ) {
+					$next_cursor = $offset + $processed_urls;
+					$inconclusive[] = array(
+						'location' => sanitize_text_field( $url ),
+						'details' => __( 'The aggregate diagnostic request time budget was reached.', 'playful-sparkle-hide-login' ),
+					);
+					break;
+				}
 				if ( ! self::is_same_origin_url( $url ) ) {
+					$processed_urls++;
+					$next_cursor = $offset + $processed_urls;
 					continue;
 				}
 				$response = $this->inspect_request( $url );
 				if ( ! $response['ok'] ) {
+					$inconclusive[] = array(
+						'location' => sanitize_text_field( $url ),
+						'details' => __( 'The local rendered page request timed out or could not be completed.', 'playful-sparkle-hide-login' ),
+					);
+					$processed_urls++;
+					$next_cursor = $offset + $processed_urls;
 					continue;
 				}
 				$found = self::find_login_references( $response['body'], site_url( '/wp-login.php' ), $private_url );
@@ -830,6 +966,8 @@ class Diagnostics {
 						'action'   => esc_url_raw( $url ),
 					);
 				}
+				$processed_urls++;
+				$next_cursor = $offset + $processed_urls;
 			}
 			if ( $offset + count( $sample ) >= count( $urls ) ) {
 				$done = true;
@@ -846,6 +984,7 @@ class Diagnostics {
 				'stage'     => $stage,
 				'cursor'    => $done ? 0 : $next_cursor,
 				'findings'  => $findings,
+				'inconclusive' => $inconclusive,
 				'inspected' => $done ? count( $findings ) : null,
 			)
 		);
@@ -1040,8 +1179,9 @@ class Diagnostics {
 		$this->authorize_ajax( self::NONCE_CACHE );
 
 		$private_url = $this->private_login_url();
-		$first = $this->inspect_request( $private_url );
-		$second = $this->inspect_request( $private_url );
+		$request_budget_start = microtime( true );
+		$first = $this->inspect_request_with_budget( $private_url, $request_budget_start, 10 );
+		$second = $this->inspect_request_with_budget( $private_url, $request_budget_start, 10 );
 
 		if ( ! $first['ok'] || ! $second['ok'] ) {
 			wp_send_json_success(

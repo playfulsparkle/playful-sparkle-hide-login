@@ -241,6 +241,7 @@
 
 	let exposureCancelled = false;
 	let exposureController = null;
+	let exposureRunning = false;
 
 	async function runExposureBatch( stage, cursor, rendered, signal ) {
 		return postDiagnostic(
@@ -281,15 +282,35 @@
 		if ( cancel ) {
 			cancel.hidden = true;
 		}
+		exposureRunning = false;
+		exposureController = null;
 		resetExposureTable();
 		setNotice( 'pshl-exposure-status', 'warning', settings.cancelText );
 	}
 
-	function runExposure() {
+	function finishExposure( findingCount ) {
+		setRunning( 'pshl-exposure-scan', 'pshl-exposure-spinner', false );
+		const cancel = document.getElementById( 'pshl-exposure-cancel' );
+		if ( cancel ) {
+			cancel.hidden = true;
+		}
+		exposureRunning = false;
+		exposureController = null;
+		setNotice(
+			'pshl-exposure-status',
+			findingCount ? 'warning' : 'success',
+			findingCount
+				? findingCount + ' potential reference(s) found.'
+				: settings.emptyText
+		);
+	}
+
+	async function runExposure() {
 		const button = document.getElementById( 'pshl-exposure-scan' );
-		if ( ! button || button.disabled ) {
+		if ( ! button || button.disabled || exposureRunning ) {
 			return;
 		}
+		exposureRunning = true;
 		const cancel = document.getElementById( 'pshl-exposure-cancel' );
 		const rendered = document.getElementById(
 			'pshl-exposure-rendered'
@@ -304,66 +325,74 @@
 			cancel.hidden = false;
 		}
 		const body = clearTableBody( 'pshl-exposure-results' );
+		if ( ! body ) {
+			exposureRunning = false;
+			exposureController = null;
+			setRunning( 'pshl-exposure-scan', 'pshl-exposure-spinner', false );
+			return;
+		}
 		let stage = 'posts';
 		let cursor = 0;
 		let findingCount = 0;
 
-		async function next() {
-			if ( exposureCancelled ) {
-				cancelExposure();
-				return;
-			}
-			try {
+		try {
+			while ( ! exposureCancelled ) {
 				const data = await runExposureBatch(
 					stage,
 					cursor,
 					rendered,
 					exposureController ? exposureController.signal : undefined
 				);
-				if ( Array.isArray( data.findings ) ) {
+
+				// Cancellation must win even if the response arrived at the same time.
+				if ( exposureCancelled ) {
+					cancelExposure();
+					return;
+				}
+
+				if ( Array.isArray( data.findings ) && data.findings.length ) {
+					const fragment =
+						typeof body.ownerDocument.createDocumentFragment ===
+						'function'
+							? body.ownerDocument.createDocumentFragment()
+							: null;
 					data.findings.forEach( function ( finding ) {
-						renderFinding( body, finding );
+						if ( fragment ) {
+							renderFinding( fragment, finding );
+						} else {
+							renderFinding( body, finding );
+						}
 						findingCount++;
 					} );
-				}
-				if ( data.done ) {
-					setRunning(
-						'pshl-exposure-scan',
-						'pshl-exposure-spinner',
-						false
-					);
-					if ( cancel ) {
-						cancel.hidden = true;
+					if ( fragment ) {
+						body.appendChild( fragment );
 					}
-					setNotice(
-						'pshl-exposure-status',
-						findingCount ? 'warning' : 'success',
-						findingCount
-							? findingCount + ' potential reference(s) found.'
-							: settings.emptyText
-					);
+				}
+
+				if ( data.done ) {
+					finishExposure( findingCount );
 					return;
 				}
 				stage = data.stage;
 				cursor = data.cursor;
-				await next();
-			} catch ( error ) {
-				if ( exposureCancelled || error.name === 'AbortError' ) {
-					cancelExposure();
-					return;
-				}
-				setNotice( 'pshl-exposure-status', 'error', error.message );
-				setRunning(
-					'pshl-exposure-scan',
-					'pshl-exposure-spinner',
-					false
-				);
-				if ( cancel ) {
-					cancel.hidden = true;
-				}
+			}
+		} catch ( error ) {
+			if ( exposureCancelled || error.name === 'AbortError' ) {
+				cancelExposure();
+				return;
+			}
+			setNotice( 'pshl-exposure-status', 'error', error.message );
+			setRunning( 'pshl-exposure-scan', 'pshl-exposure-spinner', false );
+			if ( cancel ) {
+				cancel.hidden = true;
+			}
+			exposureRunning = false;
+			exposureController = null;
+		} finally {
+			if ( exposureCancelled ) {
+				cancelExposure();
 			}
 		}
-		next();
 	}
 
 	document.addEventListener( 'click', function ( event ) {

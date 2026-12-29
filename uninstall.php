@@ -12,7 +12,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
-delete_site_transient( 'disable-notice-warning-comments' );
+delete_site_transient( 'playful_sparkle_hide_login_disable_notice_warning_comments' );
 
 if ( is_multisite() ) {
 	delete_site_option( 'playful_sparkle_hide_login_login_slug' );

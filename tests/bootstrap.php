@@ -49,6 +49,25 @@ if ( ! function_exists( 'site_url' ) ) {
 	}
 }
 
+if ( ! function_exists( 'home_url' ) ) {
+	function home_url( $path = '' ) {
+		$base = isset( $GLOBALS['pshl_test_home_url'] ) ? $GLOBALS['pshl_test_home_url'] : 'https://example.test';
+		return rtrim( $base, '/' ) . $path;
+	}
+}
+
+if ( ! function_exists( 'get_option' ) ) {
+	function get_option( $option, $default = false ) {
+		if ( 'home' === $option ) {
+			return isset( $GLOBALS['pshl_test_home_url'] ) ? $GLOBALS['pshl_test_home_url'] : 'https://example.test';
+		}
+		if ( 'siteurl' === $option ) {
+			return 'https://example.test';
+		}
+		return $default;
+	}
+}
+
 if ( ! function_exists( 'wp_strip_all_tags' ) ) {
 	function wp_strip_all_tags( $text ) {
 		return strip_tags( (string) $text );

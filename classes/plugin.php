@@ -34,6 +34,9 @@ class Plugin {
 	const NONCE_ACTION_DISMISS_ADMIN_NOTICE = 'playful_sparkle_hide_login_dismissible_notice';
 	const NONCE_ACTION_GENERATE_LOGIN_SLUG = 'playful_sparkle_hide_login_generate_slug';
 	const DISMISSIBLE_NOTICE_WARNING_COMMENTS = 'playful_sparkle_hide_login_disable_notice_warning_comments';
+	const MIGRATION_VERSION_OPTION = 'playful_sparkle_hide_login_migration_version';
+	const MIGRATION_VERSION_NETWORK_OPTION = 'playful_sparkle_hide_login_network_migration_version';
+	const MIGRATION_VERSION = 1;
 	const HTML_LOGIN_SLUG_ID = 'playful-sparkle-hide-login-login-slug';
 	const HTML_REDIRECT_SLUG_ID = 'playful-sparkle-hide-login-redirect-slug';
 	const HTML_REDIRECT_DESTINATION_ID = 'playful-sparkle-hide-login-redirect-destination';
@@ -49,6 +52,15 @@ class Plugin {
 	 */
 	private $cached_forbidden_slugs;
 
+	/**
+	 * Request-local origin and plugin activation caches.
+	 *
+	 * @var array
+	 */
+	private $allowed_origins_cache = array();
+	private $active_plugin_cache = array();
+	private $conflict_plugin_cache = null;
+
 	protected function init() {
 		self::migrate_legacy_settings();
 		global $wp_version;
@@ -61,13 +73,9 @@ class Plugin {
 		}
 
 
-		if ( ( is_multisite() && ! function_exists( 'is_plugin_active_for_network' ) ) || ! function_exists( 'is_plugin_active' ) ) {
-			require_once( ABSPATH . '/wp-admin/includes/plugin.php' );
-
-		}
-
-		if ( is_plugin_active_for_network( 'rename-wp-login/rename-wp-login.php' ) ) {
-			deactivate_plugins( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME );
+		$network_conflict = is_multisite() && $this->is_plugin_active_for_network_lightweight( 'rename-wp-login/rename-wp-login.php' );
+		if ( $network_conflict ) {
+			$this->deactivate_plugin_from_conflict();
 			add_action( 'network_admin_notices', array( $this, 'admin_notices_plugin_conflict' ) );
 			if ( null !== $this->get_get_parameter( 'activate' ) ) {
 				unset( $_GET['activate'] );
@@ -76,8 +84,9 @@ class Plugin {
 			return;
 		}
 
-		if ( is_plugin_active( 'rename-wp-login/rename-wp-login.php' ) ) {
-			deactivate_plugins( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME );
+		$site_conflict = $this->is_plugin_active_lightweight( 'rename-wp-login/rename-wp-login.php' );
+		if ( $site_conflict ) {
+			$this->deactivate_plugin_from_conflict();
 			add_action( 'admin_notices', array( $this, 'admin_notices_plugin_conflict' ) );
 			if ( null !== $this->get_get_parameter( 'activate' ) ) {
 				unset( $_GET['activate'] );
@@ -87,7 +96,7 @@ class Plugin {
 		}
 
 
-		if ( is_multisite() && is_plugin_active_for_network( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME ) ) {
+		if ( is_multisite() && $this->is_plugin_active_for_network_lightweight( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME ) ) {
 			add_action( 'wpmu_options', array( $this, 'wpmu_options' ) );
 			add_action( 'update_wpmu_options', array( $this, 'update_wpmu_options' ) );
 
@@ -101,11 +110,8 @@ class Plugin {
 			add_action( 'wp_before_admin_bar_render', array( $this, 'modify_mysites_menu' ), 999 );
 		}
 
-		add_action( 'admin_init', array( $this, 'admin_init' ) );
 		add_action( 'plugins_loaded', array( $this, 'plugins_loaded' ), 9999 );
 		add_action( 'init', array( $this, 'init_block_access' ) );
-		add_action( 'admin_notices', array( $this, 'admin_notices' ) );
-		add_action( 'network_admin_notices', array( $this, 'admin_notices' ) );
 		add_action( 'wp_loaded', array( $this, 'wp_loaded' ) );
 		add_action( 'setup_theme', array( $this, 'setup_theme' ), 1 );
 
@@ -117,9 +123,6 @@ class Plugin {
 
 		remove_action( 'template_redirect', 'wp_redirect_admin_locations', 1000 );
 
-		add_action( 'admin_menu', array( $this, 'register_settings_menu_page' ) );
-		add_action( 'admin_init', array( $this, 'redirect_legacy_settings_page' ) );
-
 		add_action( 'template_redirect', array( $this, 'redirect_export_data' ) );
 		add_filter( 'login_url', array( $this, 'login_url' ), 10, 3 );
 
@@ -127,15 +130,23 @@ class Plugin {
 
 		add_filter( 'site_status_tests', array( $this, 'site_status_tests' ) );
 
-		add_action( 'wp_ajax_' . self::AJAX_ACTION_DISMISS_ADMIN_NOTICE, array( $this, 'dismiss_admin_notice' ) );
-		add_action( 'wp_ajax_' . self::AJAX_ACTION_GENERATE_LOGIN_SLUG, array( $this, 'ajax_generate_login_slug' ) );
-		add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_scripts_notifs' ) );
-		add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_scripts_settings' ) );
-		add_action( 'admin_notices', array( $this, 'warning_options_discussion' ) );
+		if ( is_admin() ) {
+			add_action( 'admin_init', array( $this, 'admin_init' ) );
+			add_action( 'admin_init', array( $this, 'redirect_legacy_settings_page' ) );
+			add_action( 'admin_menu', array( $this, 'register_settings_menu_page' ) );
+			add_action( 'admin_notices', array( $this, 'admin_notices' ) );
+			add_action( 'network_admin_notices', array( $this, 'admin_notices' ) );
+			add_action( 'wp_ajax_' . self::AJAX_ACTION_DISMISS_ADMIN_NOTICE, array( $this, 'dismiss_admin_notice' ) );
+			add_action( 'wp_ajax_' . self::AJAX_ACTION_GENERATE_LOGIN_SLUG, array( $this, 'ajax_generate_login_slug' ) );
+			add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_scripts_notifs' ) );
+			add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_scripts_settings' ) );
+			add_action( 'admin_notices', array( $this, 'warning_options_discussion' ) );
+			add_filter( 'manage_sites_action_links', array( $this, 'manage_sites_action_links' ), 10, 3 );
+		}
 
-		add_filter( 'manage_sites_action_links', array( $this, 'manage_sites_action_links' ), 10, 3 );
-
-		Diagnostics::get_instance();
+		if ( is_admin() ) {
+			Diagnostics::get_instance();
+		}
 	}
 
 	/**
@@ -347,6 +358,61 @@ class Plugin {
 	}
 
 	/**
+	 * Lightweight request-local plugin activation checks using WordPress option data.
+	 *
+	 * @param string $plugin Plugin basename.
+	 * @return bool
+	 */
+	private function is_plugin_active_lightweight( $plugin ) {
+		$cache_key = 'site:' . (string) $plugin;
+		if ( array_key_exists( $cache_key, $this->active_plugin_cache ) ) {
+			return $this->active_plugin_cache[ $cache_key ];
+		}
+		$active = (array) get_option( 'active_plugins', array() );
+		$active = in_array( (string) $plugin, $active, true );
+		$this->active_plugin_cache[ $cache_key ] = $active;
+		return $active;
+	}
+
+	/**
+	 * Lightweight multisite network plugin activation check.
+	 *
+	 * @param string $plugin Plugin basename.
+	 * @return bool
+	 */
+	private function is_plugin_active_for_network_lightweight( $plugin ) {
+		$cache_key = 'network:' . (string) $plugin;
+		if ( array_key_exists( $cache_key, $this->active_plugin_cache ) ) {
+			return $this->active_plugin_cache[ $cache_key ];
+		}
+		$active = false;
+		if ( is_multisite() ) {
+			$active_plugins = (array) get_site_option( 'active_sitewide_plugins', array() );
+			$active = isset( $active_plugins[ (string) $plugin ] );
+		}
+		$this->active_plugin_cache[ $cache_key ] = $active;
+		return $active;
+	}
+
+	/**
+	 * Load the administration plugin API only for an actual deactivation operation.
+	 *
+	 * @return void
+	 */
+	private function deactivate_plugin_from_conflict() {
+		if ( null !== $this->conflict_plugin_cache ) {
+			return;
+		}
+		if ( ! function_exists( 'deactivate_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		if ( function_exists( 'deactivate_plugins' ) ) {
+			deactivate_plugins( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME );
+		}
+		$this->conflict_plugin_cache = true;
+	}
+
+	/**
 	 * Build allowed origins from stored WordPress URLs without invoking URL filters.
 	 *
 	 * URL filters are deliberately avoided here because a domain-mapping callback may
@@ -356,9 +422,29 @@ class Plugin {
 	 * @return array
 	 */
 	private function get_allowed_wordpress_origins( $blog_id = null ) {
+		$effective_blog_id = null !== $blog_id ? (int) $blog_id : ( function_exists( 'get_current_blog_id' ) ? (int) get_current_blog_id() : 0 );
+		$home_url_value = get_option( 'home' );
+		$siteurl_value = get_option( 'siteurl' );
+		$network_domain = '';
+		if ( is_multisite() && isset( $GLOBALS['current_site']->domain ) ) {
+			$network_domain = (string) $GLOBALS['current_site']->domain;
+		}
+		$blog_home = is_multisite() && $effective_blog_id > 0 ? get_blog_option( $effective_blog_id, 'home' ) : '';
+		$blog_siteurl = is_multisite() && $effective_blog_id > 0 ? get_blog_option( $effective_blog_id, 'siteurl' ) : '';
+		$cache_key = $effective_blog_id . '|' . md5(
+			(string) $home_url_value . '|' .
+			(string) $siteurl_value . '|' .
+			(string) $blog_home . '|' .
+			(string) $blog_siteurl . '|' .
+			$network_domain
+		);
+		if ( isset( $this->allowed_origins_cache[ $cache_key ] ) ) {
+			return $this->allowed_origins_cache[ $cache_key ];
+		}
+
 		$urls = array(
-			get_option( 'home' ),
-			get_option( 'siteurl' ),
+			$home_url_value,
+			$siteurl_value,
 		);
 
 		if ( is_multisite() ) {
@@ -416,7 +502,9 @@ class Plugin {
 			}
 		}
 
-		return array_values( array_unique( $origins ) );
+		$origins = array_values( array_unique( $origins ) );
+		$this->allowed_origins_cache[ $cache_key ] = $origins;
+		return $origins;
 	}
 
 	/**
@@ -545,7 +633,7 @@ class Plugin {
 			return $local_slug;
 		}
 
-		if ( is_multisite() && function_exists( 'is_plugin_active_for_network' ) && is_plugin_active_for_network( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME ) ) {
+		if ( is_multisite() && $this->is_plugin_active_for_network_lightweight( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME ) ) {
 			$network_slug = $this->normalize_slug( $this->get_network_setting_option( $option_name, $default ) );
 			if ( '' !== $network_slug ) {
 				return $network_slug;
@@ -801,7 +889,7 @@ class Plugin {
 
 		$network_active = is_multisite()
 			&& function_exists( 'is_plugin_active_for_network' )
-			&& is_plugin_active_for_network( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME );
+			&& $this->is_plugin_active_for_network_lightweight( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME );
 
 		if ( $network_active ) {
 			$network_value = $this->get_network_setting_option( self::OPTION_LOGIN_SLUG, false );
@@ -860,7 +948,7 @@ class Plugin {
 			return $slug;
 		}
 
-		if ( is_multisite() && is_plugin_active_for_network( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME ) ) {
+		if ( is_multisite() && $this->is_plugin_active_for_network_lightweight( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME ) ) {
 			$network_slug = $this->get_network_setting_option( self::OPTION_REDIRECT_SLUG, '404' );
 			if ( is_string( $network_slug ) && '' !== $network_slug && ! $this->is_reserved_slug( $network_slug ) && ! in_array( $network_slug, $this->forbidden_slugs(), true ) && $network_slug !== $this->new_login_slug() ) {
 				return $network_slug;
@@ -878,7 +966,7 @@ class Plugin {
 			return $destination;
 		}
 
-		if ( is_multisite() && is_plugin_active_for_network( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME ) ) {
+		if ( is_multisite() && $this->is_plugin_active_for_network_lightweight( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME ) ) {
 			$network_destination = $this->get_network_setting_option( self::OPTION_REDIRECT_DESTINATION, 'custom' );
 			if ( 'homepage' === $network_destination || 'custom' === $network_destination ) {
 				return $network_destination;
@@ -989,15 +1077,30 @@ class Plugin {
 		);
 
 		if ( is_multisite() ) {
-			foreach ( $option_map as $legacy_name => $current_name ) {
-				$legacy_value = get_site_option( $legacy_name, false );
-				if ( false !== $legacy_value ) {
-					if ( false === get_site_option( $current_name, false ) ) {
-						add_site_option( $current_name, $legacy_value );
+			$network_version = (int) get_site_option( self::MIGRATION_VERSION_NETWORK_OPTION, 0 );
+			if ( $network_version < self::MIGRATION_VERSION ) {
+				foreach ( $option_map as $legacy_name => $current_name ) {
+					$legacy_value = get_site_option( $legacy_name, false );
+					if ( false === $legacy_value ) {
+						continue;
 					}
-					delete_site_option( $legacy_name );
+					$current_value = get_site_option( $current_name, false );
+					if ( false === $current_value ) {
+						$added = add_site_option( $current_name, $legacy_value );
+						if ( $added ) {
+							delete_site_option( $legacy_name );
+						}
+					} else {
+						delete_site_option( $legacy_name );
+					}
 				}
+				update_site_option( self::MIGRATION_VERSION_NETWORK_OPTION, self::MIGRATION_VERSION );
 			}
+		}
+
+		$site_version = (int) get_option( self::MIGRATION_VERSION_OPTION, 0 );
+		if ( $site_version >= self::MIGRATION_VERSION ) {
+			return;
 		}
 
 		foreach ( $option_map as $legacy_name => $current_name ) {
@@ -1007,11 +1110,15 @@ class Plugin {
 			}
 
 			if ( false === get_option( $current_name, false ) ) {
-				add_option( $current_name, $legacy_value, '', false );
+				$added = add_option( $current_name, $legacy_value, '', false );
+				if ( $added ) {
+					delete_option( $legacy_name );
+				}
+			} else {
+				delete_option( $legacy_name );
 			}
-
-			delete_option( $legacy_name );
 		}
+		update_option( self::MIGRATION_VERSION_OPTION, self::MIGRATION_VERSION, false );
 	}
 
 	/**
@@ -1270,7 +1377,7 @@ class Plugin {
 		</div>
 		<?php
 
-		if ( is_multisite() && is_super_admin() && is_plugin_active_for_network( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME ) ) {
+		if ( is_multisite() && is_super_admin() && $this->is_plugin_active_for_network_lightweight( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME ) ) {
 			printf(
 				'<p>%s</p>',
 				wp_kses(
@@ -1359,7 +1466,7 @@ class Plugin {
 	public function plugin_action_links( $links ) {
 
 		if ( is_network_admin()
-			 && is_plugin_active_for_network( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME ) ) {
+			 && $this->is_plugin_active_for_network_lightweight( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME ) ) {
 
 			array_unshift( $links, '<a href="' . esc_url( network_admin_url( 'settings.php#playful-sparkle-hide-login-settings' ) ) . '">' . esc_html__( 'Settings', 'playful-sparkle-hide-login' ) . '</a>' );
 			array_unshift( $links, '<a href="' . esc_url( network_admin_url( 'plugins.php?page=' . Diagnostics::PAGE_SLUG ) ) . '">' . esc_html__( 'Diagnostics', 'playful-sparkle-hide-login' ) . '</a>' );
@@ -1579,7 +1686,9 @@ class Plugin {
 	 * @return bool
 	 */
 	private function is_post_password_request() {
-		// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- Values are only compared against constants or type-checked; core's postpass form has no nonce.
+		// WordPress core's postpass form has no nonce. These values are type-checked or compared only
+		// against fixed action/query constants and are not used to mutate state or execute credentials.
+		// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput
 		return $this->wp_login_php
 			&& isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD']
 			&& isset( $_REQUEST['action'] ) && 'postpass' === $_REQUEST['action']

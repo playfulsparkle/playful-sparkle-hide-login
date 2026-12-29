@@ -28,6 +28,14 @@ final class DiagnosticsTest extends TestCase {
 		$this->assertTrue( Diagnostics::is_same_origin_url( 'https://example.test/private-login' ) );
 	}
 
+	public function test_accepts_split_home_and_core_origins_but_rejects_external_hosts() {
+		$GLOBALS['pshl_test_home_url'] = 'https://frontend.test';
+		$this->assertTrue( Diagnostics::is_same_origin_url( 'https://frontend.test/public-page' ) );
+		$this->assertTrue( Diagnostics::is_same_origin_url( 'https://example.test/wp-login.php' ) );
+		$this->assertFalse( Diagnostics::is_same_origin_url( 'https://other.test/public-page' ) );
+		unset( $GLOBALS['pshl_test_home_url'] );
+	}
+
 	public function test_detects_redirect_repetition() {
 		$loop = Diagnostics::detect_redirect_loop(
 			array(
@@ -97,6 +105,19 @@ final class DiagnosticsTest extends TestCase {
 		$this->assertSame(
 			'https://example.test/subdirectory/wp-login.php',
 			Diagnostics::build_raw_core_url( 'https://example.test/subdirectory/', 'wp-login.php' )
+		);
+	}
+
+	public function test_uninstall_uses_the_plugin_dismissal_transient_key() {
+		$uninstall = file_get_contents( dirname( __DIR__ ) . '/uninstall.php' );
+		$this->assertIsString( $uninstall );
+		$this->assertStringContainsString(
+			"delete_site_transient( 'playful_sparkle_hide_login_disable_notice_warning_comments' );",
+			$uninstall
+		);
+		$this->assertStringNotContainsString(
+			"delete_site_transient( 'disable-notice-warning-comments' );",
+			$uninstall
 		);
 	}
 }
