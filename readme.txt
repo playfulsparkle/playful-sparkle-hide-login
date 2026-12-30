@@ -133,7 +133,7 @@ Anything that prints a WordPress login link publishes the private URL, for examp
 = 1.0.2 =
 * Added bounded, cursor-based exposure scanner pagination and explicit diagnostic stage validation.
 * Added per-request and aggregate HTTP time budgets to on-demand diagnostics.
-* Added request-local origin and plugin activation caching, versioned legacy settings migration and administration-only diagnostic initialization.
+* Added request-local origin and plugin activation caching and administration-only diagnostic initialization.
 * Improved exposure scan cancellation, DOM batching and completed-controller cleanup.
 * Corrected plugin dismissal transient cleanup and split frontend/core origin validation.
 * Refined Plugin Check nonce and input-validation handling.

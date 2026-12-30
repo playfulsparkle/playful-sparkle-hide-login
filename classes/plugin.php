@@ -34,9 +34,6 @@ class Plugin {
 	const NONCE_ACTION_DISMISS_ADMIN_NOTICE = 'playful_sparkle_hide_login_dismissible_notice';
 	const NONCE_ACTION_GENERATE_LOGIN_SLUG = 'playful_sparkle_hide_login_generate_slug';
 	const DISMISSIBLE_NOTICE_WARNING_COMMENTS = 'playful_sparkle_hide_login_disable_notice_warning_comments';
-	const MIGRATION_VERSION_OPTION = 'playful_sparkle_hide_login_migration_version';
-	const MIGRATION_VERSION_NETWORK_OPTION = 'playful_sparkle_hide_login_network_migration_version';
-	const MIGRATION_VERSION = 1;
 	const HTML_LOGIN_SLUG_ID = 'playful-sparkle-hide-login-login-slug';
 	const HTML_REDIRECT_SLUG_ID = 'playful-sparkle-hide-login-redirect-slug';
 	const HTML_REDIRECT_DESTINATION_ID = 'playful-sparkle-hide-login-redirect-destination';
@@ -62,17 +59,6 @@ class Plugin {
 	private $conflict_plugin_cache = null;
 
 	protected function init() {
-		self::migrate_legacy_settings();
-		global $wp_version;
-
-		if ( version_compare( $wp_version, '4.0-RC1-src', '<' ) ) {
-			add_action( 'admin_notices', array( $this, 'admin_notices_incompatible' ) );
-			add_action( 'network_admin_notices', array( $this, 'admin_notices_incompatible' ) );
-
-			return;
-		}
-
-
 		$network_conflict = is_multisite() && $this->is_plugin_active_for_network_lightweight( 'rename-wp-login/rename-wp-login.php' );
 		if ( $network_conflict ) {
 			$this->deactivate_plugin_from_conflict();
@@ -132,7 +118,6 @@ class Plugin {
 
 		if ( is_admin() ) {
 			add_action( 'admin_init', array( $this, 'admin_init' ) );
-			add_action( 'admin_init', array( $this, 'redirect_legacy_settings_page' ) );
 			add_action( 'admin_menu', array( $this, 'register_settings_menu_page' ) );
 			add_action( 'admin_notices', array( $this, 'admin_notices' ) );
 			add_action( 'network_admin_notices', array( $this, 'admin_notices' ) );
@@ -1021,14 +1006,6 @@ class Plugin {
 
 	}
 
-	public function admin_notices_incompatible() {
-		printf(
-			'<div class="error notice is-dismissible"><p>%s <strong>%s</strong>.</p></div>',
-			esc_html__( 'Please upgrade to the latest version of WordPress to activate', 'playful-sparkle-hide-login' ),
-			esc_html__( 'Playful Sparkle Hide Login', 'playful-sparkle-hide-login' )
-		);
-	}
-
 	public function admin_notices_plugin_conflict() {
 		printf(
 			'<div class="error notice is-dismissible"><p>%s</p></div>',
@@ -1062,74 +1039,12 @@ class Plugin {
 
 
 	/**
-	 * Migrate saved settings from the previous internal option keys.
-	 *
-	 * This preserves existing private login URLs when upgrading the plugin identity.
-	 * The previous keys are deleted after their values have been copied successfully
-	 * or when the new key already exists.
-	 *
-	 * @return void
-	 */
-	private static function migrate_legacy_settings() {
-		$option_map = array(
-			'playful_sparkle_hiden_login_login_slug'    => self::OPTION_LOGIN_SLUG,
-			'playful_sparkle_hiden_login_redirect_slug' => self::OPTION_REDIRECT_SLUG,
-		);
-
-		if ( is_multisite() ) {
-			$network_version = (int) get_site_option( self::MIGRATION_VERSION_NETWORK_OPTION, 0 );
-			if ( $network_version < self::MIGRATION_VERSION ) {
-				foreach ( $option_map as $legacy_name => $current_name ) {
-					$legacy_value = get_site_option( $legacy_name, false );
-					if ( false === $legacy_value ) {
-						continue;
-					}
-					$current_value = get_site_option( $current_name, false );
-					if ( false === $current_value ) {
-						$added = add_site_option( $current_name, $legacy_value );
-						if ( $added ) {
-							delete_site_option( $legacy_name );
-						}
-					} else {
-						delete_site_option( $legacy_name );
-					}
-				}
-				update_site_option( self::MIGRATION_VERSION_NETWORK_OPTION, self::MIGRATION_VERSION );
-			}
-		}
-
-		$site_version = (int) get_option( self::MIGRATION_VERSION_OPTION, 0 );
-		if ( $site_version >= self::MIGRATION_VERSION ) {
-			return;
-		}
-
-		foreach ( $option_map as $legacy_name => $current_name ) {
-			$legacy_value = get_option( $legacy_name, false );
-			if ( false === $legacy_value ) {
-				continue;
-			}
-
-			if ( false === get_option( $current_name, false ) ) {
-				$added = add_option( $current_name, $legacy_value, '', false );
-				if ( $added ) {
-					delete_option( $legacy_name );
-				}
-			} else {
-				delete_option( $legacy_name );
-			}
-		}
-		update_option( self::MIGRATION_VERSION_OPTION, self::MIGRATION_VERSION, false );
-	}
-
-	/**
 	 * Create the initial private login path without overwriting existing settings.
 	 *
 	 * @param bool $network_wide Whether activation applies to the whole network.
 	 * @return void
 	 */
 	public static function activate( $network_wide = false ) {
-		self::migrate_legacy_settings();
-
 		try {
 			if ( is_multisite() && $network_wide ) {
 				$existing_slug = get_site_option( self::OPTION_LOGIN_SLUG, false );
@@ -1914,14 +1829,6 @@ class Plugin {
 			<p><a class="button button-primary" href="<?php echo esc_url( admin_url( 'options-general.php#playful-sparkle-hide-login-settings' ) ); ?>"><?php esc_html_e( 'Open login settings', 'playful-sparkle-hide-login' ); ?></a></p>
 		</div>
 		<?php
-	}
-
-	public function redirect_legacy_settings_page() {
-		$page = sanitize_key( (string) $this->get_get_parameter( 'page' ) );
-		if ( 'playful-sparkle-hide-login-settings' === $page ) {
-			wp_safe_redirect( admin_url( 'options-general.php#playful-sparkle-hide-login-settings' ) );
-			exit;
-		}
 	}
 
 	/**

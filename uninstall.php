@@ -17,8 +17,6 @@ delete_site_transient( 'playful_sparkle_hide_login_disable_notice_warning_commen
 if ( is_multisite() ) {
 	delete_site_option( 'playful_sparkle_hide_login_login_slug' );
 	delete_site_option( 'playful_sparkle_hide_login_redirect_slug' );
-	delete_site_option( 'playful_sparkle_hiden_login_login_slug' );
-	delete_site_option( 'playful_sparkle_hiden_login_redirect_slug' );
 
 	$playful_sparkle_hide_login_offset = 0;
 	do {
@@ -58,8 +56,6 @@ if ( is_multisite() ) {
 			switch_to_blog( $playful_sparkle_hide_login_blog_id );
 			delete_option( 'playful_sparkle_hide_login_login_slug' );
 			delete_option( 'playful_sparkle_hide_login_redirect_slug' );
-			delete_option( 'playful_sparkle_hiden_login_login_slug' );
-			delete_option( 'playful_sparkle_hiden_login_redirect_slug' );
 			restore_current_blog();
 		}
 
@@ -68,6 +64,4 @@ if ( is_multisite() ) {
 } else {
 	delete_option( 'playful_sparkle_hide_login_login_slug' );
 	delete_option( 'playful_sparkle_hide_login_redirect_slug' );
-	delete_option( 'playful_sparkle_hiden_login_login_slug' );
-	delete_option( 'playful_sparkle_hiden_login_redirect_slug' );
 }
