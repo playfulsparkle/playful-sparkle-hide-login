@@ -138,29 +138,6 @@ For plugin support, bug reports, or security concerns, contact [Playful Sparkle]
 
 Please report exploitable security issues privately rather than posting them in a public forum.
 
-## Changelog
-
-### 1.0.2
-
-- Added bounded, cursor-based exposure scanner pagination and explicit diagnostic stage validation.
-- Added per-request and aggregate HTTP time budgets to on-demand diagnostics.
-- Added request-local origin and plugin activation caching, versioned legacy settings migration and administration-only diagnostic initialization.
-- Improved exposure scan cancellation, DOM batching and completed-controller cleanup.
-- Corrected plugin dismissal transient cleanup and split frontend/core origin validation.
-- Refined Plugin Check nonce and input-validation handling.
-
-### 1.0.1
-
-- Added a separate, on-demand diagnostics dashboard with Login Route Health Check, Login URL Exposure Scanner and Cache Diagnostics tabs.
-- Added same-origin, unauthenticated route checks for the private login URL, default login endpoint, administration endpoint and password-recovery endpoint.
-- Added read-only scans for login endpoint references in published public content, navigation menus, active supported widgets and an optional rendered-page sample.
-- Added cache-header inspection and detection of selected active WordPress caching plugins.
-- Added bounded HTTP requests, external-origin validation, result statuses and cancellable exposure scanning.
-
-### 1.0.0
-
-- Initial release
-
 ## License
 
 GPL-2.0-or-later.

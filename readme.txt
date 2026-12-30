@@ -138,17 +138,6 @@ Anything that prints a WordPress login link publishes the private URL, for examp
 * Corrected plugin dismissal transient cleanup and split frontend/core origin validation.
 * Refined Plugin Check nonce and input-validation handling.
 
-= 1.0.1 =
-* Added a separate, on-demand diagnostics dashboard with Login Route Health Check, Login URL Exposure Scanner and Cache Diagnostics tabs.
-* Added same-origin route checks for the private login, default login, administration and password-recovery endpoints, plus logout URL and route-conflict checks.
-* Added read-only scans for login references in published public content, navigation menus, supported active widgets and an optional rendered-page sample.
-* Bounded diagnostic database and HTTP work, reduced frontend and administration initialization overhead, and corrected plugin uninstall cleanup.
-* Added cache-header inspection, selected cache-plugin detection, result statuses and cancellable exposure scanning.
-
-= 1.0.0 =
-
-* Initial release
-
 == Support ==
 
 For plugin support, bug reports, or security concerns, contact Playful Sparkle at hello@playfulsparkle.com.

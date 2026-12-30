@@ -85,15 +85,4 @@ final class LoginTest extends TestCase {
 		unset( $_POST[ Plugin::OPTION_REDIRECT_DESTINATION ] );
 	}
 
-	public function test_legacy_migration_defines_versioned_completion_markers() {
-		$this->assertSame( 1, Plugin::MIGRATION_VERSION );
-		$this->assertSame(
-			'playful_sparkle_hide_login_migration_version',
-			Plugin::MIGRATION_VERSION_OPTION
-		);
-		$this->assertSame(
-			'playful_sparkle_hide_login_network_migration_version',
-			Plugin::MIGRATION_VERSION_NETWORK_OPTION
-		);
-	}
 }

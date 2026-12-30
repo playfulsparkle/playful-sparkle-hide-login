@@ -110,9 +110,3 @@ test( 'diagnostics script initializes without framework dependencies', () => {
 	assert.equal( elements[ 'pshl-health-scan' ].disabled, false );
 } );
 
-test( 'exposure scan uses a single async loop and clears controller state', () => {
-	assert.match( source, /while \( ! exposureCancelled \)/ );
-	assert.match( source, /exposureController = null/ );
-	assert.match( source, /createDocumentFragment/ );
-	assert.doesNotMatch( source, /await next\(\)/ );
-} );

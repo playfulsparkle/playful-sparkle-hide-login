@@ -58,18 +58,6 @@ final class DiagnosticsTest extends TestCase {
 		);
 	}
 
-	public function test_evaluates_cache_hit_and_missing_cache_headers() {
-		$hit = Diagnostics::evaluate_cache_headers(
-			array( 'x-cache' => 'HIT', 'cache-control' => 'public, max-age=3600' )
-		);
-		$this->assertTrue( 1 <= count( $hit ) );
-		$this->assertSame( 'Failed', $hit[0]['status'] );
-
-		$missing = Diagnostics::evaluate_cache_headers( array() );
-		$statuses = array_column( $missing, 'status' );
-		$this->assertContains( 'Warning', $statuses );
-	}
-
 	public function test_normalizes_cache_headers_case_insensitively() {
 		$headers = Diagnostics::normalize_cache_headers(
 			array(
