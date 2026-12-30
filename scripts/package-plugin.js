@@ -30,10 +30,22 @@ const requiredFiles = [
 	'LICENSE',
 ];
 
+/**
+ * Stop packaging and report a metadata or file-validation failure.
+ *
+ * @param {string} message Failure description.
+ * @return {never} Throws an Error.
+ * @throws {Error} Always throws with the supplied message.
+ */
 function fail( message ) {
 	throw new Error( message );
 }
 
+/**
+ * Validate plugin-header, text-domain, readme and package metadata consistency.
+ *
+ * @return {void}
+ */
 function validateMetadata() {
 	const pluginHeader = fs.readFileSync(
 		path.join( root, `${ pluginSlug }.php` ),
@@ -82,6 +94,11 @@ function validateMetadata() {
 	}
 }
 
+/**
+ * Build a clean staging directory containing the distributable plugin files.
+ *
+ * @return {void}
+ */
 function copyPluginFiles() {
 	fs.rmSync( distDirectory, { recursive: true, force: true } );
 	fs.mkdirSync( pluginDirectory, { recursive: true } );
@@ -120,6 +137,11 @@ function copyPluginFiles() {
 	}
 }
 
+/**
+ * Create the plugin ZIP and SHA-256 checksum after staging files.
+ *
+ * @return {{archiveSize: number, digest: string}} Archive size and digest.
+ */
 function createZip() {
 	const zip = new AdmZip();
 	zip.addLocalFolder( pluginDirectory, pluginSlug );

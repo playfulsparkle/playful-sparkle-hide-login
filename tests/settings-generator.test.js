@@ -5,6 +5,9 @@ const fs = require( 'node:fs' );
 const path = require( 'node:path' );
 const vm = require( 'node:vm' );
 
+/**
+ * Minimal classList implementation for settings-generator unit tests.
+ */
 class FakeClassList {
 	constructor() {
 		this.values = new Set();
@@ -23,6 +26,9 @@ class FakeClassList {
 	}
 }
 
+/**
+ * Minimal DOM element implementation for settings-generator unit tests.
+ */
 class FakeElement {
 	constructor() {
 		this.attributes = {};
@@ -144,12 +150,28 @@ const settings = {
 let nextResponse;
 const fetchCalls = [];
 
+/**
+ * Provide a minimal Fetch implementation for settings-generator unit tests.
+ *
+ * @param {string} url     Requested URL.
+ * @param {Object} options Fetch options.
+ * @return {Promise<Object>} Promise resolving to the configured mock response.
+ */
 function fakeFetch( url, options ) {
 	fetchCalls.push( { url, options } );
 	return Promise.resolve( nextResponse );
 }
 
+/**
+ * Minimal browser Event substitute used to exercise settings JavaScript.
+ */
 class FakeEvent {
+	/**
+	 * Create an event with type and bubble metadata.
+	 *
+	 * @param {string} type    Event type.
+	 * @param {Object} options Event options.
+	 */
 	constructor( type, options ) {
 		this.type = type;
 		this.bubbles = Boolean( options && options.bubbles );
@@ -167,6 +189,11 @@ vm.runInNewContext( source, {
 	Event: FakeEvent,
 } );
 
+/**
+ * Dispatch a synthetic click on the secure slug generator button.
+ *
+ * @return {void}
+ */
 function clickGenerator() {
 	documentListeners.click( {
 		target: button,
@@ -174,6 +201,11 @@ function clickGenerator() {
 	} );
 }
 
+/**
+ * Allow promise and timer callbacks to complete before assertions.
+ *
+ * @return {Promise<void>} Promise resolving on the next timer turn.
+ */
 async function flushPromises() {
 	await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
 }

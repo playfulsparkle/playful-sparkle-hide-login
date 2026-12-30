@@ -1,3 +1,10 @@
+/**
+ * Initialize private-login settings controls and secure slug generation.
+ *
+ * Uses WordPress-localized AJAX settings and updates custom-decoy input state.
+ *
+ * @return {void}
+ */
 ( function () {
 	'use strict';
 
@@ -228,6 +235,11 @@
 				'[data-redirect-custom-input]'
 			);
 
+			/**
+			 * Enable or disable the custom decoy slug input based on radio state.
+			 *
+			 * @return {void}
+			 */
 			function updateCustomInput() {
 				if ( ! customInput ) {
 					return;

@@ -1,8 +1,24 @@
+/**
+ * Initialize the on-demand login-route diagnostics dashboard.
+ *
+ * Sends nonce-authenticated WordPress AJAX requests and renders health, exposure,
+ * and cache findings. Exposure scans support cancellation and batched pagination.
+ *
+ * @return {void}
+ */
 ( function () {
 	'use strict';
 
 	const settings = window.playfulSparkleHideLoginDiagnostics || {};
 
+	/**
+	 * Update a diagnostics status notice.
+	 *
+	 * @param {string} id      Notice element ID.
+	 * @param {string} type    Notice style and role type.
+	 * @param {string} message Status message.
+	 * @return {void}
+	 */
 	function setNotice( id, type, message ) {
 		const notice = document.getElementById( id );
 		if ( ! notice ) {
@@ -26,6 +42,14 @@
 		notice.hidden = false;
 	}
 
+	/**
+	 * Set the disabled, aria-busy, and spinner state for a diagnostics action.
+	 *
+	 * @param {string}  buttonId  Scan button element ID.
+	 * @param {string}  spinnerId Spinner element ID.
+	 * @param {boolean} running   Whether the operation is running.
+	 * @return {void}
+	 */
 	function setRunning( buttonId, spinnerId, running ) {
 		const button = document.getElementById( buttonId );
 		const spinner = document.getElementById( spinnerId );
@@ -42,6 +66,13 @@
 		}
 	}
 
+	/**
+	 * Read and parse a WordPress JSON diagnostic response.
+	 *
+	 * @param {Response} response Fetch response.
+	 * @return {Promise<{response: Response, payload: Object}>} Parsed response pair.
+	 * @throws {Error} When the response is empty or contains invalid JSON.
+	 */
 	async function parseResponse( response ) {
 		const body = await response.text();
 		if ( ! body || ! body.trim() ) {
@@ -62,6 +93,16 @@
 		return { response, payload };
 	}
 
+	/**
+	 * Submit one nonce-authenticated diagnostics AJAX request.
+	 *
+	 * @param {string}                        action WordPress AJAX action.
+	 * @param {string}                        nonce  Action nonce.
+	 * @param {Object<string, string|number>} extra  Additional form fields.
+	 * @param {AbortSignal|undefined}         signal Optional fetch cancellation signal.
+	 * @return {Promise<Object>} Resolved diagnostic data.
+	 * @throws {Error} On HTTP failure, invalid JSON, or WordPress AJAX failure.
+	 */
 	async function postDiagnostic( action, nonce, extra, signal ) {
 		const form = new FormData();
 		form.set( 'action', action );
@@ -94,6 +135,12 @@
 		return parsed.payload.data || {};
 	}
 
+	/**
+	 * Map a diagnostic status label to its CSS state class.
+	 *
+	 * @param {string} status Diagnostic status.
+	 * @return {string} CSS class name.
+	 */
 	function statusClass( status ) {
 		switch ( status ) {
 			case 'Passed':
@@ -107,6 +154,12 @@
 		}
 	}
 
+	/**
+	 * Clear and return the tbody element for a diagnostics table.
+	 *
+	 * @param {string} tableId Table element ID.
+	 * @return {HTMLTableSectionElement|null} Cleared body or null.
+	 */
 	function clearTableBody( tableId ) {
 		const table = document.getElementById( tableId );
 		const body = table ? table.tBodies[ 0 ] : null;
@@ -116,6 +169,13 @@
 		return body;
 	}
 
+	/**
+	 * Append a row of text or DOM values to a diagnostics table body.
+	 *
+	 * @param {HTMLTableSectionElement} body   Table body.
+	 * @param {Array<string|Node>}      values Cell values.
+	 * @return {void}
+	 */
 	function appendRow( body, values ) {
 		const row = document.body.ownerDocument.createElement( 'tr' );
 		values.forEach( function ( value ) {
@@ -132,6 +192,12 @@
 		body.appendChild( row );
 	}
 
+	/**
+	 * Render login-route health check rows.
+	 *
+	 * @param {Object[]} results Health result objects.
+	 * @return {void}
+	 */
 	function renderHealth( results ) {
 		const body = clearTableBody( 'pshl-health-results' );
 		if ( ! body ) {
@@ -150,6 +216,12 @@
 		} );
 	}
 
+	/**
+	 * Render cache-diagnostic result rows.
+	 *
+	 * @param {Object[]} results Cache result objects.
+	 * @return {void}
+	 */
 	function renderCache( results ) {
 		const body = clearTableBody( 'pshl-cache-results' );
 		if ( ! body ) {
@@ -168,6 +240,13 @@
 		} );
 	}
 
+	/**
+	 * Render one exposed login-reference finding.
+	 *
+	 * @param {HTMLTableSectionElement|DocumentFragment} body    Table target.
+	 * @param {Object}                                   finding Finding data.
+	 * @return {void}
+	 */
 	function renderFinding( body, finding ) {
 		let action = document.createElement( 'span' );
 		action.textContent = '—';
@@ -187,6 +266,11 @@
 		] );
 	}
 
+	/**
+	 * Run the login-route health check and render its result.
+	 *
+	 * @return {void}
+	 */
 	function runHealth() {
 		const button = document.getElementById( 'pshl-health-scan' );
 		if ( ! button || button.disabled ) {
@@ -213,6 +297,11 @@
 			} );
 	}
 
+	/**
+	 * Run cache-header diagnostics and render its findings.
+	 *
+	 * @return {void}
+	 */
 	function runCache() {
 		const button = document.getElementById( 'pshl-cache-scan' );
 		if ( ! button || button.disabled ) {
@@ -243,6 +332,15 @@
 	let exposureController = null;
 	let exposureRunning = false;
 
+	/**
+	 * Request one exposure-scanner batch.
+	 *
+	 * @param {string}                stage    Scanner stage.
+	 * @param {number}                cursor   Stage cursor.
+	 * @param {boolean}               rendered Whether rendered HTML should be scanned.
+	 * @param {AbortSignal|undefined} signal   Optional cancellation signal.
+	 * @return {Promise<Object>} Batched exposure response data.
+	 */
 	async function runExposureBatch( stage, cursor, rendered, signal ) {
 		return postDiagnostic(
 			settings.exposureAction,
@@ -257,6 +355,11 @@
 		);
 	}
 
+	/**
+	 * Restore the exposure table to its empty-state placeholder.
+	 *
+	 * @return {void}
+	 */
 	function resetExposureTable() {
 		const body = clearTableBody( 'pshl-exposure-results' );
 		if ( ! body ) {
@@ -270,6 +373,11 @@
 		body.appendChild( row );
 	}
 
+	/**
+	 * Cancel the active exposure scan and abort its fetch request.
+	 *
+	 * @return {void}
+	 */
 	function cancelExposure() {
 		if ( ! exposureCancelled ) {
 			exposureCancelled = true;
@@ -288,6 +396,12 @@
 		setNotice( 'pshl-exposure-status', 'warning', settings.cancelText );
 	}
 
+	/**
+	 * Finish an exposure scan and restore dashboard controls.
+	 *
+	 * @param {number} findingCount Number of findings rendered.
+	 * @return {void}
+	 */
 	function finishExposure( findingCount ) {
 		setRunning( 'pshl-exposure-scan', 'pshl-exposure-spinner', false );
 		const cancel = document.getElementById( 'pshl-exposure-cancel' );
@@ -305,6 +419,14 @@
 		);
 	}
 
+	/**
+	 * Run the exposure scan across its server-side batches.
+	 *
+	 * The operation can be cancelled with AbortController and will continue until
+	 * the server reports completion or a fetch error occurs.
+	 *
+	 * @return {Promise<void>}
+	 */
 	async function runExposure() {
 		const button = document.getElementById( 'pshl-exposure-scan' );
 		if ( ! button || button.disabled || exposureRunning ) {

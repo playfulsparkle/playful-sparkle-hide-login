@@ -1,3 +1,10 @@
+/**
+ * Initialize plugin administration notice dismissal behavior.
+ *
+ * Reads WordPress-localized AJAX configuration and attaches DOM event handling.
+ *
+ * @return {void}
+ */
 ( function () {
 	'use strict';
 
@@ -69,6 +76,11 @@
 		} );
 	}
 
+	/**
+	 * Add dismiss controls to all active plugin notices.
+	 *
+	 * @return {void}
+	 */
 	function initializeNotices() {
 		const notices = document.querySelectorAll(
 			'.playful-sparkle-hide-login-updates.is-dismissible'
@@ -78,6 +90,12 @@
 
 	document.addEventListener( 'DOMContentLoaded', initializeNotices );
 
+	/**
+	 * Remove a plugin notice and optionally persist its dismissal through AJAX.
+	 *
+	 * @param {MouseEvent} event Document click event.
+	 * @return {void}
+	 */
 	document.addEventListener( 'click', function ( event ) {
 		const button = event.target.closest(
 			'.playful-sparkle-hide-login-updates .notice-dismiss'

@@ -10,6 +10,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * On-demand administration diagnostics.
  *
+ * Provides nonce-protected health, exposure and cache checks in both site and
+ * network administration areas. The class uses the Plugin singleton for private
+ * routes and performs bounded same-origin loopback requests rather than database
+ * mutations or redirects.
+ *
  * @package PlayfulSparkle\HideLogin
  */
 class Diagnostics {
@@ -457,6 +462,12 @@ class Diagnostics {
 			return array( 'loop' => false, 'url' => '' );
 		}
 
+		/**
+		 * Normalize a URL for redirect-loop comparison.
+		 *
+		 * @param mixed $url URL to normalize.
+		 * @return string Normalized scheme, host, port, path and query, or empty.
+		 */
 		$normalize = static function ( $url ) {
 			if ( ! is_string( $url ) ) {
 				return '';
@@ -739,6 +750,12 @@ class Diagnostics {
 			$matched_ids = array();
 			foreach ( array_unique( $search_terms ) as $search_term ) {
 				global $wpdb;
+				/**
+				 * Add a prepared post-ID cursor constraint to the exposure search.
+				 *
+				 * @param string $where Existing WHERE clause.
+				 * @return string Updated WHERE clause.
+				 */
 				$where_cursor = static function ( $where ) use ( $wpdb, $cursor ) {
 					return $where . $wpdb->prepare(
 						" AND {$wpdb->posts}.ID > %d",

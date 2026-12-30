@@ -8,25 +8,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Singleton base class for having singleton implementation
- * This allows you to have only one instance of the needed object
- * You can get the instance with
- *     $class = My_Class::get_instance();
+ * Provide reusable singleton construction for plugin components.
  *
- * /!\ The get_instance method have to be implemented !
+ * Consuming classes must implement a protected init() method. The trait creates
+ * one instance, prevents external construction and cloning, and registers WordPress
+ * hooks through init() as part of first-instance initialization.
  *
- * Trait Singleton
  * @package PlayfulSparkle\HideLogin
  */
 trait Singleton {
 
 	/**
+	 * Shared instance for the consuming class.
+	 *
 	 * @var self
 	 */
 	protected static $instance;
 
 	/**
-	 * @return self
+	 * Return the one instance of the consuming class, creating it on first use.
+	 *
+	 * @return static The shared consuming-class instance.
 	 */
 	final public static function get_instance() {
 		if ( is_null( self::$instance ) ) {
@@ -37,21 +39,23 @@ trait Singleton {
 	}
 
 	/**
-	 * Constructor protected from the outside
+	 * Initialize a consuming singleton instance.
+	 *
+	 * WordPress code can obtain instances only through get_instance().
 	 */
 	private function __construct() {
 		$this->init();
 	}
 
 	/**
-	 * Add init function by default
-	 * Implement this method in your child class
-	 * If you want to have actions send at construct
+	 * Define initialization hooks in the consuming class.
+	 *
+	 * @return void
 	 */
 	protected function init() {}
 
 	/**
-	 * prevent the instance from being cloned
+	 * Prevent consumers from cloning the singleton.
 	 *
 	 * @return void
 	 */
@@ -59,7 +63,7 @@ trait Singleton {
 	}
 
 	/**
-	 * prevent from being unserialized
+	 * Prevent consumers from restoring the singleton from serialized state.
 	 *
 	 * @return void
 	 */

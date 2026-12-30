@@ -38,8 +38,11 @@ class Plugin {
 	const HTML_REDIRECT_SLUG_ID = 'playful-sparkle-hide-login-redirect-slug';
 	const HTML_REDIRECT_DESTINATION_ID = 'playful-sparkle-hide-login-redirect-destination';
 
-
-
+	/**
+	 * Whether the current request was redirected away from the default login PHP script.
+	 *
+	 * @var bool
+	 */
 	private $wp_login_php;
 
 	/**
@@ -50,14 +53,35 @@ class Plugin {
 	private $cached_forbidden_slugs;
 
 	/**
-	 * Request-local origin and plugin activation caches.
+	 * Allowed WordPress origins, cached by site and configured URL values.
 	 *
-	 * @var array
+	 * @var array<string, string[]>
 	 */
 	private $allowed_origins_cache = array();
+
+	/**
+	 * Plugin activation checks cached for the current request.
+	 *
+	 * @var array<string, bool>
+	 */
 	private $active_plugin_cache = array();
+
+	/**
+	 * Whether conflict-related deactivation has already been attempted.
+	 *
+	 * @var bool|null Null until attempted, then true.
+	 */
 	private $conflict_plugin_cache = null;
 
+	/**
+	 * Initialize plugin hooks and deconflict with the Rename wp-login.php plugin.
+	 *
+	 * Network and site activation conflicts deactivate this plugin and register a
+	 * corresponding administrator notice. Otherwise, routing, settings, AJAX,
+	 * export-data, and diagnostics hooks are registered with WordPress.
+	 *
+	 * @return void
+	 */
 	protected function init() {
 		$network_conflict = is_multisite() && $this->is_plugin_active_for_network_lightweight( 'rename-wp-login/rename-wp-login.php' );
 		if ( $network_conflict ) {
@@ -768,6 +792,15 @@ class Plugin {
 		return $redirect_slug;
 	}
 
+	/**
+	 * Filter the Site Health async-test list.
+	 *
+	 * Hooked to the site_status_tests filter. The plugin removes the loopback
+	 * requests test because its own on-demand diagnostics perform bounded loopbacks.
+	 *
+	 * @param array<string, mixed> $tests Site Health test configuration.
+	 * @return array<string, mixed> Filtered test configuration.
+	 */
 	public function site_status_tests( $tests ) {
 		if ( isset( $tests['async'] ) && is_array( $tests['async'] ) ) {
 			unset( $tests['async']['loopback_requests'] );
@@ -776,6 +809,15 @@ class Plugin {
 		return $tests;
 	}
 
+	/**
+	 * Rewrite privacy confirmation URLs to the effective private login route.
+	 *
+	 * Hooked to the user_request_action_email_content filter.
+	 *
+	 * @param string               $email_text  Email body supplied by WordPress.
+	 * @param array<string, mixed> $email_data Confirmation data, including confirm_url.
+	 * @return string Filtered email body.
+	 */
 	public function user_request_action_email_content( $email_text, $email_data ) {
 		if ( ! is_string( $email_text ) || ! is_array( $email_data ) || empty( $email_data['confirm_url'] ) || ! is_string( $email_data['confirm_url'] ) ) {
 			return $email_text;
@@ -786,18 +828,37 @@ class Plugin {
 		return str_replace( '###CONFIRM_URL###', esc_url_raw( $confirm_url ), $email_text );
 	}
 
+	/**
+	 * Determine whether the site permalink structure has a trailing slash.
+	 *
+	 * @return bool True when WordPress stores a permalink structure ending in a slash.
+	 */
 	private function use_trailing_slashes() {
 		$permalink_structure = get_option( 'permalink_structure' );
 
 		return is_string( $permalink_structure ) && '/' === substr( $permalink_structure, -1 );
 	}
 
+	/**
+	 * Apply the site's trailing-slash preference to a URL or path.
+	 *
+	 * @param string $string URL or path to normalize.
+	 * @return string The normalized value.
+	 */
 	private function user_trailingslashit( $string ) {
 
 		return $this->use_trailing_slashes() ? trailingslashit( $string ) : untrailingslashit( $string );
 
 	}
 
+	/**
+	 * Load the WordPress theme template after marking a hidden login route as the index.
+	 *
+	 * This callback emulates WordPress theme loading for an internal login-form
+	 * request after plugins_loaded has remapped $pagenow.
+	 *
+	 * @return never This method terminates execution through wp_die or require/die.
+	 */
 	private function wp_template_loader() {
 
 		global $pagenow;
@@ -819,6 +880,14 @@ class Plugin {
 
 	}
 
+	/**
+	 * Replace wp-admin links in the multisite toolbar with private login links.
+	 *
+	 * Hooked to wp_before_admin_bar_render. Blog nodes are updated only when their
+	 * node IDs are shaped like WordPress blog IDs.
+	 *
+	 * @return void
+	 */
 	public function modify_mysites_menu() {
 		global $wp_admin_bar;
 
@@ -857,6 +926,15 @@ class Plugin {
 		}
 	}
 
+	/**
+	 * Resolve the effective private login slug for a site.
+	 *
+	 * Site and network options are preferred. If no valid slug exists, a cryptographically
+	 * secure login-<suffix> value is generated and persisted for the requested scope.
+	 *
+	 * @param int|string $blog_id Optional multisite blog ID.
+	 * @return string Effective login slug.
+	 */
 	private function new_login_slug( $blog_id = '' ) {
 		if ( $blog_id ) {
 			$stored_value = $this->get_blog_setting_option( $blog_id, self::OPTION_LOGIN_SLUG, false );
@@ -927,6 +1005,14 @@ class Plugin {
 		return $generated_slug;
 	}
 
+	/**
+	 * Resolve the effective decoy URL slug.
+	 *
+	 * Invalid or stale values are not reused, and the login slug is always excluded
+	 * to prevent the decoy route from becoming a redirect loop.
+	 *
+	 * @return string Effective decoy slug.
+	 */
 	private function new_redirect_slug() {
 		$slug = $this->get_site_setting_option( self::OPTION_REDIRECT_SLUG, false );
 		if ( is_string( $slug ) && '' !== $slug && ! $this->is_reserved_slug( $slug ) && ! in_array( $slug, $this->forbidden_slugs(), true ) && $slug !== $this->new_login_slug() ) {
@@ -944,6 +1030,11 @@ class Plugin {
 		return '404' === $this->new_login_slug() ? 'not-found' : '404';
 	}
 
+	/**
+	 * Resolve whether blocked requests use the homepage or a custom decoy path.
+	 *
+	 * @return 'homepage'|'custom' Effective redirect destination mode.
+	 */
 	private function new_redirect_destination() {
 		$destination = $this->get_site_setting_option( self::OPTION_REDIRECT_DESTINATION, false );
 
@@ -961,10 +1052,21 @@ class Plugin {
 		return 'custom';
 	}
 
+	/**
+	 * Normalize the submitted redirect destination setting.
+	 *
+	 * @param mixed $value Submitted destination value.
+	 * @return 'homepage'|'custom' Homepage or custom-decoy mode.
+	 */
 	public function sanitize_redirect_destination( $value ) {
 		return 'homepage' === $value ? 'homepage' : 'custom';
 	}
 
+	/**
+	 * Determine whether the current POST submission selected the homepage destination.
+	 *
+	 * @return bool True when the sanitized redirect-destination field is homepage.
+	 */
 	private function is_submitted_redirect_destination_homepage() {
 		$destination = $this->get_post_parameter( self::OPTION_REDIRECT_DESTINATION );
 
@@ -972,6 +1074,16 @@ class Plugin {
 			&& 'homepage' === sanitize_key( $destination );
 	}
 
+	/**
+	 * Build the effective private login URL for this site or a multisite blog.
+	 *
+	 * The method applies the plugin's home URL filter and formats the slug according
+	 * to the WordPress permalink structure.
+	 *
+	 * @param string|null $scheme Optional URL scheme.
+	 * @param int|null    $blog_id Optional multisite blog ID.
+	 * @return string Private login URL.
+	 */
 	public function new_login_url( $scheme = null, $blog_id = null ) {
 
 		if ( is_multisite() && null !== $blog_id && (int) $blog_id > 0 ) {
@@ -989,6 +1101,12 @@ class Plugin {
 		return trailingslashit( $url ) . '?' . rawurlencode( $this->new_login_slug( $blog_id ) );
 	}
 
+	/**
+	 * Build the URL used for logged-out decoy and administration redirects.
+	 *
+	 * @param string|null $scheme Optional URL scheme.
+	 * @return string Homepage or custom decoy URL.
+	 */
 	public function new_redirect_url( $scheme = null ) {
 		if ( 'homepage' === $this->new_redirect_destination() ) {
 			return home_url( '/', $scheme );
@@ -1006,6 +1124,13 @@ class Plugin {
 
 	}
 
+	/**
+	 * Render the administration notice for an incompatible plugin conflict.
+	 *
+	 * Hooked to network_admin_notices or admin_notices when Rename wp-login.php is active.
+	 *
+	 * @return void
+	 */
 	public function admin_notices_plugin_conflict() {
 		printf(
 			'<div class="error notice is-dismissible"><p>%s</p></div>',
@@ -1013,9 +1138,6 @@ class Plugin {
 		);
 	}
 
-	/**
-	 * Plugin activation
-	 */
 	/**
 	 * Generate a URL-safe login path using cryptographically secure randomness.
 	 *
@@ -1076,6 +1198,14 @@ class Plugin {
 		do_action( 'playful_sparkle_hide_login_activate' );
 	}
 
+	/**
+	 * Render the network-wide settings controls.
+	 *
+	 * Hooked to the wpmu_options action in multisite. This callback requires
+	 * manage_network_options and renders network defaults for login and decoy routes.
+	 *
+	 * @return void
+	 */
 	public function wpmu_options() {
 		if ( ! current_user_can( 'manage_network_options' ) ) {
 			return;
@@ -1132,6 +1262,15 @@ class Plugin {
 		<?php
 	}
 
+	/**
+	 * Save submitted network-wide login routing settings.
+	 *
+	 * Hooked to the update_wpmu_options action. Requires network administration
+	 * capability and the core siteoptions nonce, validates the complete slug pair,
+	 * and preserves existing options when validation fails.
+	 *
+	 * @return void
+	 */
 	public function update_wpmu_options() {
 		if ( ! is_super_admin() || ! current_user_can( 'manage_network_options' ) ) {
 			return;
@@ -1164,6 +1303,14 @@ class Plugin {
 		);
 	}
 
+	/**
+	 * Register plugin fields in WordPress General Settings.
+	 *
+	 * Hooked to admin_init. Fields and sanitizers operate on the general-settings
+	 * options API and add settings errors for invalid login-route pairs.
+	 *
+	 * @return void
+	 */
 	public function admin_init() {
 
 		add_settings_section(
@@ -1193,9 +1340,15 @@ class Plugin {
 		register_setting( 'general', self::OPTION_REDIRECT_SLUG, array( $this, 'sanitize_redirect_slug' ) );
 		register_setting( 'general', self::OPTION_REDIRECT_DESTINATION, array( $this, 'sanitize_redirect_destination' ) );
 
-
 	}
 
+	/**
+	 * Render the description and contextual notices for the settings section.
+	 *
+	 * Hooked to add_settings_section for the general settings page.
+	 *
+	 * @return void
+	 */
 	public function settings_section_description() {
 		?>
 		<div id="playful-sparkle-hide-login-settings">
@@ -1270,6 +1423,14 @@ class Plugin {
 		<?php
 	}
 
+	/**
+	 * Render the WP-CLI recovery notice and network settings guidance.
+	 *
+	 * The notice explains how to deactivate the plugin from the command line if the
+	 * private login URL is lost.
+	 *
+	 * @return void
+	 */
 	public function render_recovery_notice() {
 		?>
 		<div class="notice notice-info inline playful-sparkle-hide-login-recovery-notice" role="note">
@@ -1307,6 +1468,13 @@ class Plugin {
 		}
 	}
 
+	/**
+	 * Render the private login slug settings field.
+	 *
+	 * Hooked to the Settings API field registered for the login-slug option.
+	 *
+	 * @return void
+	 */
 	public function login_slug_input() {
 		$login_slug = $this->new_login_slug();
 		?>
@@ -1326,6 +1494,13 @@ class Plugin {
 		echo '<p class="description">' . esc_html__( 'Protect your website by changing the login URL and preventing access to the wp-login.php page and the wp-admin directory to non-connected people.', 'playful-sparkle-hide-login' ) . '</p>';
 	}
 
+	/**
+	 * Render the decoy destination and custom slug settings field.
+	 *
+	 * Hooked to the Settings API field registered for the redirect-slug option.
+	 *
+	 * @return void
+	 */
 	public function redirect_slug_input() {
 		$destination = $this->new_redirect_destination();
 		?>
@@ -1352,6 +1527,14 @@ class Plugin {
 		echo '<p class="description">' . esc_html__( 'Redirect URL when someone tries to access the wp-login.php page and the wp-admin directory while not logged in.', 'playful-sparkle-hide-login' ) . '</p>';
 	}
 
+	/**
+	 * Display the private-login success notice after settings are saved.
+	 *
+	 * Hooked to admin_notices. The notice is limited to General Settings and
+	 * only appears after WordPress reports settings-updated.
+	 *
+	 * @return void
+	 */
 	public function admin_notices() {
 
 		global $pagenow;
@@ -1378,6 +1561,15 @@ class Plugin {
 
 	}
 
+	/**
+	 * Add Settings and Diagnostics links to the plugin action list.
+	 *
+	 * Hooked to plugin_action_links_<basename> and the equivalent network action-link
+	 * filter. Network installations receive Network Settings and Diagnostics URLs.
+	 *
+	 * @param string[] $links Existing plugin action-link HTML.
+	 * @return string[] Filtered plugin action links.
+	 */
 	public function plugin_action_links( $links ) {
 
 		if ( is_network_admin()
@@ -1397,6 +1589,14 @@ class Plugin {
 
 	}
 
+	/**
+	 * Redirect confirmed WordPress privacy export requests to the private login route.
+	 *
+	 * Hooked to template_redirect. It validates the public action, request ID and
+	 * confirmation key before confirming the request through WordPress core.
+	 *
+	 * @return void
+	 */
 	public function redirect_export_data() {
 		$action      = $this->get_get_parameter( 'action' );
 		$request_raw = $this->get_get_parameter( 'request_id' );
@@ -1439,6 +1639,14 @@ class Plugin {
 		}
 	}
 
+	/**
+	 * Detect login-script and custom-login requests at the plugins_loaded stage.
+	 *
+	 * Hooked to plugins_loaded at a late priority. It remaps $pagenow and
+	 * REQUEST_URI for the private login route and default login/register endpoints.
+	 *
+	 * @return void
+	 */
 	public function plugins_loaded() {
 
 		global $pagenow;
@@ -1489,6 +1697,14 @@ class Plugin {
 
 	}
 
+	/**
+	 * Block the Customizer for logged-out users.
+	 *
+	 * Hooked to setup_theme. The Customizer may expose login links, so unauthenticated
+	 * requests to customize.php terminate with a 403 response.
+	 *
+	 * @return void
+	 */
 	public function setup_theme() {
 		global $pagenow;
 
@@ -1497,6 +1713,15 @@ class Plugin {
 		}
 	}
 
+	/**
+	 * Enforce login routing and administration access after WordPress finishes loading.
+	 *
+	 * Hooked to wp_loaded. This method redirects logged-out administration requests,
+	 * preserves allowed post-password and multisite activation workflows, loads
+	 * wp-login.php for private-route requests, and terminates execution on redirects.
+	 *
+	 * @return void
+	 */
 	public function wp_loaded() {
 		global $pagenow;
 
@@ -1613,14 +1838,46 @@ class Plugin {
 		// phpcs:enable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput
 	}
 
+	/**
+	 * Replace core login URLs generated by the site_url function.
+	 *
+	 * Hooked to the site_url filter.
+	 *
+	 * @param string      $url     The generated URL.
+	 * @param string      $path    Requested relative path.
+	 * @param string|null $scheme  URL scheme or null.
+	 * @param int|null    $blog_id Optional multisite blog ID.
+	 * @return string Filtered URL.
+	 */
 	public function site_url( $url, $path, $scheme, $blog_id ) {
 		return $this->filter_wp_login_php( $url, $scheme, $blog_id, true );
 	}
 
+	/**
+	 * Replace core login URLs generated by network_site_url.
+	 *
+	 * Hooked to the network_site_url filter.
+	 *
+	 * @param string      $url    The generated URL.
+	 * @param string      $path   Requested relative path.
+	 * @param string|null $scheme URL scheme or null.
+	 * @return string Filtered URL.
+	 */
 	public function network_site_url( $url, $path, $scheme ) {
 		return $this->filter_wp_login_php( $url, $scheme, null, true );
 	}
 
+	/**
+	 * Rewrite login redirects while preserving external redirect destinations.
+	 *
+	 * Hooked to wp_redirect. The location is changed only for login-page contexts
+	 * or redirects generated for logged-out visitors; external and unrelated locations
+	 * remain unchanged.
+	 *
+	 * @param string $location Redirect destination.
+	 * @param int    $status   HTTP redirect status.
+	 * @return string Filtered redirect destination.
+	 */
 	public function wp_redirect( $location, $status ) {
 		global $pagenow;
 
@@ -1722,6 +1979,19 @@ class Plugin {
 		return wp_sanitize_redirect( $custom_url );
 	}
 
+	/**
+	 * Replace wp-login.php URLs from trusted WordPress URL sources.
+	 *
+	 * Hooked to site_url and network_site_url callbacks. The method validates the
+	 * local origin, excludes post-password and Gravity Forms paths, and replaces only
+	 * a wp-login.php path component while preserving query and fragment values.
+	 *
+	 * @param string      $url                   Original URL.
+	 * @param string|null $scheme                Optional URL scheme.
+	 * @param int|null    $blog_id               Optional multisite blog ID.
+	 * @param bool        $trusted_wordpress_url Whether the URL came from core URL functions.
+	 * @return string Filtered URL, or the original URL when it is external or excluded.
+	 */
 	public function filter_wp_login_php( $url, $scheme = null, $blog_id = null, $trusted_wordpress_url = false ) {
 		global $pagenow;
 
@@ -1792,6 +2062,14 @@ class Plugin {
 		return (bool) $is_admin_request;
 	}
 
+	/**
+	 * Replace the core login endpoint in the multisite welcome email.
+	 *
+	 * Hooked to the site_option_welcome_email filter.
+	 *
+	 * @param mixed $value Welcome email option value.
+	 * @return mixed Original value when not a string, otherwise filtered text.
+	 */
 	public function welcome_email( $value ) {
 		if ( ! is_string( $value ) ) {
 			return $value;
@@ -1800,15 +2078,28 @@ class Plugin {
 		return str_replace( 'wp-login.php', trailingslashit( $this->new_login_slug() ), $value );
 	}
 
+	/**
+	 * Return WordPress public and private query variables reserved for URL slugs.
+	 *
+	 * The list is cached on the plugin instance for request-local reuse.
+	 *
+	 * @return string[] Reserved query-variable names.
+	 */
 	public function forbidden_slugs() {
 		if ( ! is_array( $this->cached_forbidden_slugs ) ) {
 			$wp = new \WP;
 			$this->cached_forbidden_slugs = array_merge( $wp->public_query_vars, $wp->private_query_vars );
 		}
-
 		return $this->cached_forbidden_slugs;
 	}
 
+	/**
+	 * Register the plugin settings menu page.
+	 *
+	 * Hooked to admin_menu.
+	 *
+	 * @return void
+	 */
 	public function register_settings_menu_page() {
 		$title = __( 'Playful Sparkle Hide Login', 'playful-sparkle-hide-login' );
 
@@ -1821,6 +2112,11 @@ class Plugin {
 		);
 	}
 
+	/**
+	 * Render the plugin settings menu landing page.
+	 *
+	 * @return void
+	 */
 	public function settings_page() {
 		?>
 		<div class="wrap">
@@ -1832,14 +2128,16 @@ class Plugin {
 	}
 
 	/**
+	 * Filter login URLs and block forced reauthentication for logged-out admin requests.
 	 *
-	 * Update url redirect : wp-admin/options.php
+	 * Hooked to the login_url filter. This preserves ordinary login URLs, blocks
+	 * logged-out forced reauthentication through the decoy URL, and special-cases
+	 * wp-admin/options.php redirects.
 	 *
-	 * @param $login_url
-	 * @param $redirect
-	 * @param $force_reauth
-	 *
-	 * @return string
+	 * @param string $login_url    Generated login URL.
+	 * @param string $redirect     Redirect target.
+	 * @param bool   $force_reauth Whether reauthentication is forced.
+	 * @return string Filtered login URL.
 	 */
 	public function login_url( $login_url, $redirect, $force_reauth ) {
 		if ( is_404() ) {
@@ -1887,7 +2185,13 @@ class Plugin {
 	}
 
 	/**
-	 * Handles Ajax request to persist notices dismissal.
+	 * Persist dismissal of an allowlisted plugin notice.
+	 *
+	 * Hooked to the wp_ajax_<action> action. Requires a valid nonce and
+	 * manage_options capability, accepts only plugin-owned notice keys, and stores
+	 * a site transient.
+	 *
+	 * @return void
 	 */
 	public function dismiss_admin_notice() {
 		check_ajax_referer( self::NONCE_ACTION_DISMISS_ADMIN_NOTICE );
@@ -1940,6 +2244,8 @@ class Plugin {
 	 *
 	 * The generated value is not saved until the administrator submits the settings
 	 * form, so an accidental click cannot silently change the live login URL.
+	 *
+	 * @return void
 	 */
 	public function ajax_generate_login_slug() {
 		if ( ! check_ajax_referer( self::NONCE_ACTION_GENERATE_LOGIN_SLUG, 'nonce', false ) ) {
@@ -2046,7 +2352,13 @@ class Plugin {
 	}
 
 	/**
-	 * Load scripts
+	 * Enqueue dismissible-notice assets only on the Discussion settings screen.
+	 *
+	 * Hooked to admin_enqueue_scripts. The notice script and localized AJAX nonce
+	 * are loaded only for users with manage_options when a dismissible notice is active.
+	 *
+	 * @param string $hook Current administration screen hook.
+	 * @return void
 	 */
 	public function admin_enqueue_scripts_notifs( $hook ) {
 		if ( 'options-discussion.php' !== $hook ) {
@@ -2094,6 +2406,14 @@ class Plugin {
 		);
 	}
 
+	/**
+	 * Render the warning for comment-login restrictions on the Discussion screen.
+	 *
+	 * Hooked to admin_notices. The warning is active unless its site transient
+	 * has been dismissed by an administrator.
+	 *
+	 * @return void
+	 */
 	public function warning_options_discussion() {
 		if ( ! self::is_admin_notice_active( self::DISMISSIBLE_NOTICE_WARNING_COMMENTS ) ) {
 			return;
@@ -2110,10 +2430,9 @@ class Plugin {
 	}
 
 	/**
-	 * Is admin notice active?
+	 * Determine whether a dismissible administration notice should be shown.
 	 *
-	 * @param string $arg data-dismissible content of notice.
-	 *
+	 * @param string $arg Notice transient key.
 	 * @return bool
 	 */
 	public static function is_admin_notice_active( $arg ) {
@@ -2130,6 +2449,16 @@ class Plugin {
 		return ! is_numeric( $db_record ) || (int) $db_record < time();
 	}
 
+	/**
+	 * Add a private-login Dashboard link to multisite site action links.
+	 *
+	 * Hooked to manage_sites_action_links.
+	 *
+	 * @param array<string, string> $actions  Existing action links.
+	 * @param int                   $blog_id  Multisite blog ID.
+	 * @param string                $blogname Blog name.
+	 * @return array<string, string> Filtered action links.
+	 */
 	public function manage_sites_action_links( $actions, $blog_id, $blogname ) {
 		if ( ! is_array( $actions ) ) {
 			return $actions;

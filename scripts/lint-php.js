@@ -13,14 +13,19 @@ const excludedDirectories = new Set( [
 	'vendor',
 ] );
 
+/**
+ * Recursively collect maintained PHP source files for syntax validation.
+ *
+ * @param {string} directory Directory to inspect.
+ * @return {string[]} Absolute PHP file paths.
+ */
 function findPhpFiles( directory ) {
 	const files = [];
 
-	for ( const entry of fs.readdirSync( directory, { withFileTypes: true } ) ) {
-		if (
-			entry.isDirectory() &&
-			! excludedDirectories.has( entry.name )
-		) {
+	for ( const entry of fs.readdirSync( directory, {
+		withFileTypes: true,
+	} ) ) {
+		if ( entry.isDirectory() && ! excludedDirectories.has( entry.name ) ) {
 			files.push( ...findPhpFiles( path.join( directory, entry.name ) ) );
 		} else if ( entry.isFile() && entry.name.endsWith( '.php' ) ) {
 			files.push( path.join( directory, entry.name ) );

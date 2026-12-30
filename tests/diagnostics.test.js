@@ -5,6 +5,9 @@ const fs = require( 'node:fs' );
 const path = require( 'node:path' );
 const vm = require( 'node:vm' );
 
+/**
+ * Minimal classList implementation for diagnostics unit tests.
+ */
 class FakeClassList {
 	constructor() {
 		this.values = new Set();
@@ -20,6 +23,9 @@ class FakeClassList {
 	}
 }
 
+/**
+ * Minimal DOM element implementation for diagnostics unit tests.
+ */
 class FakeElement {
 	constructor() {
 		this.classList = new FakeClassList();
@@ -109,4 +115,3 @@ test( 'diagnostics script initializes without framework dependencies', () => {
 	assert.ok( elements[ 'pshl-health-scan' ] );
 	assert.equal( elements[ 'pshl-health-scan' ].disabled, false );
 } );
-

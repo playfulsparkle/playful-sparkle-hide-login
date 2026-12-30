@@ -4,6 +4,11 @@
 use PHPUnit\Framework\TestCase;
 use PlayfulSparkle\HideLogin\Plugin;
 
+/**
+ * PHPUnit tests for private-login slug validation and secure suffix generation.
+ *
+ * @package PlayfulSparkle\HideLogin
+ */
 final class LoginTest extends TestCase {
 	/**
 	 * Invoke a non-public plugin method without bootstrapping WordPress.
@@ -39,6 +44,11 @@ final class LoginTest extends TestCase {
 		return $method->invoke( null );
 	}
 
+	/**
+	 * Verify unsafe and reserved login slugs are normalized or rejected.
+	 *
+	 * @return void
+	 */
 	public function test_normalizes_and_rejects_unsafe_login_paths() {
 		$this->assertSame( 'member-login', $this->invoke_plugin_method( 'normalize_slug', array( 'Member Login' ) ) );
 		$this->assertSame( '', $this->invoke_plugin_method( 'normalize_slug', array( 'login/path' ) ) );
@@ -47,6 +57,11 @@ final class LoginTest extends TestCase {
 		$this->assertSame( '', $this->invoke_plugin_method( 'normalize_slug', array( 'wp-admin' ) ) );
 	}
 
+	/**
+	 * Verify login and decoy settings must form a distinct valid pair.
+	 *
+	 * @return void
+	 */
 	public function test_validates_login_and_decoy_paths_as_a_pair() {
 		$login_slug = 'member-login-' . bin2hex( random_bytes( 16 ) );
 
@@ -56,6 +71,11 @@ final class LoginTest extends TestCase {
 		$this->assertFalse( $this->invoke_plugin_method( 'is_valid_settings_pair', array( 'member-login', 'wp-admin' ) ) );
 	}
 
+	/**
+	 * Verify secure suffixes contain 128 bits of hex-encoded randomness.
+	 *
+	 * @return void
+	 */
 	public function test_generates_url_safe_128_bit_suffix_and_login_path() {
 		$suffix = $this->invoke_plugin_static_method( 'generate_secure_login_suffix' );
 		$slug   = $this->invoke_plugin_static_method( 'generate_secure_login_slug' );
@@ -65,6 +85,11 @@ final class LoginTest extends TestCase {
 		$this->assertSame( 1, preg_match( '/^login-[a-f0-9]{32}$/D', $slug ) );
 	}
 
+	/**
+	 * Verify homepage redirect selection is detected from POST data.
+	 *
+	 * @return void
+	 */
 	public function test_detects_homepage_destination_from_submission() {
 		$_POST[ Plugin::OPTION_REDIRECT_DESTINATION ] = 'homepage';
 		$this->assertTrue(
