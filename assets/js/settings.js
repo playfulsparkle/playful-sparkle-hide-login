@@ -33,16 +33,6 @@
 		paragraph.textContent = message;
 		notice.classList.remove( 'notice-error', 'notice-success' );
 		notice.classList.add( 'notice', 'notice-' + type );
-		notice.setAttribute( 'role', 'success' === type ? 'status' : 'alert' );
-		notice.setAttribute(
-			'aria-live',
-			'success' === type ? 'polite' : 'assertive'
-		);
-		notice.hidden = false;
-
-		if ( 'function' === typeof notice.focus ) {
-			notice.focus();
-		}
 	}
 
 	/**
@@ -89,7 +79,10 @@
 
 		event.preventDefault();
 
-		if ( button.disabled ) {
+		if (
+			button.disabled ||
+			'true' === button.getAttribute( 'aria-disabled' )
+		) {
 			return;
 		}
 
@@ -133,14 +126,25 @@
 		formData.set( 'action', settings.action );
 		formData.set( 'nonce', settings.nonce );
 		formData.set( 'base_slug', baseSlug );
+		if ( settings.network ) {
+			formData.set( 'network', '1' );
+		}
 
-		button.disabled = true;
+		button.setAttribute( 'aria-disabled', 'true' );
 		button.setAttribute( 'aria-busy', 'true' );
 		if ( spinner ) {
 			spinner.classList.add( 'is-active' );
 		}
 		if ( notice ) {
-			notice.hidden = true;
+			const paragraph = notice.querySelector( 'p' );
+			if ( paragraph ) {
+				paragraph.textContent = '';
+			}
+			notice.classList.remove(
+				'notice',
+				'notice-error',
+				'notice-success'
+			);
 		}
 
 		fetch( settings.ajaxUrl, {
@@ -211,7 +215,7 @@
 				);
 			} )
 			.finally( function () {
-				button.disabled = false;
+				button.removeAttribute( 'aria-disabled' );
 				button.removeAttribute( 'aria-busy' );
 				if ( spinner ) {
 					spinner.classList.remove( 'is-active' );

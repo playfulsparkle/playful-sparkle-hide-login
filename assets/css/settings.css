@@ -52,8 +52,13 @@
 	margin: 8px 0 0;
 }
 
-.playful-sparkle-hide-login-generator-message[hidden] {
-	display: none !important;
+.playful-sparkle-hide-login-generator-message p:empty {
+	margin: 0;
+}
+
+.playful-sparkle-hide-login-login-url-control > .button[aria-disabled="true"] {
+	opacity: 0.6;
+	cursor: progress;
 }
 
 @media screen and (max-width: 782px) {

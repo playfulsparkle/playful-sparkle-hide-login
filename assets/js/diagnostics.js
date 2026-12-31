@@ -29,20 +29,17 @@
 			paragraph = document.createElement( 'p' );
 			notice.appendChild( paragraph );
 		}
-		const isError = 'error' === type;
-		notice.setAttribute( 'role', isError ? 'alert' : 'status' );
-		notice.setAttribute( 'aria-live', isError ? 'assertive' : 'polite' );
 		if ( paragraph ) {
 			paragraph.textContent = message;
 		}
-		notice.classList.remove(
+		const wrapper = notice.parentElement;
+		wrapper.classList.remove(
 			'notice-error',
 			'notice-success',
 			'notice-warning',
 			'notice-info'
 		);
-		notice.classList.add( 'notice', 'notice-' + type );
-		notice.hidden = false;
+		wrapper.classList.add( 'notice', 'notice-' + type );
 	}
 
 	/**
@@ -57,10 +54,11 @@
 		const button = document.getElementById( buttonId );
 		const spinner = document.getElementById( spinnerId );
 		if ( button ) {
-			button.disabled = running;
 			if ( running ) {
+				button.setAttribute( 'aria-disabled', 'true' );
 				button.setAttribute( 'aria-busy', 'true' );
 			} else {
+				button.removeAttribute( 'aria-disabled' );
 				button.removeAttribute( 'aria-busy' );
 			}
 		}
@@ -79,19 +77,13 @@
 	async function parseResponse( response ) {
 		const body = await response.text();
 		if ( ! body || ! body.trim() ) {
-			throw new Error(
-				settings.genericErrorText ||
-					'The diagnostic could not be completed.'
-			);
+			throw new Error( settings.genericErrorText );
 		}
 		let payload;
 		try {
 			payload = JSON.parse( body );
 		} catch {
-			throw new Error(
-				settings.invalidText ||
-					'The server returned an invalid response.'
-			);
+			throw new Error( settings.invalidText );
 		}
 		return { response, payload };
 	}
@@ -110,6 +102,9 @@
 		const form = new FormData();
 		form.set( 'action', action );
 		form.set( 'nonce', nonce );
+		if ( settings.network ) {
+			form.set( 'network', '1' );
+		}
 		Object.keys( extra || {} ).forEach( function ( key ) {
 			form.set( key, String( extra[ key ] ) );
 		} );
@@ -155,6 +150,16 @@
 			default:
 				return 'pshl-status-info';
 		}
+	}
+
+	function statusLabel( status ) {
+		const labels = {
+			Passed: settings.statusPassedText,
+			Warning: settings.statusWarningText,
+			Failed: settings.statusFailedText,
+			Inconclusive: settings.statusInconclusiveText,
+		};
+		return labels[ status ] || status;
 	}
 
 	/**
@@ -209,7 +214,7 @@
 		results.forEach( function ( result ) {
 			const status = document.createElement( 'strong' );
 			status.className = statusClass( result.status );
-			status.textContent = result.status;
+			status.textContent = statusLabel( result.status );
 			appendRow( body, [
 				result.check,
 				status,
@@ -233,7 +238,7 @@
 		results.forEach( function ( result ) {
 			const status = document.createElement( 'strong' );
 			status.className = statusClass( result.status );
-			status.textContent = result.status;
+			status.textContent = statusLabel( result.status );
 			appendRow( body, [
 				result.endpoint,
 				result.indicator,
@@ -251,19 +256,34 @@
 	 * @return {void}
 	 */
 	function renderFinding( body, finding ) {
+		const types = {
+			Page: settings.typePageText,
+			Post: settings.typePostText,
+			Menu: settings.typeMenuText,
+			Widget: settings.typeWidgetText,
+			'Rendered HTML': settings.typeRenderedText,
+		};
+		const findings = {
+			'Default endpoint': settings.findingDefaultText,
+			'Private URL reference': settings.findingPrivateText,
+		};
 		let action = document.createElement( 'span' );
 		action.textContent = '—';
 		if ( finding.action ) {
 			const link = document.createElement( 'a' );
 			link.href = finding.action;
-			link.textContent = 'Inspect';
+			link.textContent = settings.inspectText;
+			const context = document.createElement( 'span' );
+			context.className = 'screen-reader-text';
+			context.textContent = ' ' + finding.location;
+			link.appendChild( context );
 			link.className = 'button button-secondary';
 			action = link;
 		}
 		appendRow( body, [
 			finding.location,
-			finding.type,
-			finding.finding,
+			types[ finding.type ] || finding.type,
+			findings[ finding.finding ] || finding.finding,
 			finding.details,
 			action,
 		] );
@@ -276,7 +296,11 @@
 	 */
 	function runHealth() {
 		const button = document.getElementById( 'pshl-health-scan' );
-		if ( ! button || button.disabled ) {
+		if (
+			! button ||
+			button.disabled ||
+			'true' === button.getAttribute( 'aria-disabled' )
+		) {
 			return;
 		}
 		setRunning( 'pshl-health-scan', 'pshl-health-spinner', true );
@@ -289,7 +313,7 @@
 				setNotice(
 					'pshl-health-status',
 					'success',
-					'Health check complete.'
+					settings.healthCompleteText
 				);
 			} )
 			.catch( function ( error ) {
@@ -307,7 +331,11 @@
 	 */
 	function runCache() {
 		const button = document.getElementById( 'pshl-cache-scan' );
-		if ( ! button || button.disabled ) {
+		if (
+			! button ||
+			button.disabled ||
+			'true' === button.getAttribute( 'aria-disabled' )
+		) {
 			return;
 		}
 		setRunning( 'pshl-cache-scan', 'pshl-cache-spinner', true );
@@ -320,7 +348,7 @@
 				setNotice(
 					'pshl-cache-status',
 					'success',
-					'Cache diagnostic complete.'
+					settings.cacheCompleteText
 				);
 			} )
 			.catch( function ( error ) {
@@ -371,7 +399,7 @@
 		const row = body.ownerDocument.createElement( 'tr' );
 		const cell = body.ownerDocument.createElement( 'td' );
 		cell.colSpan = 5;
-		cell.textContent = settings.emptyTableText || 'No scan has been run.';
+		cell.textContent = settings.emptyTableText;
 		row.appendChild( cell );
 		body.appendChild( row );
 	}
@@ -417,7 +445,7 @@
 			'pshl-exposure-status',
 			findingCount ? 'warning' : 'success',
 			findingCount
-				? findingCount + ' potential reference(s) found.'
+				? settings.findingCountText.replace( '%d', findingCount )
 				: settings.emptyText
 		);
 	}
@@ -432,7 +460,12 @@
 	 */
 	async function runExposure() {
 		const button = document.getElementById( 'pshl-exposure-scan' );
-		if ( ! button || button.disabled || exposureRunning ) {
+		if (
+			! button ||
+			button.disabled ||
+			'true' === button.getAttribute( 'aria-disabled' ) ||
+			exposureRunning
+		) {
 			return;
 		}
 		exposureRunning = true;

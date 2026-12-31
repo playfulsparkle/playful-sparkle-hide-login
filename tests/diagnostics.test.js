@@ -38,6 +38,7 @@ class FakeElement {
 		this.attributes = {};
 		this.children = [];
 		this.paragraph = null;
+		this.nodeType = 1;
 		this.tBodies = [ { replaceChildren: () => {}, appendChild: () => {} } ];
 	}
 	setAttribute( name, value ) {
@@ -92,6 +93,7 @@ const document = {
 	createElement( tagName ) {
 		const element = new FakeElement();
 		element.tagName = tagName.toUpperCase();
+		element.ownerDocument = document;
 		return element;
 	},
 	addEventListener( name, callback ) {
@@ -100,8 +102,33 @@ const document = {
 	body: { ownerDocument: null },
 };
 document.body.ownerDocument = document;
+elements[ 'pshl-exposure-results' ].tBodies[ 0 ].ownerDocument = document;
+[ 'pshl-health-status', 'pshl-exposure-status', 'pshl-cache-status' ].forEach( ( id ) => {
+	elements[ id ].parentElement = new FakeElement();
+} );
 
 let nextResponse;
+let lastRequest;
+const diagnosticSettings = {
+	ajaxUrl: 'https://example.test/wp-admin/admin-ajax.php',
+	network: true,
+	healthAction: 'health',
+	healthNonce: 'health-nonce',
+	exposureAction: 'exposure',
+	exposureNonce: 'exposure-nonce',
+	cacheAction: 'cache',
+	cacheNonce: 'cache-nonce',
+	genericErrorText: 'Error',
+	invalidText: 'Invalid',
+	cancelText: 'Cancelled',
+	emptyText: 'Empty',
+	healthCompleteText: 'Local health complete',
+	statusPassedText: 'Local passed',
+	inspectText: 'Local inspect',
+	findingCountText: 'Found: %d',
+	typePageText: 'Local page',
+	findingDefaultText: 'Local default reference',
+};
 const source = fs.readFileSync(
 	path.join( __dirname, '..', 'assets', 'js', 'diagnostics.js' ),
 	'utf8'
@@ -109,32 +136,67 @@ const source = fs.readFileSync(
 
 vm.runInNewContext( source, {
 	window: {
-		playfulSparkleHideLoginDiagnostics: {
-			ajaxUrl: 'https://example.test/wp-admin/admin-ajax.php',
-			healthAction: 'health',
-			healthNonce: 'health-nonce',
-			exposureAction: 'exposure',
-			exposureNonce: 'exposure-nonce',
-			cacheAction: 'cache',
-			cacheNonce: 'cache-nonce',
-			runningText: 'Running',
-			genericErrorText: 'Error',
-			invalidText: 'Invalid',
-			cancelText: 'Cancelled',
-			emptyText: 'Empty',
-		},
+		playfulSparkleHideLoginDiagnostics: diagnosticSettings,
 	},
 	document,
-	fetch: () => Promise.resolve( nextResponse ),
+	fetch: ( url, options ) => {
+		lastRequest = { url, options };
+		return Promise.resolve( nextResponse );
+	},
 	FormData,
 } );
 
-test( 'diagnostics script initializes without framework dependencies', () => {
-	expect( elements[ 'pshl-health-scan' ] ).toBeTruthy();
-	expect( elements[ 'pshl-health-scan' ].disabled ).toBe( false );
+test( 'uses localized completion and status labels without changing status CSS codes', async () => {
+	const rows = [];
+	const body = elements[ 'pshl-health-results' ].tBodies[ 0 ];
+	body.replaceChildren = () => { rows.length = 0; };
+	body.appendChild = ( row ) => rows.push( row );
+	nextResponse = {
+		ok: true,
+		text: () => Promise.resolve( JSON.stringify( {
+			success: true,
+			data: { results: [ { check: 'Check', status: 'Passed', result: 'Result', details: 'Details' } ] },
+		} ) ),
+	};
+	documentListeners.click( {
+		target: { closest: ( selector ) => '#pshl-health-scan' === selector ? elements[ 'pshl-health-scan' ] : null },
+	} );
+	await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
+	expect( elements[ 'pshl-health-status' ].paragraph.textContent ).toBe( 'Local health complete' );
+	const status = rows[ 0 ].children[ 1 ].children[ 0 ];
+	expect( status.textContent ).toBe( 'Local passed' );
+	expect( status.className ).toBe( 'pshl-status-success' );
 } );
 
-test( 'diagnostic notices announce errors assertively and other results politely', async () => {
+test( 'exposure links identify their location for screen readers', async () => {
+	const rows = [];
+	const body = elements[ 'pshl-exposure-results' ].tBodies[ 0 ];
+	body.replaceChildren = () => { rows.length = 0; };
+	body.appendChild = ( row ) => rows.push( row );
+	nextResponse = {
+		ok: true,
+		text: () => Promise.resolve( JSON.stringify( {
+			success: true,
+			data: { done: true, findings: [ { location: 'About page', type: 'Page', finding: 'Default endpoint', details: '', action: '/edit' } ] },
+		} ) ),
+	};
+	documentListeners.click( {
+		target: { closest: ( selector ) => '#pshl-exposure-scan' === selector ? elements[ 'pshl-exposure-scan' ] : null },
+	} );
+	await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
+	const link = rows[ 0 ].children[ 4 ].children[ 0 ];
+	expect( rows[ 0 ].children[ 1 ].textContent ).toBe( 'Local page' );
+	expect( rows[ 0 ].children[ 2 ].textContent ).toBe( 'Local default reference' );
+	expect( link.textContent ).toBe( 'Local inspect' );
+	expect( link.children[ 0 ].className ).toBe( 'screen-reader-text' );
+	expect( link.children[ 0 ].textContent ).toContain( 'About page' );
+	expect( elements[ 'pshl-exposure-status' ].paragraph.textContent ).toBe( 'Found: 1' );
+} );
+
+test( 'diagnostic notices use a persistent live region for errors and results', async () => {
+	const notice = elements[ 'pshl-health-status' ];
+	notice.setAttribute( 'role', 'status' );
+	notice.setAttribute( 'aria-live', 'polite' );
 	nextResponse = {
 		ok: true,
 		text: () =>
@@ -155,9 +217,9 @@ test( 'diagnostic notices announce errors assertively and other results politely
 	} );
 	await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
 
-	const notice = elements[ 'pshl-health-status' ];
-	expect( notice.getAttribute( 'role' ) ).toBe( 'alert' );
-	expect( notice.getAttribute( 'aria-live' ) ).toBe( 'assertive' );
+	expect( lastRequest.options.body.get( 'network' ) ).toBe( '1' );
+	expect( notice.getAttribute( 'role' ) ).toBe( 'status' );
+	expect( notice.getAttribute( 'aria-live' ) ).toBe( 'polite' );
 	expect( notice.paragraph.textContent ).toBe( 'The check failed.' );
 
 	nextResponse = {
@@ -175,8 +237,26 @@ test( 'diagnostic notices announce errors assertively and other results politely
 					: null,
 		},
 	} );
+
 	await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
 
 	expect( notice.getAttribute( 'role' ) ).toBe( 'status' );
 	expect( notice.getAttribute( 'aria-live' ) ).toBe( 'polite' );
+} );
+
+test( 'health scan remains focusable and ignores repeated clicks while running', async () => {
+	let resolveResponse;
+	nextResponse = new Promise( ( resolve ) => { resolveResponse = resolve; } );
+	const click = () => documentListeners.click( {
+		target: { closest: ( selector ) => '#pshl-health-scan' === selector ? elements[ 'pshl-health-scan' ] : null },
+	} );
+	click();
+	expect( elements[ 'pshl-health-scan' ].disabled ).toBe( false );
+	expect( elements[ 'pshl-health-scan' ].getAttribute( 'aria-disabled' ) ).toBe( 'true' );
+	const request = lastRequest;
+	click();
+	expect( lastRequest ).toBe( request );
+	resolveResponse( { ok: true, text: () => Promise.resolve( JSON.stringify( { success: true, data: { results: [] } } ) ) } );
+	await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
+	expect( elements[ 'pshl-health-scan' ].getAttribute( 'aria-disabled' ) ).toBe( null );
 } );

@@ -10,6 +10,15 @@
 	margin: 12px 0;
 }
 
+.pshl-live-status > p:empty {
+	margin: 0;
+}
+
+.pshl-diagnostic-panel .button[aria-disabled="true"] {
+	opacity: 0.6;
+	cursor: progress;
+}
+
 .pshl-status-success {
 	color: #008a20;
 }

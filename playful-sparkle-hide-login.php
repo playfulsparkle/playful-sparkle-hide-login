@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Playful Sparkle Hide Login
  * Description: Change your WordPress login URL and restrict direct login and admin access for logged-out visitors.
- * Version: 1.0.2
+ * Version: 1.0.3
  * Requires at least: 4.1
  * Requires PHP: 7.0
  * Author: Playful Sparkle
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PLAYFUL_SPARKLE_HIDE_LOGIN_VERSION', '1.0.2' );
+define( 'PLAYFUL_SPARKLE_HIDE_LOGIN_VERSION', '1.0.3' );
 define( 'PLAYFUL_SPARKLE_HIDE_LOGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'PLAYFUL_SPARKLE_HIDE_LOGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME', plugin_basename( __FILE__ ) );

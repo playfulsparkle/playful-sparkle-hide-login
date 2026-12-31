@@ -129,7 +129,7 @@ class Plugin {
 		add_filter( 'site_url', array( $this, 'site_url' ), 10, 4 );
 		add_filter( 'network_site_url', array( $this, 'network_site_url' ), 10, 3 );
 		add_filter( 'wp_redirect', array( $this, 'wp_redirect' ), 10, 2 );
-		add_filter( 'site_option_welcome_email', array( $this, 'welcome_email' ) );
+		add_filter( 'update_welcome_email', array( $this, 'welcome_email' ), 10, 2 );
 
 		remove_action( 'template_redirect', 'wp_redirect_admin_locations', 1000 );
 
@@ -535,7 +535,7 @@ class Plugin {
 
 		return 0 === strpos( $slug, 'wp-login' )
 			|| 0 === strpos( $slug, 'wp-admin' )
-			|| in_array( $slug, array( 'wp-register', 'wp-signup', 'wp-activate', 'index', 'xmlrpc' ), true );
+			|| in_array( $slug, array( 'wp-register', 'wp-signup', 'wp-activate', 'wp-content', 'wp-includes', 'wp-json', 'index', 'xmlrpc' ), true );
 	}
 
 	/**
@@ -810,7 +810,7 @@ class Plugin {
 	}
 
 	/**
-	 * Rewrite privacy confirmation URLs to the effective private login route.
+	 * Remove the private login route from privacy confirmation emails.
 	 *
 	 * Hooked to the user_request_action_email_content filter.
 	 *
@@ -823,7 +823,32 @@ class Plugin {
 			return $email_text;
 		}
 
-		$confirm_url = str_replace( $this->new_login_slug() . '/', 'wp-login.php', $email_data['confirm_url'] );
+		$parts = parse_url( $email_data['confirm_url'] );
+		$site_parts = parse_url( get_option( 'siteurl' ) );
+		if ( ! is_array( $parts ) || empty( $parts['scheme'] ) || empty( $parts['host'] ) || ! is_array( $site_parts ) ) {
+			return $email_text;
+		}
+
+		$slug = $this->new_login_slug();
+		$query = isset( $parts['query'] ) ? explode( '&', $parts['query'] ) : array();
+		$query = array_filter(
+			$query,
+			static function ( $argument ) use ( $slug ) {
+				$key = explode( '=', $argument, 2 )[0];
+				return rawurldecode( $key ) !== $slug;
+			}
+		);
+		$confirm_url = $parts['scheme'] . '://' . $parts['host'];
+		if ( isset( $parts['port'] ) ) {
+			$confirm_url .= ':' . $parts['port'];
+		}
+		$confirm_url .= rtrim( isset( $site_parts['path'] ) ? $site_parts['path'] : '', '/' ) . '/wp-login.php';
+		if ( $query ) {
+			$confirm_url .= '?' . implode( '&', $query );
+		}
+		if ( isset( $parts['fragment'] ) ) {
+			$confirm_url .= '#' . $parts['fragment'];
+		}
 
 		return str_replace( '###CONFIRM_URL###', esc_url_raw( $confirm_url ), $email_text );
 	}
@@ -1221,9 +1246,11 @@ class Plugin {
 
 		?>
 		<h3><?php esc_html_e( 'Playful Sparkle Hide Login', 'playful-sparkle-hide-login' ); ?></h3>
+		<?php $this->restore_network_settings_error(); ?>
 		<?php settings_errors( self::SETTINGS_NETWORK_ERROR_ID ); ?>
 		<?php $this->render_recovery_notice(); ?>
 		<?php $this->render_login_cache_notice( true ); ?>
+		<?php $this->render_public_login_warning(); ?>
 		<p><?php esc_html_e( 'Set the network-wide default login URL and the URL used as a decoy for blocked requests. Individual sites can override the login URL in their own settings.', 'playful-sparkle-hide-login' ); ?></p>
 		<table class="form-table" role="presentation">
 			<tr>
@@ -1235,6 +1262,7 @@ class Plugin {
 							<?php $this->render_login_slug_generator_controls(); ?>
 						</div>
 						<?php $this->render_login_slug_generator_notice(); ?>
+						<?php $this->render_login_content_warning( $network_login_slug ); ?>
 					</div>
 				</td>
 			</tr>
@@ -1292,9 +1320,24 @@ class Plugin {
 			update_site_option( self::OPTION_LOGIN_SLUG, $login_slug );
 			update_site_option( self::OPTION_REDIRECT_SLUG, $redirect_slug );
 			update_site_option( self::OPTION_REDIRECT_DESTINATION, $destination );
+			delete_transient( 'pshl_network_error_' . get_current_user_id() );
 			return;
 		}
 
+		set_transient( 'pshl_network_error_' . get_current_user_id(), true, 60 );
+	}
+
+	/**
+	 * Restore a network settings error after WordPress redirects back to the form.
+	 *
+	 * @return void
+	 */
+	private function restore_network_settings_error() {
+		$key = 'pshl_network_error_' . get_current_user_id();
+		if ( ! get_transient( $key ) ) {
+			return;
+		}
+		delete_transient( $key );
 		add_settings_error(
 			self::SETTINGS_NETWORK_ERROR_ID,
 			self::SETTINGS_ERROR_NETWORK_SLUGS,
@@ -1354,9 +1397,37 @@ class Plugin {
 		<div id="playful-sparkle-hide-login-settings">
 			<?php $this->render_recovery_notice(); ?>
 			<?php $this->render_login_cache_notice(); ?>
+			<?php $this->render_public_login_warning(); ?>
 			<p><?php esc_html_e( 'Choose a private login URL and a separate destination for visitors who request the default WordPress login or admin endpoints while logged out. Keep the login URL bookmarked.', 'playful-sparkle-hide-login' ); ?></p>
 		</div>
 		<?php
+	}
+
+	private function render_public_login_warning() {
+		?>
+		<div class="notice notice-warning inline"><p><?php esc_html_e( 'Public login links, including those in blocks, widgets, themes, and plugins, can reveal the private login URL to visitors.', 'playful-sparkle-hide-login' ); ?></p></div>
+		<?php
+	}
+
+	/**
+	 * Warn when the configured login path overlaps content on the current site.
+	 *
+	 * @param string $slug Login path.
+	 * @return void
+	 */
+	private function render_login_content_warning( $slug ) {
+		$matches = get_posts(
+			array(
+				'name' => $slug,
+				'post_type' => array( 'post', 'page' ),
+				'post_status' => 'any',
+				'posts_per_page' => 1,
+				'fields' => 'ids',
+			)
+		);
+		if ( $matches ) {
+			echo '<p class="description">' . esc_html__( 'This login path matches an existing page or post on this site and may make it inaccessible.', 'playful-sparkle-hide-login' ) . '</p>';
+		}
 	}
 
 	/**
@@ -1378,7 +1449,7 @@ class Plugin {
 	 */
 	private function render_login_slug_generator_notice() {
 		?>
-		<div class="notice notice-error playful-sparkle-hide-login-generator-message" role="alert" aria-live="assertive" tabindex="-1" hidden><p></p></div>
+		<div class="playful-sparkle-hide-login-generator-message"><div role="status" aria-live="polite"><p></p></div></div>
 		<?php
 	}
 
@@ -1488,6 +1559,7 @@ class Plugin {
 				<?php $this->render_login_slug_generator_controls(); ?>
 			</div>
 			<?php $this->render_login_slug_generator_notice(); ?>
+			<?php $this->render_login_content_warning( $login_slug ); ?>
 		</div>
 		<?php
 		echo '<p class="description">' . esc_html__( 'A cryptographically random, URL-safe suffix is added to the login path automatically on new installations. Generate a new suffix at any time to preserve the current base path, then save the settings.', 'playful-sparkle-hide-login' ) . '</p>';
@@ -1797,7 +1869,7 @@ class Plugin {
 
 				if ( is_user_logged_in() ) {
 					$user = wp_get_current_user();
-					if ( null === $this->get_request_parameter( 'action' ) ) {
+					if ( $this->should_redirect_logged_in_login() ) {
 						$logged_in_redirect = apply_filters( 'playful_sparkle_hide_login_logged_in_redirect', $redirect_to, $requested_redirect_to, $user );
 						wp_safe_redirect( $logged_in_redirect );
 						die();
@@ -1812,6 +1884,17 @@ class Plugin {
 
 		}
 
+	}
+
+	/**
+	 * Preserve WordPress reauthentication and interim-login requests.
+	 *
+	 * @return bool
+	 */
+	private function should_redirect_logged_in_login() {
+		// These read-only flags select WordPress login behavior.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return null === $this->get_request_parameter( 'action' ) && empty( $_REQUEST['reauth'] ) && ! isset( $_REQUEST['interim-login'] );
 	}
 
 	/**
@@ -1963,13 +2046,7 @@ class Plugin {
 			$base_path = '' === $path_prefix ? '/' : trailingslashit( $path_prefix );
 			$custom_url = $url_prefix . $base_path;
 
-			$query_args = array();
-			if ( '' !== $query ) {
-				parse_str( $query, $query_args );
-			}
-
-			$query_args[ $login_slug ] = '';
-			$custom_url = add_query_arg( $query_args, $custom_url );
+			$custom_url .= '?' . ( '' !== $query ? $query . '&' : '' ) . rawurlencode( $login_slug );
 		}
 
 		if ( '' !== $fragment ) {
@@ -2012,7 +2089,7 @@ class Plugin {
 		$url_parts = parse_url( $url );
 		$url_path  = is_array( $url_parts ) && isset( $url_parts['path'] ) ? $url_parts['path'] : '';
 
-		if ( preg_match( '#(?:^|/)wp-login\.php$#i', $url_path ) && false === strpos( (string) wp_get_referer(), 'wp-login.php' ) ) {
+		if ( preg_match( '#(?:^|/)wp-login\.php$#i', $url_path ) && ! $this->is_post_password_request() ) {
 			$url = $this->replace_login_endpoint( $url, $this->new_login_slug( $blog_id ) );
 		}
 
@@ -2065,17 +2142,26 @@ class Plugin {
 	/**
 	 * Replace the core login endpoint in the multisite welcome email.
 	 *
-	 * Hooked to the site_option_welcome_email filter.
+	 * Hooked to the update_welcome_email filter after core expands BLOG_URL.
 	 *
-	 * @param mixed $value Welcome email option value.
+	 * @param mixed $value Welcome email content.
+	 * @param int   $blog_id New site ID.
 	 * @return mixed Original value when not a string, otherwise filtered text.
 	 */
-	public function welcome_email( $value ) {
+	public function welcome_email( $value, $blog_id ) {
 		if ( ! is_string( $value ) ) {
 			return $value;
 		}
 
-		return str_replace( 'wp-login.php', trailingslashit( $this->new_login_slug() ), $value );
+		$default_url = trailingslashit( get_blogaddress_by_id( $blog_id ) ) . 'wp-login.php';
+		if ( false === strpos( $value, $default_url ) ) {
+			return $value;
+		}
+
+		switch_to_blog( $blog_id );
+		$login_url = $this->new_login_url();
+		restore_current_blog();
+		return str_replace( $default_url, $login_url, $value );
 	}
 
 	/**
@@ -2185,6 +2271,23 @@ class Plugin {
 	}
 
 	/**
+	 * Check the requested AJAX administration context and capability.
+	 *
+	 * @return bool
+	 */
+	public static function is_network_ajax_context() {
+		// The nonce is verified by each caller before this context is used.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		return isset( $_POST['network'] ) && '1' === $_POST['network'];
+	}
+
+	public static function can_manage_ajax_context() {
+		return self::is_network_ajax_context()
+			? is_multisite() && current_user_can( 'manage_network_options' )
+			: current_user_can( 'manage_options' );
+	}
+
+	/**
 	 * Persist dismissal of an allowlisted plugin notice.
 	 *
 	 * Hooked to the wp_ajax_<action> action. Requires a valid nonce and
@@ -2252,15 +2355,11 @@ class Plugin {
 			wp_send_json_error( array( 'message' => __( 'Your session has expired. Reload this page and try again.', 'playful-sparkle-hide-login' ) ) );
 		}
 
-		$can_manage = is_network_admin()
-			? current_user_can( 'manage_network_options' )
-			: current_user_can( 'manage_options' );
-
-		if ( ! $can_manage ) {
+		if ( ! self::can_manage_ajax_context() ) {
 			wp_send_json_error( array( 'message' => __( 'You are not allowed to generate a login URL.', 'playful-sparkle-hide-login' ) ) );
 		}
 
-		$redirect_slug = is_network_admin()
+		$redirect_slug = self::is_network_ajax_context()
 			? $this->normalize_slug( $this->get_network_setting_option( self::OPTION_REDIRECT_SLUG, '404' ) )
 			: $this->new_redirect_slug();
 		$base_slug_input = $this->get_post_parameter( 'base_slug' );
@@ -2341,7 +2440,8 @@ class Plugin {
 			$handle,
 			'playfulSparkleHideLoginSettings',
 			array(
-				'ajaxUrl'             => is_network_admin() ? network_site_url( 'wp-admin/admin-ajax.php' ) : admin_url( 'admin-ajax.php' ),
+				'ajaxUrl'             => admin_url( 'admin-ajax.php' ),
+				'network'             => $is_network_settings,
 				'action'              => self::AJAX_ACTION_GENERATE_LOGIN_SLUG,
 				'nonce'               => wp_create_nonce( self::NONCE_ACTION_GENERATE_LOGIN_SLUG ),
 				'successText'         => __( 'New login suffix generated. Save the settings to apply it.', 'playful-sparkle-hide-login' ),

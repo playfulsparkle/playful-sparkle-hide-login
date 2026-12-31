@@ -50,7 +50,7 @@ class Diagnostics {
 	 */
 	public function register_dashboard_page() {
 		add_submenu_page(
-			null,
+			'',
 			__( 'Playful Sparkle Hide Login Diagnostics', 'playful-sparkle-hide-login' ),
 			__( 'Playful Sparkle Hide Login Diagnostics', 'playful-sparkle-hide-login' ),
 			'manage_options',
@@ -66,9 +66,9 @@ class Diagnostics {
 	 */
 	public function register_network_dashboard_page() {
 		add_submenu_page(
-			null,
+			'',
 			__( 'Playful Sparkle Hide Login Diagnostics', 'playful-sparkle-hide-login' ),
-			__( 'Hide Login Diagnostics', 'playful-sparkle-hide-login' ),
+			__( 'Playful Sparkle Hide Login Diagnostics', 'playful-sparkle-hide-login' ),
 			'manage_network_options',
 			self::PAGE_SLUG,
 			array( $this, 'render_page' )
@@ -136,11 +136,7 @@ class Diagnostics {
 			);
 		}
 
-		$allowed = is_network_admin()
-			? current_user_can( 'manage_network_options' )
-			: current_user_can( 'manage_options' );
-
-		if ( ! $allowed ) {
+		if ( ! Plugin::can_manage_ajax_context() ) {
 			wp_send_json_error(
 				array( 'message' => __( 'You are not allowed to run diagnostics.', 'playful-sparkle-hide-login' ) ),
 				403
@@ -206,7 +202,8 @@ class Diagnostics {
 			$handle,
 			'playfulSparkleHideLoginDiagnostics',
 			array(
-				'ajaxUrl'          => is_network_admin() ? network_admin_url( 'admin-ajax.php' ) : admin_url( 'admin-ajax.php' ),
+				'ajaxUrl'          => admin_url( 'admin-ajax.php' ),
+				'network'          => is_network_admin(),
 				'healthAction'     => self::ACTION_HEALTH,
 				'healthNonce'      => wp_create_nonce( self::NONCE_HEALTH ),
 				'exposureAction'   => self::ACTION_EXPOSURE,
@@ -218,6 +215,22 @@ class Diagnostics {
 				'cancelText'       => __( 'Scan cancelled.', 'playful-sparkle-hide-login' ),
 				'emptyText'        => __( 'No references were found in the scanned content.', 'playful-sparkle-hide-login' ),
 				'emptyTableText'   => __( 'No scan has been run.', 'playful-sparkle-hide-login' ),
+				'inspectText'      => __( 'Inspect', 'playful-sparkle-hide-login' ),
+				'healthCompleteText' => __( 'Health check complete.', 'playful-sparkle-hide-login' ),
+				'cacheCompleteText' => __( 'Cache diagnostic complete.', 'playful-sparkle-hide-login' ),
+				/* translators: %d: Number of potential references. */
+				'findingCountText' => __( 'Potential references found: %d.', 'playful-sparkle-hide-login' ),
+				'statusPassedText' => __( 'Passed', 'playful-sparkle-hide-login' ),
+				'statusWarningText' => __( 'Warning', 'playful-sparkle-hide-login' ),
+				'statusFailedText' => __( 'Failed', 'playful-sparkle-hide-login' ),
+				'statusInconclusiveText' => __( 'Inconclusive', 'playful-sparkle-hide-login' ),
+				'typePageText' => __( 'Page', 'playful-sparkle-hide-login' ),
+				'typePostText' => __( 'Post', 'playful-sparkle-hide-login' ),
+				'typeMenuText' => __( 'Menu', 'playful-sparkle-hide-login' ),
+				'typeWidgetText' => __( 'Widget', 'playful-sparkle-hide-login' ),
+				'typeRenderedText' => __( 'Rendered HTML', 'playful-sparkle-hide-login' ),
+				'findingDefaultText' => __( 'Default endpoint', 'playful-sparkle-hide-login' ),
+				'findingPrivateText' => __( 'Private URL reference', 'playful-sparkle-hide-login' ),
 			)
 		);
 	}
@@ -260,8 +273,9 @@ class Diagnostics {
 						<button type="button" id="pshl-health-scan" class="button button-primary"><?php esc_html_e( 'Scan', 'playful-sparkle-hide-login' ); ?></button>
 						<span id="pshl-health-spinner" class="spinner" style="float: none;" aria-hidden="true"></span>
 					</p>
-					<div id="pshl-health-status" class="notice notice-info" role="status" aria-live="polite" hidden></div>
+					<div class="pshl-status-notice"><div id="pshl-health-status" class="pshl-live-status" role="status" aria-live="polite"><p></p></div></div>
 					<table class="widefat striped" id="pshl-health-results">
+						<caption class="screen-reader-text"><?php esc_html_e( 'Login Route Health Check', 'playful-sparkle-hide-login' ); ?></caption>
 						<thead><tr><th scope="col"><?php esc_html_e( 'Check', 'playful-sparkle-hide-login' ); ?></th><th scope="col"><?php esc_html_e( 'Status', 'playful-sparkle-hide-login' ); ?></th><th scope="col"><?php esc_html_e( 'Result', 'playful-sparkle-hide-login' ); ?></th><th scope="col"><?php esc_html_e( 'Details', 'playful-sparkle-hide-login' ); ?></th></tr></thead>
 						<tbody><tr><td colspan="4"><?php esc_html_e( 'No scan has been run.', 'playful-sparkle-hide-login' ); ?></td></tr></tbody>
 					</table>
@@ -280,8 +294,9 @@ class Diagnostics {
 						<button type="button" id="pshl-exposure-cancel" class="button button-secondary" hidden><?php esc_html_e( 'Cancel', 'playful-sparkle-hide-login' ); ?></button>
 						<span id="pshl-exposure-spinner" class="spinner" style="float: none;" aria-hidden="true"></span>
 					</p>
-					<div id="pshl-exposure-status" class="notice notice-info" role="status" aria-live="polite" hidden></div>
+					<div class="pshl-status-notice"><div id="pshl-exposure-status" class="pshl-live-status" role="status" aria-live="polite"><p></p></div></div>
 					<table class="widefat striped" id="pshl-exposure-results">
+						<caption class="screen-reader-text"><?php esc_html_e( 'Login URL Exposure Scanner', 'playful-sparkle-hide-login' ); ?></caption>
 						<thead><tr><th scope="col"><?php esc_html_e( 'Location', 'playful-sparkle-hide-login' ); ?></th><th scope="col"><?php esc_html_e( 'Type', 'playful-sparkle-hide-login' ); ?></th><th scope="col"><?php esc_html_e( 'Finding', 'playful-sparkle-hide-login' ); ?></th><th scope="col"><?php esc_html_e( 'Details', 'playful-sparkle-hide-login' ); ?></th><th scope="col"><?php esc_html_e( 'Action', 'playful-sparkle-hide-login' ); ?></th></tr></thead>
 						<tbody><tr><td colspan="5"><?php esc_html_e( 'No scan has been run.', 'playful-sparkle-hide-login' ); ?></td></tr></tbody>
 					</table>
@@ -296,8 +311,9 @@ class Diagnostics {
 						<button type="button" id="pshl-cache-scan" class="button button-primary"><?php esc_html_e( 'Scan', 'playful-sparkle-hide-login' ); ?></button>
 						<span id="pshl-cache-spinner" class="spinner" style="float: none;" aria-hidden="true"></span>
 					</p>
-					<div id="pshl-cache-status" class="notice notice-info" role="status" aria-live="polite" hidden></div>
+					<div class="pshl-status-notice"><div id="pshl-cache-status" class="pshl-live-status" role="status" aria-live="polite"><p></p></div></div>
 					<table class="widefat striped" id="pshl-cache-results">
+						<caption class="screen-reader-text"><?php esc_html_e( 'Cache Diagnostics', 'playful-sparkle-hide-login' ); ?></caption>
 						<thead><tr><th scope="col"><?php esc_html_e( 'Endpoint', 'playful-sparkle-hide-login' ); ?></th><th scope="col"><?php esc_html_e( 'Indicator', 'playful-sparkle-hide-login' ); ?></th><th scope="col"><?php esc_html_e( 'Status', 'playful-sparkle-hide-login' ); ?></th><th scope="col"><?php esc_html_e( 'Recommendation', 'playful-sparkle-hide-login' ); ?></th></tr></thead>
 						<tbody><tr><td colspan="4"><?php esc_html_e( 'No scan has been run.', 'playful-sparkle-hide-login' ); ?></td></tr></tbody>
 					</table>
@@ -560,7 +576,10 @@ class Diagnostics {
 			$results[] = $this->health_row( __( 'Administration endpoint', 'playful-sparkle-hide-login' ), 'Inconclusive', __( 'The loopback request was unavailable.', 'playful-sparkle-hide-login' ), __( 'No conclusion was drawn from a request failure.', 'playful-sparkle-hide-login' ) );
 		} else {
 			$location = isset( $admin['headers']['location'] ) ? (string) $admin['headers']['location'] : '';
-			if ( '' !== $location && self::is_same_origin_url( $location ) ) {
+			if ( '' !== $location && self::redirect_exposes_private_url( $location, $private_url, $admin_url ) ) {
+				$status = 'Failed';
+				$result = __( 'The administration endpoint redirected to the private login URL.', 'playful-sparkle-hide-login' );
+			} elseif ( '' !== $location && self::is_same_origin_url( $location ) ) {
 				$status = 'Passed';
 				$result = __( 'The administration endpoint redirected to a same-origin destination.', 'playful-sparkle-hide-login' );
 			} elseif ( '' !== $location ) {
@@ -606,6 +625,45 @@ class Diagnostics {
 	}
 
 	/**
+	 * Check whether a redirect exposes the private login route.
+	 *
+	 * @param string $location Redirect location.
+	 * @param string $private_url Private login URL.
+	 * @param string $request_url URL that returned the redirect.
+	 * @return bool
+	 */
+	public static function redirect_exposes_private_url( $location, $private_url, $request_url ) {
+		$target = parse_url( \WP_Http::make_absolute_url( $location, $request_url ) );
+		$private = parse_url( $private_url );
+		if ( ! is_array( $target ) || ! is_array( $private ) || empty( $target['host'] ) || empty( $private['host'] ) || empty( $target['scheme'] ) || empty( $private['scheme'] ) ) {
+			return false;
+		}
+		$target_scheme = strtolower( $target['scheme'] );
+		$private_scheme = strtolower( $private['scheme'] );
+		$target_port = isset( $target['port'] ) ? $target['port'] : ( 'https' === $target_scheme ? 443 : 80 );
+		$private_port = isset( $private['port'] ) ? $private['port'] : ( 'https' === $private_scheme ? 443 : 80 );
+		if ( $target_scheme !== $private_scheme || strtolower( $target['host'] ) !== strtolower( $private['host'] ) || $target_port !== $private_port ) {
+			return false;
+		}
+		$target_path = isset( $target['path'] ) ? rtrim( rawurldecode( $target['path'] ), '/' ) : '';
+		$private_path = isset( $private['path'] ) ? rtrim( rawurldecode( $private['path'] ), '/' ) : '';
+		if ( $target_path !== $private_path ) {
+			return false;
+		}
+		if ( empty( $private['query'] ) ) {
+			return true;
+		}
+		$private_key = rawurldecode( explode( '=', $private['query'], 2 )[0] );
+		$arguments = isset( $target['query'] ) ? explode( '&', $target['query'] ) : array();
+		foreach ( $arguments as $argument ) {
+			if ( rawurldecode( explode( '=', $argument, 2 )[0] ) === $private_key ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Build a health result row.
 	 *
 	 * @param string $check Check name.
@@ -638,13 +696,21 @@ class Diagnostics {
 			$found[] = 'Default endpoint';
 		}
 		if ( '' !== $private_url ) {
-			$parts = parse_url( $private_url );
-			$path = is_array( $parts ) && isset( $parts['path'] ) ? (string) $parts['path'] : '';
-			if ( '' !== $path && false !== stripos( $text, $path ) ) {
+			$term = self::private_reference_term( $private_url );
+			if ( '' !== $term && false !== stripos( $text, $term ) ) {
 				$found[] = 'Private URL reference';
 			}
 		}
 		return array_unique( $found );
+	}
+
+	private static function private_reference_term( $url ) {
+		$parts = parse_url( $url );
+		$path = is_array( $parts ) && isset( $parts['path'] ) ? (string) $parts['path'] : '';
+		if ( '' !== $path && ! empty( $parts['query'] ) ) {
+			$path .= '?' . $parts['query'];
+		}
+		return $path;
 	}
 
 	/**
@@ -728,8 +794,7 @@ class Diagnostics {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- The nonce is verified by authorize_ajax() immediately before this block.
 		$rendered = isset( $_POST['rendered'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['rendered'] ) );
 		$private_url = $this->private_login_url();
-		$private_parts = parse_url( $private_url );
-		$private_path = is_array( $private_parts ) && isset( $private_parts['path'] ) ? (string) $private_parts['path'] : '';
+		$private_path = self::private_reference_term( $private_url );
 		$findings = array();
 		$inconclusive = array();
 		$next_cursor = $cursor;
@@ -986,7 +1051,7 @@ class Diagnostics {
 				$processed_urls++;
 				$next_cursor = $offset + $processed_urls;
 			}
-			if ( $offset + count( $sample ) >= count( $urls ) ) {
+			if ( $offset + $processed_urls >= count( $urls ) ) {
 				$done = true;
 			}
 		}

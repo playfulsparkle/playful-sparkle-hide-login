@@ -39,10 +39,10 @@ jobs:
 
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@5f1304b0609e3fa262f44beac993bd4bafd5ce26 # v2
         with:
           php-version: ${{ matrix.php }}
           coverage: none
@@ -52,7 +52,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install --yes mariadb-client rsync
 
       - name: Download WordPress
-        run: wp core download --path=wordpress --version=${{ matrix.wordpress }} --skip-content
+        run: wp core download --path=wordpress --version=${{ matrix.wordpress }}
 
       - name: Create WordPress configuration
         run: |
@@ -60,7 +60,7 @@ jobs:
 
       - name: Install WordPress
         run: |
-          wp core install --path=wordpress --url=http://localhost --title='Hide Login Integration Test' --admin_user=admin --admin_password=password --admin_email=admin@example.com
+          wp core install --path=wordpress --url=http://127.0.0.1:8080 --title='Hide Login Integration Test' --admin_user=admin --admin_password=password --admin_email=admin@example.com
 
       - name: Install plugin source
         run: |
@@ -73,3 +73,21 @@ jobs:
 
       - name: Run integration smoke tests
         run: wp eval-file "$GITHUB_WORKSPACE/tests/wordpress-integration.php" --path=wordpress
+
+      - name: Test logged-out HTTP routes and password reset
+        shell: bash
+        run: |
+          set -euo pipefail
+          php -S 127.0.0.1:8080 -t wordpress >"$RUNNER_TEMP/wordpress-http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..40}; do
+            if curl --silent --output /dev/null http://127.0.0.1:8080/; then
+              break
+            fi
+            sleep 0.25
+          done
+          curl --silent --fail --output /dev/null http://127.0.0.1:8080/
+          slug="$(wp option get playful_sparkle_hide_login_login_slug --path=wordpress)"
+          key="$(wp eval 'echo get_password_reset_key( get_user_by( "login", "admin" ) );' --path=wordpress)"
+          php tests/wordpress-http.php http://127.0.0.1:8080 "$slug" "$key"

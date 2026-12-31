@@ -93,7 +93,7 @@ class FakeElement {
 	}
 
 	focus() {
-		this.focused = true;
+		document.activeElement = this;
 	}
 }
 
@@ -106,10 +106,14 @@ input.value = 'custom-login';
 
 const spinner = new FakeElement();
 const notice = new FakeElement();
-notice.hidden = true;
+const liveRegion = new FakeElement();
+liveRegion.setAttribute( 'role', 'status' );
+liveRegion.setAttribute( 'aria-live', 'polite' );
 
 const paragraph = new FakeElement();
 notice.paragraph = paragraph;
+notice.appendChild( liveRegion );
+liveRegion.appendChild( paragraph );
 
 const container = new FakeElement();
 container.querySelector = ( selector ) => {
@@ -225,13 +229,17 @@ test( 'generates a secure login slug and reports server responses', async () => 
 			),
 	};
 
+	button.focus();
 	clickGenerator();
 
 	assert.equal(
-		button.disabled,
-		true,
-		'disables the generate button while the request is pending'
+		button.getAttribute( 'aria-disabled' ),
+		'true',
+		'marks the generate button busy while keeping it focusable'
 	);
+	expect( button.disabled ).toBe( false );
+	clickGenerator();
+	expect( fetchCalls.length ).toBe( 1 );
 	assert.equal(
 		spinner.classList.contains( 'is-active' ),
 		true,
@@ -274,13 +282,9 @@ test( 'generates a secure login slug and reports server responses', async () => 
 		generatedSlug,
 		'updates the input only after receiving a valid generated slug'
 	);
+	expect( document.activeElement ).toBe( button );
 	assert.equal(
-		notice.hidden,
-		false,
-		'shows inline success feedback after generation'
-	);
-	assert.equal(
-		notice.getAttribute( 'role' ),
+		liveRegion.getAttribute( 'role' ),
 		'status',
 		'announces successful generation as a status update'
 	);
@@ -290,8 +294,8 @@ test( 'generates a secure login slug and reports server responses', async () => 
 		'uses the localized success message'
 	);
 	assert.equal(
-		button.disabled,
-		false,
+		button.getAttribute( 'aria-disabled' ),
+		null,
 		're-enables the button after success'
 	);
 	assert.equal(
@@ -309,9 +313,9 @@ test( 'generates a secure login slug and reports server responses', async () => 
 	await flushPromises();
 
 	assert.equal(
-		notice.getAttribute( 'role' ),
-		'alert',
-		'announces an empty server response as an error'
+		liveRegion.getAttribute( 'role' ),
+		'status',
+		'keeps the existing live region when reporting an error'
 	);
 	assert.equal(
 		paragraph.textContent,
@@ -319,8 +323,8 @@ test( 'generates a secure login slug and reports server responses', async () => 
 		'uses a safe message for an empty response'
 	);
 	assert.equal(
-		button.disabled,
-		false,
+		button.getAttribute( 'aria-disabled' ),
+		null,
 		're-enables the button after a failed request'
 	);
 	assert.equal(
@@ -328,4 +332,20 @@ test( 'generates a secure login slug and reports server responses', async () => 
 		false,
 		'stops the spinner after a failed request'
 	);
+} );
+
+test( 'sends the network context when generating network settings', async () => {
+	settings.network = true;
+	nextResponse = {
+		ok: true,
+		text: () => Promise.resolve( JSON.stringify( {
+			success: true,
+			data: { slug: `custom-login-${ 'b'.repeat( 32 ) }` },
+		} ) ),
+	};
+	clickGenerator();
+	await flushPromises();
+	const requestBody = new URLSearchParams( fetchCalls[ fetchCalls.length - 1 ].options.body );
+	expect( requestBody.get( 'network' ) ).toBe( '1' );
+	delete settings.network;
 } );
