@@ -247,9 +247,9 @@ class Diagnostics {
 			<h1><?php esc_html_e( 'Playful Sparkle Hide Login Diagnostics', 'playful-sparkle-hide-login' ); ?></h1>
 			<p><?php esc_html_e( 'Run on-demand diagnostic tools for login routing, public login URL exposure and cache configuration.', 'playful-sparkle-hide-login' ); ?></p>
 			<nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e( 'Diagnostic categories', 'playful-sparkle-hide-login' ); ?>">
-				<a class="nav-tab<?php echo 'health' === $tab ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url( add_query_arg( 'tab', 'health', $base_url ) ); ?>"><?php esc_html_e( 'Login Route Health Check', 'playful-sparkle-hide-login' ); ?></a>
-				<a class="nav-tab<?php echo 'exposure' === $tab ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url( add_query_arg( 'tab', 'exposure', $base_url ) ); ?>"><?php esc_html_e( 'Login URL Exposure Scanner', 'playful-sparkle-hide-login' ); ?></a>
-				<a class="nav-tab<?php echo 'cache' === $tab ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url( add_query_arg( 'tab', 'cache', $base_url ) ); ?>"><?php esc_html_e( 'Cache Diagnostics', 'playful-sparkle-hide-login' ); ?></a>
+				<a class="nav-tab<?php echo 'health' === $tab ? ' nav-tab-active' : ''; ?>"<?php echo 'health' === $tab ? ' aria-current="page"' : ''; ?> href="<?php echo esc_url( add_query_arg( 'tab', 'health', $base_url ) ); ?>"><?php esc_html_e( 'Login Route Health Check', 'playful-sparkle-hide-login' ); ?></a>
+				<a class="nav-tab<?php echo 'exposure' === $tab ? ' nav-tab-active' : ''; ?>"<?php echo 'exposure' === $tab ? ' aria-current="page"' : ''; ?> href="<?php echo esc_url( add_query_arg( 'tab', 'exposure', $base_url ) ); ?>"><?php esc_html_e( 'Login URL Exposure Scanner', 'playful-sparkle-hide-login' ); ?></a>
+				<a class="nav-tab<?php echo 'cache' === $tab ? ' nav-tab-active' : ''; ?>"<?php echo 'cache' === $tab ? ' aria-current="page"' : ''; ?> href="<?php echo esc_url( add_query_arg( 'tab', 'cache', $base_url ) ); ?>"><?php esc_html_e( 'Cache Diagnostics', 'playful-sparkle-hide-login' ); ?></a>
 			</nav>
 
 			<?php if ( 'health' === $tab ) : ?>

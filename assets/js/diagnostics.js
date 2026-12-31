@@ -29,6 +29,9 @@
 			paragraph = document.createElement( 'p' );
 			notice.appendChild( paragraph );
 		}
+		const isError = 'error' === type;
+		notice.setAttribute( 'role', isError ? 'alert' : 'status' );
+		notice.setAttribute( 'aria-live', isError ? 'assertive' : 'polite' );
 		if ( paragraph ) {
 			paragraph.textContent = message;
 		}
