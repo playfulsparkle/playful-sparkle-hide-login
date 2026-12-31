@@ -83,29 +83,41 @@ class Plugin {
 	 * @return void
 	 */
 	protected function init() {
-		$network_conflict = is_multisite() && $this->is_plugin_active_for_network_lightweight( 'rename-wp-login/rename-wp-login.php' );
-		if ( $network_conflict ) {
-			$this->deactivate_plugin_from_conflict();
-			add_action( 'network_admin_notices', array( $this, 'admin_notices_plugin_conflict' ) );
-			if ( null !== $this->get_get_parameter( 'activate' ) ) {
-				unset( $_GET['activate'] );
-			}
-
+		if ( is_multisite() && $this->is_plugin_active_for_network_lightweight( 'rename-wp-login/rename-wp-login.php' ) ) {
+			$this->handle_plugin_conflict( 'network_admin_notices' );
 			return;
 		}
 
-		$site_conflict = $this->is_plugin_active_lightweight( 'rename-wp-login/rename-wp-login.php' );
-		if ( $site_conflict ) {
-			$this->deactivate_plugin_from_conflict();
-			add_action( 'admin_notices', array( $this, 'admin_notices_plugin_conflict' ) );
-			if ( null !== $this->get_get_parameter( 'activate' ) ) {
-				unset( $_GET['activate'] );
-			}
-
+		if ( $this->is_plugin_active_lightweight( 'rename-wp-login/rename-wp-login.php' ) ) {
+			$this->handle_plugin_conflict( 'admin_notices' );
 			return;
 		}
 
+		$this->register_multisite_hooks();
+		$this->register_core_hooks();
+		$this->register_admin_hooks();
+	}
 
+	/**
+	 * Deactivate this plugin and register the conflict notice for the active scope.
+	 *
+	 * @param string $notice_hook WordPress administration notice hook.
+	 * @return void
+	 */
+	private function handle_plugin_conflict( $notice_hook ) {
+		$this->deactivate_plugin_from_conflict();
+		add_action( $notice_hook, array( $this, 'admin_notices_plugin_conflict' ) );
+		if ( null !== $this->get_get_parameter( 'activate' ) ) {
+			unset( $_GET['activate'] );
+		}
+	}
+
+	/**
+	 * Register Multisite-only settings and administration hooks.
+	 *
+	 * @return void
+	 */
+	private function register_multisite_hooks() {
 		if ( is_multisite() && $this->is_plugin_active_for_network_lightweight( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME ) ) {
 			add_action( 'wpmu_options', array( $this, 'wpmu_options' ) );
 			add_action( 'update_wpmu_options', array( $this, 'update_wpmu_options' ) );
@@ -119,7 +131,14 @@ class Plugin {
 		if ( is_multisite() ) {
 			add_action( 'wp_before_admin_bar_render', array( $this, 'modify_mysites_menu' ), 999 );
 		}
+	}
 
+	/**
+	 * Register routing, URL filtering, privacy, and diagnostics hooks.
+	 *
+	 * @return void
+	 */
+	private function register_core_hooks() {
 		add_action( 'plugins_loaded', array( $this, 'plugins_loaded' ), 9999 );
 		add_action( 'init', array( $this, 'init_block_access' ) );
 		add_action( 'wp_loaded', array( $this, 'wp_loaded' ) );
@@ -139,7 +158,14 @@ class Plugin {
 		add_filter( 'user_request_action_email_content', array( $this, 'user_request_action_email_content' ), 999, 2 );
 
 		add_filter( 'site_status_tests', array( $this, 'site_status_tests' ) );
+	}
 
+	/**
+	 * Register administration settings, notices, AJAX, and assets.
+	 *
+	 * @return void
+	 */
+	private function register_admin_hooks() {
 		if ( is_admin() ) {
 			add_action( 'admin_init', array( $this, 'admin_init' ) );
 			add_action( 'admin_menu', array( $this, 'register_settings_menu_page' ) );
@@ -151,9 +177,6 @@ class Plugin {
 			add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_scripts_settings' ) );
 			add_action( 'admin_notices', array( $this, 'warning_options_discussion' ) );
 			add_filter( 'manage_sites_action_links', array( $this, 'manage_sites_action_links' ), 10, 3 );
-		}
-
-		if ( is_admin() ) {
 			Diagnostics::get_instance();
 		}
 	}
@@ -1310,7 +1333,7 @@ class Plugin {
 		$redirect_fallback = $this->get_network_setting_option( self::OPTION_REDIRECT_SLUG, '404' );
 		$login_slug        = $this->get_submitted_slug( self::OPTION_LOGIN_SLUG, $login_fallback );
 		$redirect_slug     = $this->get_submitted_slug( self::OPTION_REDIRECT_SLUG, $redirect_fallback );
-		$destination       = isset( $_POST[ self::OPTION_REDIRECT_DESTINATION ] ) && 'homepage' === sanitize_key( wp_unslash( $_POST[ self::OPTION_REDIRECT_DESTINATION ] ) ) ? 'homepage' : 'custom';
+		$destination       = $this->get_submitted_redirect_destination();
 
 		$valid_slug = 'homepage' === $destination
 			? $this->is_valid_login_slug( $login_slug, '' )
@@ -1325,6 +1348,21 @@ class Plugin {
 		}
 
 		set_transient( 'pshl_network_error_' . get_current_user_id(), true, 60 );
+	}
+
+	/**
+	 * Return the normalized submitted network redirect destination.
+	 *
+	 * @return string homepage or custom.
+	 */
+	private function get_submitted_redirect_destination() {
+		if ( ! isset( $_POST[ self::OPTION_REDIRECT_DESTINATION ] ) ) {
+			return 'custom';
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- This value is read only after check_admin_referer() in update_wpmu_options().
+		$destination = sanitize_key( wp_unslash( $_POST[ self::OPTION_REDIRECT_DESTINATION ] ) );
+		return 'homepage' === $destination ? 'homepage' : 'custom';
 	}
 
 	/**

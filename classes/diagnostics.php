@@ -536,92 +536,144 @@ class Diagnostics {
 		$recover     = is_string( $recover ) ? $recover : site_url( '/wp-login.php?action=lostpassword' );
 		$recovery    = $this->inspect_request_with_budget( $recover, $request_budget_start, 16 );
 		$logout_url  = wp_logout_url( home_url( '/' ) );
-		$results     = array();
+		$results = array(
+			$this->private_health_row( $private ),
+			$this->default_health_row( $default ),
+			$this->admin_health_row( $admin, $private_url, $admin_url ),
+			$this->recovery_health_row( $recovery ),
+			$this->logout_health_row( $logout_url ),
+			$this->redirect_loop_health_row( $private_url, $default_url, $admin_url ),
+		);
 
-		$private_location = isset( $private['headers']['location'] ) ? (string) $private['headers']['location'] : '';
-		if ( ! $private['ok'] ) {
-			$results[] = $this->health_row( __( 'Private login endpoint', 'playful-sparkle-hide-login' ), 'Inconclusive', __( 'The local request could not be completed.', 'playful-sparkle-hide-login' ), __( 'Local HTTP restrictions or hosting firewalls can prevent loopback requests.', 'playful-sparkle-hide-login' ) );
-		} elseif ( $private['status'] >= 400 ) {
-			// translators: %d is the HTTP response status code returned by the private login endpoint.
-			$results[] = $this->health_row( __( 'Private login endpoint', 'playful-sparkle-hide-login' ), 'Failed', __( 'The private endpoint returned an error response.', 'playful-sparkle-hide-login' ), sprintf( __( 'HTTP status: %d', 'playful-sparkle-hide-login' ), $private['status'] ) );
-		} elseif ( '' !== $private_location ) {
-			$results[] = $this->health_row( __( 'Private login endpoint', 'playful-sparkle-hide-login' ), 'Warning', __( 'The private endpoint redirects before serving a login form.', 'playful-sparkle-hide-login' ), __( 'Unexpected redirects may indicate routing or security-rule conflicts.', 'playful-sparkle-hide-login' ) );
-		} elseif ( $this->has_login_form( $private['body'] ) ) {
-			// translators: %d is the HTTP response status code returned by the private login endpoint.
-			$results[] = $this->health_row( __( 'Private login endpoint', 'playful-sparkle-hide-login' ), 'Passed', __( 'The private endpoint serves a login form.', 'playful-sparkle-hide-login' ), sprintf( __( 'HTTP status: %d', 'playful-sparkle-hide-login' ), $private['status'] ) );
-		} else {
-			// translators: %d is the HTTP response status code returned by the private login endpoint.
-			$results[] = $this->health_row( __( 'Private login endpoint', 'playful-sparkle-hide-login' ), 'Warning', __( 'The response did not contain recognizable login-form markup.', 'playful-sparkle-hide-login' ), sprintf( __( 'HTTP status: %d', 'playful-sparkle-hide-login' ), $private['status'] ) );
+		wp_send_json_success( array( 'results' => $results ) );
+	}
+
+	/**
+	 * Build the private-login endpoint health finding.
+	 *
+	 * @param array $response Inspected response.
+	 * @return array
+	 */
+	private function private_health_row( $response ) {
+		$location = isset( $response['headers']['location'] ) ? (string) $response['headers']['location'] : '';
+		if ( ! $response['ok'] ) {
+			return $this->health_row( __( 'Private login endpoint', 'playful-sparkle-hide-login' ), 'Inconclusive', __( 'The local request could not be completed.', 'playful-sparkle-hide-login' ), __( 'Local HTTP restrictions or hosting firewalls can prevent loopback requests.', 'playful-sparkle-hide-login' ) );
+		}
+		if ( $response['status'] >= 400 ) {
+			return $this->health_row( __( 'Private login endpoint', 'playful-sparkle-hide-login' ), 'Failed', __( 'The private endpoint returned an error response.', 'playful-sparkle-hide-login' ), sprintf( __( 'HTTP status: %d', 'playful-sparkle-hide-login' ), $response['status'] ) );
+		}
+		if ( '' !== $location ) {
+			return $this->health_row( __( 'Private login endpoint', 'playful-sparkle-hide-login' ), 'Warning', __( 'The private endpoint redirects before serving a login form.', 'playful-sparkle-hide-login' ), __( 'Unexpected redirects may indicate routing or security-rule conflicts.', 'playful-sparkle-hide-login' ) );
+		}
+		if ( $this->has_login_form( $response['body'] ) ) {
+			return $this->health_row( __( 'Private login endpoint', 'playful-sparkle-hide-login' ), 'Passed', __( 'The private endpoint serves a login form.', 'playful-sparkle-hide-login' ), sprintf( __( 'HTTP status: %d', 'playful-sparkle-hide-login' ), $response['status'] ) );
+		}
+		return $this->health_row( __( 'Private login endpoint', 'playful-sparkle-hide-login' ), 'Warning', __( 'The response did not contain recognizable login-form markup.', 'playful-sparkle-hide-login' ), sprintf( __( 'HTTP status: %d', 'playful-sparkle-hide-login' ), $response['status'] ) );
+	}
+
+	/**
+	 * Build the default-login endpoint health finding.
+	 *
+	 * @param array $response Inspected response.
+	 * @return array
+	 */
+	private function default_health_row( $response ) {
+		if ( ! $response['ok'] ) {
+			return $this->health_row( __( 'Default login endpoint', 'playful-sparkle-hide-login' ), 'Inconclusive', __( 'The loopback request was unavailable.', 'playful-sparkle-hide-login' ), __( 'No conclusion was drawn from a request failure.', 'playful-sparkle-hide-login' ) );
 		}
 
-		if ( ! $default['ok'] ) {
-			$results[] = $this->health_row( __( 'Default login endpoint', 'playful-sparkle-hide-login' ), 'Inconclusive', __( 'The loopback request was unavailable.', 'playful-sparkle-hide-login' ), __( 'No conclusion was drawn from a request failure.', 'playful-sparkle-hide-login' ) );
+		$location = isset( $response['headers']['location'] ) ? (string) $response['headers']['location'] : '';
+		if ( $this->has_login_form( $response['body'] ) ) {
+			$status = 'Failed';
+			$result = __( 'The default endpoint served a normal login form.', 'playful-sparkle-hide-login' );
+		} elseif ( '' !== $location || 404 === $response['status'] || 403 === $response['status'] ) {
+			$status = 'Passed';
+			$result = __( 'The default endpoint was blocked or redirected according to the configured route.', 'playful-sparkle-hide-login' );
 		} else {
-			$default_location = isset( $default['headers']['location'] ) ? (string) $default['headers']['location'] : '';
-			if ( $this->has_login_form( $default['body'] ) ) {
-				$status = 'Failed';
-				$result = __( 'The default endpoint served a normal login form.', 'playful-sparkle-hide-login' );
-			} elseif ( '' !== $default_location || 404 === $default['status'] || 403 === $default['status'] ) {
-				$status = 'Passed';
-				$result = __( 'The default endpoint was blocked or redirected according to the configured route.', 'playful-sparkle-hide-login' );
-			} else {
-				$status = 'Warning';
-				$result = __( 'The default endpoint did not expose a login form, but its final routing was not conclusive.', 'playful-sparkle-hide-login' );
-			}
-			// translators: %d is the HTTP response status code returned by the default login endpoint.
-			$results[] = $this->health_row( __( 'Default login endpoint', 'playful-sparkle-hide-login' ), $status, $result, sprintf( __( 'HTTP status: %d', 'playful-sparkle-hide-login' ), $default['status'] ) );
+			$status = 'Warning';
+			$result = __( 'The default endpoint did not expose a login form, but its final routing was not conclusive.', 'playful-sparkle-hide-login' );
+		}
+		return $this->health_row( __( 'Default login endpoint', 'playful-sparkle-hide-login' ), $status, $result, sprintf( __( 'HTTP status: %d', 'playful-sparkle-hide-login' ), $response['status'] ) );
+	}
+
+	/**
+	 * Build the administration endpoint health finding.
+	 *
+	 * @param array  $response Inspected response.
+	 * @param string $private_url Private login URL.
+	 * @param string $admin_url Administration URL.
+	 * @return array
+	 */
+	private function admin_health_row( $response, $private_url, $admin_url ) {
+		if ( ! $response['ok'] ) {
+			return $this->health_row( __( 'Administration endpoint', 'playful-sparkle-hide-login' ), 'Inconclusive', __( 'The loopback request was unavailable.', 'playful-sparkle-hide-login' ), __( 'No conclusion was drawn from a request failure.', 'playful-sparkle-hide-login' ) );
 		}
 
-		if ( ! $admin['ok'] ) {
-			$results[] = $this->health_row( __( 'Administration endpoint', 'playful-sparkle-hide-login' ), 'Inconclusive', __( 'The loopback request was unavailable.', 'playful-sparkle-hide-login' ), __( 'No conclusion was drawn from a request failure.', 'playful-sparkle-hide-login' ) );
+		$location = isset( $response['headers']['location'] ) ? (string) $response['headers']['location'] : '';
+		if ( '' !== $location && self::redirect_exposes_private_url( $location, $private_url, $admin_url ) ) {
+			$status = 'Failed';
+			$result = __( 'The administration endpoint redirected to the private login URL.', 'playful-sparkle-hide-login' );
+		} elseif ( '' !== $location && self::is_same_origin_url( $location ) ) {
+			$status = 'Passed';
+			$result = __( 'The administration endpoint redirected to a same-origin destination.', 'playful-sparkle-hide-login' );
+		} elseif ( '' !== $location ) {
+			$status = 'Failed';
+			$result = __( 'The administration endpoint redirected outside the configured origin.', 'playful-sparkle-hide-login' );
 		} else {
-			$location = isset( $admin['headers']['location'] ) ? (string) $admin['headers']['location'] : '';
-			if ( '' !== $location && self::redirect_exposes_private_url( $location, $private_url, $admin_url ) ) {
-				$status = 'Failed';
-				$result = __( 'The administration endpoint redirected to the private login URL.', 'playful-sparkle-hide-login' );
-			} elseif ( '' !== $location && self::is_same_origin_url( $location ) ) {
-				$status = 'Passed';
-				$result = __( 'The administration endpoint redirected to a same-origin destination.', 'playful-sparkle-hide-login' );
-			} elseif ( '' !== $location ) {
-				$status = 'Failed';
-				$result = __( 'The administration endpoint redirected outside the configured origin.', 'playful-sparkle-hide-login' );
-			} else {
-				$status = 'Warning';
-				$result = __( 'No redirect was observed for the unauthenticated administration request.', 'playful-sparkle-hide-login' );
-			}
-			// translators: %d is the HTTP response status code returned by the administration endpoint.
-			$results[] = $this->health_row( __( 'Administration endpoint', 'playful-sparkle-hide-login' ), $status, $result, sprintf( __( 'HTTP status: %d', 'playful-sparkle-hide-login' ), $admin['status'] ) );
+			$status = 'Warning';
+			$result = __( 'No redirect was observed for the unauthenticated administration request.', 'playful-sparkle-hide-login' );
 		}
+		return $this->health_row( __( 'Administration endpoint', 'playful-sparkle-hide-login' ), $status, $result, sprintf( __( 'HTTP status: %d', 'playful-sparkle-hide-login' ), $response['status'] ) );
+	}
 
-		if ( ! $recovery['ok'] ) {
-			$results[] = $this->health_row( __( 'Password recovery', 'playful-sparkle-hide-login' ), 'Inconclusive', __( 'The recovery endpoint could not be requested.', 'playful-sparkle-hide-login' ), __( 'No password recovery action was submitted.', 'playful-sparkle-hide-login' ) );
-		} else {
-			$status = $recovery['status'] >= 400 ? 'Warning' : 'Passed';
-			// translators: %d is the HTTP response status code returned by the password recovery endpoint.
-			$results[] = $this->health_row( __( 'Password recovery', 'playful-sparkle-hide-login' ), $status, __( 'The generated recovery GET endpoint was accessible or returned a site-level response.', 'playful-sparkle-hide-login' ), sprintf( __( 'HTTP status: %d', 'playful-sparkle-hide-login' ), $recovery['status'] ) );
+	/**
+	 * Build the password-recovery health finding.
+	 *
+	 * @param array $response Inspected response.
+	 * @return array
+	 */
+	private function recovery_health_row( $response ) {
+		if ( ! $response['ok'] ) {
+			return $this->health_row( __( 'Password recovery', 'playful-sparkle-hide-login' ), 'Inconclusive', __( 'The recovery endpoint could not be requested.', 'playful-sparkle-hide-login' ), __( 'No password recovery action was submitted.', 'playful-sparkle-hide-login' ) );
 		}
+		$status = $response['status'] >= 400 ? 'Warning' : 'Passed';
+		return $this->health_row( __( 'Password recovery', 'playful-sparkle-hide-login' ), $status, __( 'The generated recovery GET endpoint was accessible or returned a site-level response.', 'playful-sparkle-hide-login' ), sprintf( __( 'HTTP status: %d', 'playful-sparkle-hide-login' ), $response['status'] ) );
+	}
 
+	/**
+	 * Build the logout integration health finding.
+	 *
+	 * @param string $logout_url Generated logout URL.
+	 * @return array
+	 */
+	private function logout_health_row( $logout_url ) {
 		if ( self::is_same_origin_url( $logout_url ) ) {
-			$results[] = $this->health_row( __( 'Logout integration', 'playful-sparkle-hide-login' ), 'Passed', __( 'A logout URL was generated without executing logout.', 'playful-sparkle-hide-login' ), __( 'The current administrator session was not invalidated.', 'playful-sparkle-hide-login' ) );
-		} else {
-			$results[] = $this->health_row( __( 'Logout integration', 'playful-sparkle-hide-login' ), 'Failed', __( 'The generated logout URL was outside the current site origin.', 'playful-sparkle-hide-login' ), __( 'External logout destinations are rejected.', 'playful-sparkle-hide-login' ) );
+			return $this->health_row( __( 'Logout integration', 'playful-sparkle-hide-login' ), 'Passed', __( 'A logout URL was generated without executing logout.', 'playful-sparkle-hide-login' ), __( 'The current administrator session was not invalidated.', 'playful-sparkle-hide-login' ) );
 		}
+		return $this->health_row( __( 'Logout integration', 'playful-sparkle-hide-login' ), 'Failed', __( 'The generated logout URL was outside the current site origin.', 'playful-sparkle-hide-login' ), __( 'External logout destinations are rejected.', 'playful-sparkle-hide-login' ) );
+	}
 
+	/**
+	 * Build the redirect-loop health finding.
+	 *
+	 * @param string $private_url Private login URL.
+	 * @param string $default_url Default login URL.
+	 * @param string $admin_url Administration URL.
+	 * @return array
+	 */
+	private function redirect_loop_health_row( $private_url, $default_url, $admin_url ) {
 		$loop = self::detect_redirect_loop( array( $private_url, $default_url, $this->decoy_url(), $admin_url, home_url( '/' ) ) );
 		if ( $loop['loop'] ) {
-			// translators: %s is the repeated route URL detected during the redirect-loop check.
 			$route_detail = sprintf( __( 'Repeated route: %s', 'playful-sparkle-hide-login' ), esc_url_raw( $loop['url'] ) );
 		} else {
 			$route_detail = __( 'Intentional homepage or decoy repetitions are not treated as loops. Redirect depth is limited and external hosts are not followed.', 'playful-sparkle-hide-login' );
 		}
-		$results[] = $this->health_row(
+		return $this->health_row(
 			__( 'Redirect-loop check', 'playful-sparkle-hide-login' ),
 			$loop['loop'] ? 'Failed' : 'Passed',
 			$loop['loop'] ? __( 'Repeated route values were detected.', 'playful-sparkle-hide-login' ) : __( 'No repeated private, decoy or login route was detected.', 'playful-sparkle-hide-login' ),
 			$route_detail
 		);
-
-		wp_send_json_success( array( 'results' => $results ) );
 	}
 
 	/**
@@ -747,6 +799,49 @@ class Diagnostics {
 	public function ajax_exposure() {
 		$this->authorize_ajax( self::NONCE_EXPOSURE );
 
+		$request = $this->parse_exposure_request();
+		$private_url = $this->private_login_url();
+		$private_path = self::private_reference_term( $private_url );
+		$findings = array();
+		$inconclusive = array();
+		$next_cursor = $request['cursor'];
+		$stage = $request['stage'];
+		$done = false;
+
+		if ( 'posts' === $stage ) {
+			$this->scan_exposure_posts( $request['cursor'], $request['batch'], $private_url, $private_path, $findings, $stage, $next_cursor );
+		}
+		if ( 'menus' === $stage ) {
+			$this->scan_exposure_menus( $request['cursor'], $request['batch'], $private_url, $findings, $stage, $next_cursor );
+		}
+		if ( 'widgets' === $stage ) {
+			$this->scan_exposure_widgets( $request['cursor'], $request['batch'], $private_url, $request['rendered'], $findings, $stage, $next_cursor );
+		}
+		if ( 'rendered' === $stage ) {
+			$this->scan_exposure_rendered( $request['cursor'], $request['batch'], $private_url, $private_path, $findings, $inconclusive, $next_cursor, $done );
+		}
+		if ( 'complete' === $stage ) {
+			$done = true;
+		}
+
+		wp_send_json_success(
+			array(
+				'done' => $done,
+				'stage' => $stage,
+				'cursor' => $done ? 0 : $next_cursor,
+				'findings' => $findings,
+				'inconclusive' => $inconclusive,
+				'inspected' => $done ? count( $findings ) : null,
+			)
+		);
+	}
+
+	/**
+	 * Parse and validate one exposure-scanner AJAX request.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function parse_exposure_request() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- The nonce is verified by authorize_ajax() immediately before this block.
 		$stage = isset( $_POST['stage'] ) ? sanitize_key( wp_unslash( $_POST['stage'] ) ) : 'posts';
 		$supported_stages = array( 'posts', 'menus', 'widgets', 'rendered', 'complete' );
@@ -793,283 +888,320 @@ class Diagnostics {
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- The nonce is verified by authorize_ajax() immediately before this block.
 		$rendered = isset( $_POST['rendered'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['rendered'] ) );
-		$private_url = $this->private_login_url();
-		$private_path = self::private_reference_term( $private_url );
-		$findings = array();
-		$inconclusive = array();
-		$next_cursor = $cursor;
-		$done = false;
+		return array(
+			'stage' => $stage,
+			'cursor' => $cursor,
+			'batch' => $batch,
+			'rendered' => $rendered,
+		);
+	}
 
-		if ( 'posts' === $stage ) {
-			$post_types = get_post_types( array( 'public' => true, 'exclude_from_search' => false ), 'names' );
-			$post_types = array_values( array_diff( $post_types, array( 'attachment' ) ) );
-			if ( empty( $post_types ) ) {
-				$post_types = array( 'post', 'page' );
-			}
+	/**
+	 * Scan published posts and pages for login endpoint references.
+	 *
+	 * @param int    $cursor Post-ID cursor.
+	 * @param int    $batch Batch size.
+	 * @param string $private_url Private login URL.
+	 * @param string $private_path Private login path term.
+	 * @param array  $findings Findings accumulator.
+	 * @param string $stage Stage accumulator.
+	 * @param int    $next_cursor Next cursor accumulator.
+	 * @return void
+	 */
+	private function scan_exposure_posts( $cursor, $batch, $private_url, $private_path, &$findings, &$stage, &$next_cursor ) {
+		$post_types = get_post_types( array( 'public' => true, 'exclude_from_search' => false ), 'names' );
+		$post_types = array_values( array_diff( $post_types, array( 'attachment' ) ) );
+		if ( empty( $post_types ) ) {
+			$post_types = array( 'post', 'page' );
+		}
 
-			$search_terms = array( 'wp-login.php' );
-			if ( '' !== $private_path ) {
-				$search_terms[] = $private_path;
-			}
+		$search_terms = array( 'wp-login.php' );
+		if ( '' !== $private_path ) {
+			$search_terms[] = $private_path;
+		}
 
-			$matched_ids = array();
-			foreach ( array_unique( $search_terms ) as $search_term ) {
-				global $wpdb;
-				/**
-				 * Add a prepared post-ID cursor constraint to the exposure search.
-				 *
-				 * @param string $where Existing WHERE clause.
-				 * @return string Updated WHERE clause.
-				 */
-				$where_cursor = static function ( $where ) use ( $wpdb, $cursor ) {
-					return $where . $wpdb->prepare(
-						" AND {$wpdb->posts}.ID > %d",
-						$cursor
-					);
-				};
-				add_filter( 'posts_where', $where_cursor, 10, 1 );
-				$ids = get_posts(
-					array(
-						'post_type'      => $post_types,
-						'post_status'    => 'publish',
-						'posts_per_page' => $batch,
-						'paged'          => 1,
-						'orderby'        => 'ID',
-						'order'          => 'ASC',
-						's'              => $search_term,
-						'suppress_filters' => false,
-						'no_found_rows'  => true,
-						'fields'         => 'ids',
-						'cache_results'  => false,
-						'update_post_meta_cache' => false,
-						'update_post_term_cache' => false,
-					)
+		$matched_ids = array();
+		foreach ( array_unique( $search_terms ) as $search_term ) {
+			global $wpdb;
+			$where_cursor = static function ( $where ) use ( $wpdb, $cursor ) {
+				return $where . $wpdb->prepare(
+					" AND {$wpdb->posts}.ID > %d",
+					$cursor
 				);
-				remove_filter( 'posts_where', $where_cursor, 10 );
-				foreach ( (array) $ids as $post_id ) {
-					$matched_ids[ (int) $post_id ] = (int) $post_id;
-				}
-			}
-
-			ksort( $matched_ids, SORT_NUMERIC );
-			$matched_ids = array_slice( array_values( $matched_ids ), 0, $batch );
-			$rows = empty( $matched_ids ) ? array() : get_posts(
+			};
+			add_filter( 'posts_where', $where_cursor, 10, 1 );
+			$ids = get_posts(
 				array(
-					'post_type'              => $post_types,
-					'post_status'            => 'publish',
-					'post__in'               => $matched_ids,
-					'posts_per_page'         => $batch,
-					'orderby'                 => 'ID',
-					'order'                   => 'ASC',
-					'no_found_rows'           => true,
-					'cache_results'           => false,
-					'update_post_meta_cache'  => false,
-					'update_post_term_cache'  => false,
-				)
-			);
-
-			foreach ( (array) $rows as $post ) {
-				$next_cursor = max( $next_cursor, (int) $post->ID );
-				$found = self::find_login_references( $post->post_content, site_url( '/wp-login.php' ), $private_url );
-				foreach ( $found as $finding ) {
-					$edit_link = get_edit_post_link( (int) $post->ID, 'raw' );
-					$findings[] = array(
-						'location' => sanitize_text_field( $post->post_title ),
-						'type'     => 'page' === $post->post_type ? 'Page' : 'Post',
-						'finding'  => $finding,
-						'details'  => $this->content_excerpt( $post->post_content, 'wp-login.php' === $finding ? 'wp-login.php' : $private_path ),
-						'action'   => is_string( $edit_link ) ? esc_url_raw( $edit_link ) : '',
-					);
-				}
-			}
-
-			if ( count( (array) $rows ) < $batch ) {
-				$stage = 'menus';
-				$next_cursor = 0;
-			}
-		}
-
-		if ( 'menus' === $stage ) {
-			$menus = wp_get_nav_menus( array( 'orderby' => 'term_id', 'hide_empty' => false ) );
-			$menu_count = 0;
-			foreach ( (array) $menus as $menu ) {
-				if ( (int) $menu->term_id <= $cursor ) {
-					continue;
-				}
-				if ( $menu_count >= $batch ) {
-					break;
-				}
-				$menu_count++;
-				$next_cursor = (int) $menu->term_id;
-				$items = wp_get_nav_menu_items( (int) $menu->term_id );
-				foreach ( (array) $items as $item ) {
-					$found = self::find_login_references( $item->url, site_url( '/wp-login.php' ), $private_url );
-					foreach ( $found as $finding ) {
-						$findings[] = array(
-							'location' => sanitize_text_field( $menu->name . ' — ' . $item->title ),
-							'type'     => 'Menu',
-							'finding'  => $finding,
-							'details'  => __( 'A navigation menu item URL contains a login endpoint reference.', 'playful-sparkle-hide-login' ),
-							'action'   => is_string( get_edit_term_link( (int) $menu->term_id, 'nav_menu' ) ) ? esc_url_raw( get_edit_term_link( (int) $menu->term_id, 'nav_menu' ) ) : '',
-						);
-					}
-				}
-			}
-			if ( $menu_count < $batch ) {
-				$stage = 'widgets';
-				$next_cursor = 0;
-			}
-		}
-
-		if ( 'widgets' === $stage ) {
-			global $wp_registered_sidebars, $wp_registered_widgets;
-			$sidebars = get_option( 'sidebars_widgets', array() );
-			$rows = array();
-			foreach ( (array) $sidebars as $sidebar_id => $widget_ids ) {
-				if ( 'wp_inactive_widgets' === $sidebar_id ) {
-					continue;
-				}
-				if ( ! is_array( $widget_ids ) ) {
-					continue;
-				}
-				foreach ( $widget_ids as $widget_id ) {
-					$rows[] = array( 'sidebar' => $sidebar_id, 'id' => $widget_id );
-				}
-			}
-			$widget_offset = $cursor;
-			$slice = array_slice( $rows, $widget_offset, $batch );
-			foreach ( $slice as $row ) {
-				$next_cursor++;
-				$widget_id = $row['id'];
-				$instance_text = '';
-				if ( preg_match( '/^text-(\d+)$/', $widget_id, $matches ) ) {
-					$instances = get_option( 'widget_text', array() );
-					if ( isset( $instances[ (int) $matches[1] ] ) ) {
-						$instance_text = isset( $instances[ (int) $matches[1] ]['text'] ) ? (string) $instances[ (int) $matches[1] ]['text'] : '';
-					}
-				} elseif ( preg_match( '/^custom_html-(\d+)$/', $widget_id, $matches ) ) {
-					$instances = get_option( 'widget_custom_html', array() );
-					if ( isset( $instances[ (int) $matches[1] ] ) ) {
-						$instance_text = isset( $instances[ (int) $matches[1] ]['content'] ) ? (string) $instances[ (int) $matches[1] ]['content'] : '';
-					}
-				} elseif ( preg_match( '/^nav_menu-(\d+)$/', $widget_id, $matches ) ) {
-					$instances = get_option( 'widget_nav_menu', array() );
-					if ( isset( $instances[ (int) $matches[1] ] ) ) {
-						$instance_text = isset( $instances[ (int) $matches[1] ]['title'] ) ? (string) $instances[ (int) $matches[1] ]['title'] : '';
-						if ( isset( $instances[ (int) $matches[1] ]['nav_menu'] ) ) {
-							$instance_text .= ' ' . (string) $instances[ (int) $matches[1] ]['nav_menu'];
-						}
-					}
-				} elseif ( preg_match( '/^block-(\d+)$/', $widget_id, $matches ) ) {
-					$instances = get_option( 'widget_block', array() );
-					if ( isset( $instances[ (int) $matches[1] ] ) ) {
-						$instance_text = is_array( $instances[ (int) $matches[1] ] ) ? wp_json_encode( $instances[ (int) $matches[1] ] ) : (string) $instances[ (int) $matches[1] ];
-					}
-				}
-
-				$found = self::find_login_references( $instance_text, site_url( '/wp-login.php' ), $private_url );
-				foreach ( $found as $finding ) {
-					$findings[] = array(
-						'location' => sanitize_text_field( $row['sidebar'] . ' — ' . $widget_id ),
-						'type'     => 'Widget',
-						'finding'  => $finding,
-						'details'  => __( 'An active widget configuration contains a login endpoint reference.', 'playful-sparkle-hide-login' ),
-						'action'   => esc_url_raw( admin_url( 'widgets.php' ) ),
-					);
-				}
-			}
-			if ( $widget_offset + count( $slice ) >= count( $rows ) ) {
-				$stage = $rendered ? 'rendered' : 'complete';
-				$next_cursor = 0;
-			}
-		}
-
-		if ( 'rendered' === $stage ) {
-			$urls = array( home_url( '/' ) );
-			$post_urls = get_posts(
-				array(
-					'post_type'      => get_post_types( array( 'public' => true ), 'names' ),
-					'post_status'    => 'publish',
-					'posts_per_page' => 24,
-					'orderby'        => 'ID',
-					'order'          => 'ASC',
-					'no_found_rows'  => true,
-					'cache_results'  => false,
+					'post_type' => $post_types,
+					'post_status' => 'publish',
+					'posts_per_page' => $batch,
+					'paged' => 1,
+					'orderby' => 'ID',
+					'order' => 'ASC',
+					's' => $search_term,
+					'suppress_filters' => false,
+					'no_found_rows' => true,
+					'fields' => 'ids',
+					'cache_results' => false,
 					'update_post_meta_cache' => false,
 					'update_post_term_cache' => false,
 				)
 			);
-			foreach ( $post_urls as $post ) {
-				if ( ! empty( $post->post_password ) ) {
-					continue;
-				}
-				$url = get_permalink( $post );
-				if ( is_string( $url ) ) {
-					$urls[] = $url;
-				}
-			}
-			$urls = array_slice( array_unique( $urls ), 0, 25 );
-			$offset = $cursor;
-			$render_batch = min( 4, $batch );
-			$sample = array_slice( $urls, $offset, $render_batch );
-			$elapsed_start = microtime( true );
-			$processed_urls = 0;
-			foreach ( $sample as $url ) {
-				if ( microtime( true ) - $elapsed_start >= 12 ) {
-					$next_cursor = $offset + $processed_urls;
-					$inconclusive[] = array(
-						'location' => sanitize_text_field( $url ),
-						'details' => __( 'The aggregate diagnostic request time budget was reached.', 'playful-sparkle-hide-login' ),
-					);
-					break;
-				}
-				if ( ! self::is_same_origin_url( $url ) ) {
-					$processed_urls++;
-					$next_cursor = $offset + $processed_urls;
-					continue;
-				}
-				$response = $this->inspect_request( $url );
-				if ( ! $response['ok'] ) {
-					$inconclusive[] = array(
-						'location' => sanitize_text_field( $url ),
-						'details' => __( 'The local rendered page request timed out or could not be completed.', 'playful-sparkle-hide-login' ),
-					);
-					$processed_urls++;
-					$next_cursor = $offset + $processed_urls;
-					continue;
-				}
-				$found = self::find_login_references( $response['body'], site_url( '/wp-login.php' ), $private_url );
-				foreach ( $found as $finding ) {
-					$findings[] = array(
-						'location' => sanitize_text_field( $url ),
-						'type'     => 'Rendered HTML',
-						'finding'  => $finding,
-						'details'  => $this->content_excerpt( $response['body'], 'wp-login.php' === $finding ? 'wp-login.php' : $private_path ),
-						'action'   => esc_url_raw( $url ),
-					);
-				}
-				$processed_urls++;
-				$next_cursor = $offset + $processed_urls;
-			}
-			if ( $offset + $processed_urls >= count( $urls ) ) {
-				$done = true;
+			remove_filter( 'posts_where', $where_cursor, 10 );
+			foreach ( (array) $ids as $post_id ) {
+				$matched_ids[ (int) $post_id ] = (int) $post_id;
 			}
 		}
 
-		if ( 'complete' === $stage ) {
-			$done = true;
-		}
-
-		wp_send_json_success(
+		ksort( $matched_ids, SORT_NUMERIC );
+		$matched_ids = array_slice( array_values( $matched_ids ), 0, $batch );
+		$rows = empty( $matched_ids ) ? array() : get_posts(
 			array(
-				'done'      => $done,
-				'stage'     => $stage,
-				'cursor'    => $done ? 0 : $next_cursor,
-				'findings'  => $findings,
-				'inconclusive' => $inconclusive,
-				'inspected' => $done ? count( $findings ) : null,
+				'post_type' => $post_types,
+				'post_status' => 'publish',
+				'post__in' => $matched_ids,
+				'posts_per_page' => $batch,
+				'orderby' => 'ID',
+				'order' => 'ASC',
+				'no_found_rows' => true,
+				'cache_results' => false,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
 			)
 		);
+
+		foreach ( (array) $rows as $post ) {
+			$next_cursor = max( $next_cursor, (int) $post->ID );
+			$found = self::find_login_references( $post->post_content, site_url( '/wp-login.php' ), $private_url );
+			foreach ( $found as $finding ) {
+				$edit_link = get_edit_post_link( (int) $post->ID, 'raw' );
+				$findings[] = array(
+					'location' => sanitize_text_field( $post->post_title ),
+					'type' => 'page' === $post->post_type ? 'Page' : 'Post',
+					'finding' => $finding,
+					'details' => $this->content_excerpt( $post->post_content, 'wp-login.php' === $finding ? 'wp-login.php' : $private_path ),
+					'action' => is_string( $edit_link ) ? esc_url_raw( $edit_link ) : '',
+				);
+			}
+		}
+
+		if ( count( (array) $rows ) < $batch ) {
+			$stage = 'menus';
+			$next_cursor = 0;
+		}
+	}
+
+	/**
+	 * Scan navigation menu items for login endpoint references.
+	 *
+	 * @param int    $cursor Menu-term cursor.
+	 * @param int    $batch Batch size.
+	 * @param string $private_url Private login URL.
+	 * @param array  $findings Findings accumulator.
+	 * @param string $stage Stage accumulator.
+	 * @param int    $next_cursor Next cursor accumulator.
+	 * @return void
+	 */
+	private function scan_exposure_menus( $cursor, $batch, $private_url, &$findings, &$stage, &$next_cursor ) {
+		$menus = wp_get_nav_menus( array( 'orderby' => 'term_id', 'hide_empty' => false ) );
+		$menu_count = 0;
+		foreach ( (array) $menus as $menu ) {
+			if ( (int) $menu->term_id <= $cursor ) {
+				continue;
+			}
+			if ( $menu_count >= $batch ) {
+				break;
+			}
+			$menu_count++;
+			$next_cursor = (int) $menu->term_id;
+			$items = wp_get_nav_menu_items( (int) $menu->term_id );
+			foreach ( (array) $items as $item ) {
+				$found = self::find_login_references( $item->url, site_url( '/wp-login.php' ), $private_url );
+				foreach ( $found as $finding ) {
+					$edit_link = get_edit_term_link( (int) $menu->term_id, 'nav_menu' );
+					$findings[] = array(
+						'location' => sanitize_text_field( $menu->name . ' — ' . $item->title ),
+						'type' => 'Menu',
+						'finding' => $finding,
+						'details' => __( 'A navigation menu item URL contains a login endpoint reference.', 'playful-sparkle-hide-login' ),
+						'action' => is_string( $edit_link ) ? esc_url_raw( $edit_link ) : '',
+					);
+				}
+			}
+		}
+		if ( $menu_count < $batch ) {
+			$stage = 'widgets';
+			$next_cursor = 0;
+		}
+	}
+
+	/**
+	 * Scan active widget configurations for login endpoint references.
+	 *
+	 * @param int    $cursor Widget offset.
+	 * @param int    $batch Batch size.
+	 * @param string $private_url Private login URL.
+	 * @param bool   $rendered Whether rendered-page scanning was requested.
+	 * @param array  $findings Findings accumulator.
+	 * @param string $stage Stage accumulator.
+	 * @param int    $next_cursor Next cursor accumulator.
+	 * @return void
+	 */
+	private function scan_exposure_widgets( $cursor, $batch, $private_url, $rendered, &$findings, &$stage, &$next_cursor ) {
+		$sidebars = get_option( 'sidebars_widgets', array() );
+		$rows = array();
+		foreach ( (array) $sidebars as $sidebar_id => $widget_ids ) {
+			if ( 'wp_inactive_widgets' === $sidebar_id || ! is_array( $widget_ids ) ) {
+				continue;
+			}
+			foreach ( $widget_ids as $widget_id ) {
+				$rows[] = array( 'sidebar' => $sidebar_id, 'id' => $widget_id );
+			}
+		}
+
+		$widget_offset = $cursor;
+		$slice = array_slice( $rows, $widget_offset, $batch );
+		foreach ( $slice as $row ) {
+			$next_cursor++;
+			$instance_text = $this->get_widget_exposure_text( $row['id'] );
+			$found = self::find_login_references( $instance_text, site_url( '/wp-login.php' ), $private_url );
+			foreach ( $found as $finding ) {
+				$findings[] = array(
+					'location' => sanitize_text_field( $row['sidebar'] . ' — ' . $row['id'] ),
+					'type' => 'Widget',
+					'finding' => $finding,
+					'details' => __( 'An active widget configuration contains a login endpoint reference.', 'playful-sparkle-hide-login' ),
+					'action' => esc_url_raw( admin_url( 'widgets.php' ) ),
+				);
+			}
+		}
+		if ( $widget_offset + count( $slice ) >= count( $rows ) ) {
+			$stage = $rendered ? 'rendered' : 'complete';
+			$next_cursor = 0;
+		}
+	}
+
+	/**
+	 * Return searchable text from a supported active widget.
+	 *
+	 * @param string $widget_id Widget identifier.
+	 * @return string
+	 */
+	private function get_widget_exposure_text( $widget_id ) {
+		$instance_text = '';
+		if ( preg_match( '/^text-(\d+)$/', $widget_id, $matches ) ) {
+			$instances = get_option( 'widget_text', array() );
+			if ( isset( $instances[ (int) $matches[1] ]['text'] ) ) {
+				$instance_text = (string) $instances[ (int) $matches[1] ]['text'];
+			}
+		} elseif ( preg_match( '/^custom_html-(\d+)$/', $widget_id, $matches ) ) {
+			$instances = get_option( 'widget_custom_html', array() );
+			if ( isset( $instances[ (int) $matches[1] ]['content'] ) ) {
+				$instance_text = (string) $instances[ (int) $matches[1] ]['content'];
+			}
+		} elseif ( preg_match( '/^nav_menu-(\d+)$/', $widget_id, $matches ) ) {
+			$instances = get_option( 'widget_nav_menu', array() );
+			if ( isset( $instances[ (int) $matches[1] ] ) ) {
+				$instance_text = isset( $instances[ (int) $matches[1] ]['title'] ) ? (string) $instances[ (int) $matches[1] ]['title'] : '';
+				if ( isset( $instances[ (int) $matches[1] ]['nav_menu'] ) ) {
+					$instance_text .= ' ' . (string) $instances[ (int) $matches[1] ]['nav_menu'];
+				}
+			}
+		} elseif ( preg_match( '/^block-(\d+)$/', $widget_id, $matches ) ) {
+			$instances = get_option( 'widget_block', array() );
+			if ( isset( $instances[ (int) $matches[1] ] ) ) {
+				$instance_text = is_array( $instances[ (int) $matches[1] ] )
+					? wp_json_encode( $instances[ (int) $matches[1] ] )
+					: (string) $instances[ (int) $matches[1] ];
+			}
+		}
+		return $instance_text;
+	}
+
+	/**
+	 * Inspect a bounded sample of rendered public pages.
+	 *
+	 * @param int    $cursor Rendered-page offset.
+	 * @param int    $batch Batch size.
+	 * @param string $private_url Private login URL.
+	 * @param string $private_path Private login path term.
+	 * @param array  $findings Findings accumulator.
+	 * @param array  $inconclusive Inconclusive findings accumulator.
+	 * @param int    $next_cursor Next cursor accumulator.
+	 * @param bool   $done Completion accumulator.
+	 * @return void
+	 */
+	private function scan_exposure_rendered( $cursor, $batch, $private_url, $private_path, &$findings, &$inconclusive, &$next_cursor, &$done ) {
+		$urls = array( home_url( '/' ) );
+		$post_urls = get_posts(
+			array(
+				'post_type' => get_post_types( array( 'public' => true ), 'names' ),
+				'post_status' => 'publish',
+				'posts_per_page' => 24,
+				'orderby' => 'ID',
+				'order' => 'ASC',
+				'no_found_rows' => true,
+				'cache_results' => false,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			)
+		);
+		foreach ( $post_urls as $post ) {
+			if ( ! empty( $post->post_password ) ) {
+				continue;
+			}
+			$url = get_permalink( $post );
+			if ( is_string( $url ) ) {
+				$urls[] = $url;
+			}
+		}
+		$urls = array_slice( array_unique( $urls ), 0, 25 );
+		$offset = $cursor;
+		$render_batch = min( 4, $batch );
+		$sample = array_slice( $urls, $offset, $render_batch );
+		$elapsed_start = microtime( true );
+		$processed_urls = 0;
+
+		foreach ( $sample as $url ) {
+			if ( microtime( true ) - $elapsed_start >= 12 ) {
+				$next_cursor = $offset + $processed_urls;
+				$inconclusive[] = array(
+					'location' => sanitize_text_field( $url ),
+					'details' => __( 'The aggregate diagnostic request time budget was reached.', 'playful-sparkle-hide-login' ),
+				);
+				break;
+			}
+			if ( ! self::is_same_origin_url( $url ) ) {
+				$processed_urls++;
+				$next_cursor = $offset + $processed_urls;
+				continue;
+			}
+			$response = $this->inspect_request( $url );
+			if ( ! $response['ok'] ) {
+				$inconclusive[] = array(
+					'location' => sanitize_text_field( $url ),
+					'details' => __( 'The local rendered page request timed out or could not be completed.', 'playful-sparkle-hide-login' ),
+				);
+				$processed_urls++;
+				$next_cursor = $offset + $processed_urls;
+				continue;
+			}
+			$found = self::find_login_references( $response['body'], site_url( '/wp-login.php' ), $private_url );
+			foreach ( $found as $finding ) {
+				$findings[] = array(
+					'location' => sanitize_text_field( $url ),
+					'type' => 'Rendered HTML',
+					'finding' => $finding,
+					'details' => $this->content_excerpt( $response['body'], 'wp-login.php' === $finding ? 'wp-login.php' : $private_path ),
+					'action' => esc_url_raw( $url ),
+				);
+			}
+			$processed_urls++;
+			$next_cursor = $offset + $processed_urls;
+		}
+		if ( $offset + $processed_urls >= count( $urls ) ) {
+			$done = true;
+		}
 	}
 
 	/**
