@@ -9,36 +9,55 @@ use PlayfulSparkle\HideLogin\Diagnostics;
  *
  * @package PlayfulSparkle\HideLogin
  */
-final class DiagnosticsTest extends TestCase {
-	public function test_health_check_reports_disabled_rewriting_without_probing_private_route() {
-		$plugin_class = new ReflectionClass( \PlayfulSparkle\HideLogin\Plugin::class );
-		$instance = $plugin_class->getProperty( 'instance' );
-		if ( PHP_VERSION_ID < 80100 ) {
-			$instance->setAccessible( true );
+final class DiagnosticsTest extends TestCase
+{
+	public function test_health_check_reports_disabled_rewriting_without_probing_private_route()
+	{
+		$plugin_class = new ReflectionClass(\PlayfulSparkle\HideLogin\Plugin::class);
+
+		$instance = $plugin_class->getProperty('instance');
+
+		if (PHP_VERSION_ID < 80100) {
+			$instance->setAccessible(true);
 		}
-		$instance->setValue( null, $plugin_class->newInstanceWithoutConstructor() );
-		$GLOBALS['pshl_test_options'] = array( \PlayfulSparkle\HideLogin\Plugin::OPTION_ENABLED => '0' );
-		$GLOBALS['pshl_test_capabilities'] = array( 'manage_options' );
+
+		$instance->setValue(null, $plugin_class->newInstanceWithoutConstructor());
+
+		$GLOBALS['pshl_test_options'] = array(\PlayfulSparkle\HideLogin\Plugin::OPTION_ENABLED => '0');
+
+		$GLOBALS['pshl_test_capabilities'] = array('manage_options');
+
 		$GLOBALS['pshl_test_http_requests'] = 0;
-		$diagnostics = ( new ReflectionClass( Diagnostics::class ) )->newInstanceWithoutConstructor();
+
+		$diagnostics = (new ReflectionClass(Diagnostics::class))->newInstanceWithoutConstructor();
+
 		try {
 			$diagnostics->ajax_health();
-			$this->fail( 'Expected a JSON response.' );
-		} catch ( PSHL_Test_Json_Response $response ) {
-			$this->assertCount( 1, $response->data['results'] );
+
+			$this->fail('Expected a JSON response.');
+		} catch (PSHL_Test_Json_Response $response) {
+			$this->assertCount(1, $response->data['results']);
+
 			$health_result = $response->data['results'][0];
-			$this->assertSame( 'Login URL rewriting', $health_result['check'] );
-			$this->assertSame( 'Warning', $health_result['status'] );
-			$this->assertStringContainsString( 'disabled', $health_result['result'] );
-			$this->assertStringContainsString( 'Enable it', $health_result['details'] );
+
+			$this->assertSame('Login URL rewriting', $health_result['check']);
+
+			$this->assertSame('Warning', $health_result['status']);
+
+			$this->assertStringContainsString('disabled', $health_result['result']);
+
+			$this->assertStringContainsString('Enable it', $health_result['details']);
+
 			$this->assertSame(
 				0,
 				$GLOBALS['pshl_test_http_requests'],
 				'The health check must not probe any login endpoint while rewriting is disabled.'
 			);
 		}
-		$instance->setValue( null, null );
-		unset( $GLOBALS['pshl_test_options'], $GLOBALS['pshl_test_capabilities'], $GLOBALS['pshl_test_http_requests'] );
+
+		$instance->setValue(null, null);
+
+		unset($GLOBALS['pshl_test_options'], $GLOBALS['pshl_test_capabilities'], $GLOBALS['pshl_test_http_requests']);
 	}
 
 	/**
@@ -46,109 +65,154 @@ final class DiagnosticsTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function test_detects_default_and_private_login_references() {
+	public function test_detects_default_and_private_login_references()
+	{
 		$found = Diagnostics::find_login_references(
 			'<a href="/wp-login.php">Login</a>',
 			'https://example.test/wp-login.php',
 			'https://example.test/member-login-a1'
 		);
-		$this->assertContains( 'Default endpoint', $found );
+
+		$this->assertContains('Default endpoint', $found);
 
 		$found = Diagnostics::find_login_references(
 			'<a href="/member-login-a1">Private</a>',
 			'https://example.test/wp-login.php',
 			'https://example.test/member-login-a1'
 		);
-		$this->assertContains( 'Private URL reference', $found );
+
+		$this->assertContains('Private URL reference', $found);
 	}
 
-	public function test_detects_admin_redirects_to_the_private_login_route() {
+	public function test_detects_admin_redirects_to_the_private_login_route()
+	{
 		$base = 'https://example.test/wp-admin/';
-		$this->assertTrue( Diagnostics::redirect_exposes_private_url( 'https://example.test/secret/?reauth=1', 'https://example.test/secret/', $base ) );
-		$this->assertTrue( Diagnostics::redirect_exposes_private_url( '/secret/', 'https://example.test/secret/', $base ) );
-		$this->assertTrue( Diagnostics::redirect_exposes_private_url( '/?secret&redirect_to=%2F', 'https://example.test/?secret', $base ) );
-		$this->assertFalse( Diagnostics::redirect_exposes_private_url( '/?other', 'https://example.test/?secret', $base ) );
-		$this->assertFalse( Diagnostics::redirect_exposes_private_url( 'https://other.test/secret/', 'https://example.test/secret/', $base ) );
+
+		$this->assertTrue(Diagnostics::redirect_exposes_private_url('https://example.test/secret/?reauth=1', 'https://example.test/secret/', $base));
+		$this->assertTrue(Diagnostics::redirect_exposes_private_url('/secret/', 'https://example.test/secret/', $base));
+		$this->assertTrue(Diagnostics::redirect_exposes_private_url('/?secret&redirect_to=%2F', 'https://example.test/?secret', $base));
+		$this->assertFalse(Diagnostics::redirect_exposes_private_url('/?other', 'https://example.test/?secret', $base));
+		$this->assertFalse(Diagnostics::redirect_exposes_private_url('https://other.test/secret/', 'https://example.test/secret/', $base));
 	}
 
-	public function test_plain_permalink_reference_requires_private_query_slug() {
+	public function test_plain_permalink_reference_requires_private_query_slug()
+	{
 		$url = 'https://example.test/?secret';
-		$this->assertNotContains( 'Private URL reference', Diagnostics::find_login_references( '<a href="/elsewhere">Other</a>', '', $url ) );
-		$this->assertContains( 'Private URL reference', Diagnostics::find_login_references( '<a href="/?secret">Login</a>', '', $url ) );
-		$this->assertContains( 'Private URL reference', Diagnostics::find_login_references( '<a href="/sub/?secret">Login</a>', '', 'https://example.test/sub/?secret' ) );
-		$method = ( new ReflectionClass( Diagnostics::class ) )->getMethod( 'private_reference_term' );
-		if ( PHP_VERSION_ID < 80100 ) {
-			$method->setAccessible( true );
+
+		$this->assertNotContains('Private URL reference', Diagnostics::find_login_references('<a href="/elsewhere">Other</a>', '', $url));
+		$this->assertContains('Private URL reference', Diagnostics::find_login_references('<a href="/?secret">Login</a>', '', $url));
+		$this->assertContains('Private URL reference', Diagnostics::find_login_references('<a href="/sub/?secret">Login</a>', '', 'https://example.test/sub/?secret'));
+
+		$method = (new ReflectionClass(Diagnostics::class))->getMethod('private_reference_term');
+
+		if (PHP_VERSION_ID < 80100) {
+			$method->setAccessible(true);
 		}
-		$this->assertSame( '/?secret', $method->invoke( null, $url ) );
+
+		$this->assertSame('/?secret', $method->invoke(null, $url));
 	}
 
-	public function test_rendered_scan_resumes_when_last_batch_exceeds_time_budget() {
-		$plugin_class = new ReflectionClass( \PlayfulSparkle\HideLogin\Plugin::class );
-		$instance = $plugin_class->getProperty( 'instance' );
-		if ( PHP_VERSION_ID < 80100 ) {
-			$instance->setAccessible( true );
+	public function test_rendered_scan_resumes_when_last_batch_exceeds_time_budget()
+	{
+		$plugin_class = new ReflectionClass(\PlayfulSparkle\HideLogin\Plugin::class);
+
+		$instance = $plugin_class->getProperty('instance');
+
+		if (PHP_VERSION_ID < 80100) {
+			$instance->setAccessible(true);
 		}
-		$instance->setValue( null, $plugin_class->newInstanceWithoutConstructor() );
-		$diagnostics = ( new ReflectionClass( Diagnostics::class ) )->newInstanceWithoutConstructor();
-		$GLOBALS['pshl_test_options'] = array( \PlayfulSparkle\HideLogin\Plugin::OPTION_LOGIN_SLUG => 'secret' );
-		$GLOBALS['pshl_test_capabilities'] = array( 'manage_options' );
-		$GLOBALS['pshl_test_posts'] = array( (object) array( 'url' => 'https://example.test/page', 'post_password' => '' ) );
+
+		$instance->setValue(null, $plugin_class->newInstanceWithoutConstructor());
+
+		$diagnostics = (new ReflectionClass(Diagnostics::class))->newInstanceWithoutConstructor();
+
+		$GLOBALS['pshl_test_options'] = array(\PlayfulSparkle\HideLogin\Plugin::OPTION_LOGIN_SLUG => 'secret');
+
+		$GLOBALS['pshl_test_capabilities'] = array('manage_options');
+
+		$GLOBALS['pshl_test_posts'] = array((object) array('url' => 'https://example.test/page', 'post_password' => ''));
+
 		$GLOBALS['pshl_test_clock'] = 0;
-		$_POST = array( 'stage' => 'rendered', 'cursor' => '0', 'batch' => '25', 'rendered' => '1' );
+
+		$_POST = array('stage' => 'rendered', 'cursor' => '0', 'batch' => '25', 'rendered' => '1');
+
 		try {
 			$diagnostics->ajax_exposure();
-			$this->fail( 'Expected a JSON response.' );
-		} catch ( PSHL_Test_Json_Response $response ) {
-			$this->assertFalse( $response->data['done'] );
-			$this->assertSame( 1, $response->data['cursor'] );
+
+			$this->fail('Expected a JSON response.');
+		} catch (PSHL_Test_Json_Response $response) {
+			$this->assertFalse($response->data['done']);
+
+			$this->assertSame(1, $response->data['cursor']);
 		}
+
 		$_POST['cursor'] = '1';
+
 		$GLOBALS['pshl_test_clock'] = 0;
+
 		try {
 			$diagnostics->ajax_exposure();
-			$this->fail( 'Expected a JSON response.' );
-		} catch ( PSHL_Test_Json_Response $response ) {
-			$this->assertTrue( $response->data['done'] );
-			$this->assertSame( 0, $response->data['cursor'] );
+
+			$this->fail('Expected a JSON response.');
+		} catch (PSHL_Test_Json_Response $response) {
+			$this->assertTrue($response->data['done']);
+
+			$this->assertSame(0, $response->data['cursor']);
 		}
-		$instance->setValue( null, null );
-		unset( $GLOBALS['pshl_test_options'], $GLOBALS['pshl_test_capabilities'], $GLOBALS['pshl_test_posts'], $GLOBALS['pshl_test_clock'] );
+
+		$instance->setValue(null, null);
+
+		unset($GLOBALS['pshl_test_options'], $GLOBALS['pshl_test_capabilities'], $GLOBALS['pshl_test_posts'], $GLOBALS['pshl_test_clock']);
+
 		$_POST = array();
 	}
 
-	public function test_hidden_diagnostic_pages_keep_separate_capabilities() {
-		$diagnostics = ( new ReflectionClass( Diagnostics::class ) )->newInstanceWithoutConstructor();
+	public function test_hidden_diagnostic_pages_keep_separate_capabilities()
+	{
+		$diagnostics = (new ReflectionClass(Diagnostics::class))->newInstanceWithoutConstructor();
+
 		$GLOBALS['pshl_test_menus'] = array();
+
 		$diagnostics->register_dashboard_page();
+
 		$diagnostics->register_network_dashboard_page();
+
 		$this->assertSame(
 			array(
-				array( '', 'manage_options', Diagnostics::PAGE_SLUG, 'Playful Sparkle Hide Login Diagnostics', 'Playful Sparkle Hide Login Diagnostics' ),
-				array( '', 'manage_network_options', Diagnostics::PAGE_SLUG, 'Playful Sparkle Hide Login Diagnostics', 'Playful Sparkle Hide Login Diagnostics' ),
+				array('', 'manage_options', Diagnostics::PAGE_SLUG, 'Playful Sparkle Hide Login Diagnostics', 'Playful Sparkle Hide Login Diagnostics'),
+				array('', 'manage_network_options', Diagnostics::PAGE_SLUG, 'Playful Sparkle Hide Login Diagnostics', 'Playful Sparkle Hide Login Diagnostics'),
 			),
 			$GLOBALS['pshl_test_menus']
 		);
-		unset( $GLOBALS['pshl_test_menus'] );
+
+		unset($GLOBALS['pshl_test_menus']);
 	}
 
-	public function test_diagnostic_tabs_indicate_current_page_and_tables_have_captions() {
-		$diagnostics = ( new ReflectionClass( Diagnostics::class ) )->newInstanceWithoutConstructor();
-		$GLOBALS['pshl_test_capabilities'] = array( 'manage_options' );
-		foreach ( array(
+	public function test_diagnostic_tabs_indicate_current_page_and_tables_have_captions()
+	{
+		$diagnostics = (new ReflectionClass(Diagnostics::class))->newInstanceWithoutConstructor();
+
+		$GLOBALS['pshl_test_capabilities'] = array('manage_options');
+
+		foreach (array(
 			'health' => 'Login Route Health Check',
 			'exposure' => 'Login URL Exposure Scanner',
 			'cache' => 'Cache Diagnostics',
-		) as $tab => $caption ) {
+		) as $tab => $caption) {
 			$_GET['tab'] = $tab;
+
 			ob_start();
+
 			$diagnostics->render_page();
+
 			$html = ob_get_clean();
-			$this->assertSame( 1, substr_count( $html, 'aria-current="page"' ) );
-			$this->assertStringContainsString( '<caption class="screen-reader-text">' . $caption . '</caption>', $html );
-			$this->assertStringContainsString( 'id="pshl-' . $tab . '-status" class="pshl-live-status" role="status" aria-live="polite"', $html );
+
+			$this->assertSame(1, substr_count($html, 'aria-current="page"'));
+			$this->assertStringContainsString('<caption class="screen-reader-text">' . $caption . '</caption>', $html);
+			$this->assertStringContainsString('id="pshl-' . $tab . '-status" class="pshl-live-status" role="status" aria-live="polite"', $html);
 		}
-		unset( $_GET['tab'], $GLOBALS['pshl_test_capabilities'] );
+
+		unset($_GET['tab'], $GLOBALS['pshl_test_capabilities']);
 	}
 
 	/**
@@ -156,10 +220,11 @@ final class DiagnosticsTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function test_rejects_external_and_credential_urls() {
-		$this->assertFalse( Diagnostics::is_same_origin_url( 'https://external.test/wp-login.php' ) );
-		$this->assertFalse( Diagnostics::is_same_origin_url( 'https://user@example.test/private-login' ) );
-		$this->assertTrue( Diagnostics::is_same_origin_url( 'https://example.test/private-login' ) );
+	public function test_rejects_external_and_credential_urls()
+	{
+		$this->assertFalse(Diagnostics::is_same_origin_url('https://external.test/wp-login.php'));
+		$this->assertFalse(Diagnostics::is_same_origin_url('https://user@example.test/private-login'));
+		$this->assertTrue(Diagnostics::is_same_origin_url('https://example.test/private-login'));
 	}
 
 	/**
@@ -167,12 +232,13 @@ final class DiagnosticsTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function test_accepts_split_home_and_core_origins_but_rejects_external_hosts() {
+	public function test_accepts_split_home_and_core_origins_but_rejects_external_hosts()
+	{
 		$GLOBALS['pshl_test_home_url'] = 'https://frontend.test';
-		$this->assertTrue( Diagnostics::is_same_origin_url( 'https://frontend.test/public-page' ) );
-		$this->assertTrue( Diagnostics::is_same_origin_url( 'https://example.test/wp-login.php' ) );
-		$this->assertFalse( Diagnostics::is_same_origin_url( 'https://other.test/public-page' ) );
-		unset( $GLOBALS['pshl_test_home_url'] );
+		$this->assertTrue(Diagnostics::is_same_origin_url('https://frontend.test/public-page'));
+		$this->assertTrue(Diagnostics::is_same_origin_url('https://example.test/wp-login.php'));
+		$this->assertFalse(Diagnostics::is_same_origin_url('https://other.test/public-page'));
+		unset($GLOBALS['pshl_test_home_url']);
 	}
 
 	/**
@@ -180,7 +246,8 @@ final class DiagnosticsTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function test_detects_redirect_repetition() {
+	public function test_detects_redirect_repetition()
+	{
 		$loop = Diagnostics::detect_redirect_loop(
 			array(
 				'https://example.test/login',
@@ -188,8 +255,10 @@ final class DiagnosticsTest extends TestCase {
 				'https://example.test/login',
 			)
 		);
-		$this->assertTrue( $loop['loop'] );
-		$this->assertSame( 'https://example.test/login', $loop['url'] );
+
+		$this->assertTrue($loop['loop']);
+
+		$this->assertSame('https://example.test/login', $loop['url']);
 
 		$this->assertFalse(
 			Diagnostics::detect_redirect_loop(
@@ -207,15 +276,17 @@ final class DiagnosticsTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function test_normalizes_cache_headers_case_insensitively() {
+	public function test_normalizes_cache_headers_case_insensitively()
+	{
 		$headers = Diagnostics::normalize_cache_headers(
 			array(
-				'X-Cache'       => 'MISS',
+				'X-Cache' => 'MISS',
 				'Cache-Control' => 'no-store',
 			)
 		);
-		$this->assertSame( 'MISS', $headers['x-cache'] );
-		$this->assertSame( 'no-store', $headers['cache-control'] );
+
+		$this->assertSame('MISS', $headers['x-cache']);
+		$this->assertSame('no-store', $headers['cache-control']);
 	}
 
 	/**
@@ -223,10 +294,12 @@ final class DiagnosticsTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function test_treats_past_expires_as_not_fresh() {
+	public function test_treats_past_expires_as_not_fresh()
+	{
 		$rows = Diagnostics::evaluate_cache_headers(
-			array( 'expires' => 'Wed, 11 Jan 1984 05:00:00 GMT' )
+			array('expires' => 'Wed, 11 Jan 1984 05:00:00 GMT')
 		);
+
 		$expires_rows = array_values(
 			array_filter(
 				$rows,
@@ -236,13 +309,14 @@ final class DiagnosticsTest extends TestCase {
 				 * @param array<string, mixed> $row Cache finding.
 				 * @return bool True for Expires findings.
 				 */
-				static function ( $row ) {
-					return 0 === strpos( $row['indicator'], 'Expires:' );
+				static function ($row) {
+					return 0 === strpos($row['indicator'], 'Expires:');
 				}
 			)
 		);
-		$this->assertNotEmpty( $expires_rows );
-		$this->assertSame( 'Passed', $expires_rows[0]['status'] );
+
+		$this->assertNotEmpty($expires_rows);
+		$this->assertSame('Passed', $expires_rows[0]['status']);
 	}
 
 	/**
@@ -250,14 +324,15 @@ final class DiagnosticsTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function test_builds_raw_default_login_url_without_private_url_filtering() {
+	public function test_builds_raw_default_login_url_without_private_url_filtering()
+	{
 		$this->assertSame(
 			'http://127.0.0.1/wp-login.php',
-			Diagnostics::build_raw_core_url( 'http://127.0.0.1', '/wp-login.php' )
+			Diagnostics::build_raw_core_url('http://127.0.0.1', '/wp-login.php')
 		);
 		$this->assertSame(
 			'https://example.test/subdirectory/wp-login.php',
-			Diagnostics::build_raw_core_url( 'https://example.test/subdirectory/', 'wp-login.php' )
+			Diagnostics::build_raw_core_url('https://example.test/subdirectory/', 'wp-login.php')
 		);
 	}
 

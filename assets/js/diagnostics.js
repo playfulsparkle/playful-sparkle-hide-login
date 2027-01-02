@@ -21,24 +21,32 @@
 	 */
 	function setNotice( id, type, message ) {
 		const notice = document.getElementById( id );
+
 		if ( ! notice ) {
 			return;
 		}
+
 		let paragraph = notice.querySelector( 'p' );
+
 		if ( ! paragraph ) {
 			paragraph = document.createElement( 'p' );
+
 			notice.appendChild( paragraph );
 		}
+
 		if ( paragraph ) {
 			paragraph.textContent = message;
 		}
+
 		const wrapper = notice.parentElement;
+
 		wrapper.classList.remove(
 			'notice-error',
 			'notice-success',
 			'notice-warning',
 			'notice-info'
 		);
+
 		wrapper.classList.add( 'notice', 'notice-' + type );
 	}
 
@@ -53,6 +61,7 @@
 	function setRunning( buttonId, spinnerId, running ) {
 		const button = document.getElementById( buttonId );
 		const spinner = document.getElementById( spinnerId );
+
 		if ( button ) {
 			if ( running ) {
 				button.setAttribute( 'aria-disabled', 'true' );
@@ -62,6 +71,7 @@
 				button.removeAttribute( 'aria-busy' );
 			}
 		}
+
 		if ( spinner ) {
 			spinner.classList.toggle( 'is-active', running );
 		}
@@ -76,15 +86,19 @@
 	 */
 	async function parseResponse( response ) {
 		const body = await response.text();
+
 		if ( ! body || ! body.trim() ) {
 			throw new Error( settings.genericErrorText );
 		}
+
 		let payload;
+
 		try {
 			payload = JSON.parse( body );
 		} catch {
 			throw new Error( settings.invalidText );
 		}
+
 		return { response, payload };
 	}
 
@@ -102,12 +116,15 @@
 		const form = new FormData();
 		form.set( 'action', action );
 		form.set( 'nonce', nonce );
+
 		if ( settings.network ) {
 			form.set( 'network', '1' );
 		}
+
 		Object.keys( extra || {} ).forEach( function ( key ) {
 			form.set( key, String( extra[ key ] ) );
 		} );
+
 		const result = await fetch( settings.ajaxUrl, {
 			method: 'POST',
 			credentials: 'same-origin',
@@ -116,7 +133,9 @@
 			body: form,
 			signal,
 		} );
+
 		const parsed = await parseResponse( result );
+
 		if (
 			! result.ok ||
 			! parsed.payload ||
@@ -128,8 +147,10 @@
 				typeof parsed.payload.data.message === 'string'
 					? parsed.payload.data.message
 					: settings.genericErrorText;
+
 			throw new Error( message );
 		}
+
 		return parsed.payload.data || {};
 	}
 
@@ -159,6 +180,7 @@
 			Failed: settings.statusFailedText,
 			Inconclusive: settings.statusInconclusiveText,
 		};
+
 		return labels[ status ] || status;
 	}
 
@@ -171,9 +193,11 @@
 	function clearTableBody( tableId ) {
 		const table = document.getElementById( tableId );
 		const body = table ? table.tBodies[ 0 ] : null;
+
 		if ( body ) {
 			body.replaceChildren();
 		}
+
 		return body;
 	}
 
@@ -186,8 +210,10 @@
 	 */
 	function appendRow( body, values ) {
 		const row = document.body.ownerDocument.createElement( 'tr' );
+
 		values.forEach( function ( value ) {
 			const cell = row.ownerDocument.createElement( 'td' );
+
 			if ( value && typeof value === 'object' && value.nodeType ) {
 				cell.appendChild( value );
 			} else {
@@ -195,8 +221,10 @@
 					value === null || value === undefined ? '' : value
 				);
 			}
+
 			row.appendChild( cell );
 		} );
+
 		body.appendChild( row );
 	}
 
@@ -208,13 +236,16 @@
 	 */
 	function renderHealth( results ) {
 		const body = clearTableBody( 'pshl-health-results' );
+
 		if ( ! body ) {
 			return;
 		}
+
 		results.forEach( function ( result ) {
 			const status = document.createElement( 'strong' );
 			status.className = statusClass( result.status );
 			status.textContent = statusLabel( result.status );
+
 			appendRow( body, [
 				result.check,
 				status,
@@ -232,13 +263,16 @@
 	 */
 	function renderCache( results ) {
 		const body = clearTableBody( 'pshl-cache-results' );
+
 		if ( ! body ) {
 			return;
 		}
+
 		results.forEach( function ( result ) {
 			const status = document.createElement( 'strong' );
 			status.className = statusClass( result.status );
 			status.textContent = statusLabel( result.status );
+
 			appendRow( body, [
 				result.endpoint,
 				result.indicator,
@@ -263,23 +297,31 @@
 			Widget: settings.typeWidgetText,
 			'Rendered HTML': settings.typeRenderedText,
 		};
+
 		const findings = {
 			'Default endpoint': settings.findingDefaultText,
 			'Private URL reference': settings.findingPrivateText,
 		};
+
 		let action = document.createElement( 'span' );
+
 		action.textContent = '—';
+
 		if ( finding.action ) {
 			const link = document.createElement( 'a' );
 			link.href = finding.action;
 			link.textContent = settings.inspectText;
+
 			const context = document.createElement( 'span' );
 			context.className = 'screen-reader-text';
 			context.textContent = ' ' + finding.location;
+
 			link.appendChild( context );
 			link.className = 'button button-secondary';
+
 			action = link;
 		}
+
 		appendRow( body, [
 			finding.location,
 			types[ finding.type ] || finding.type,
@@ -296,6 +338,7 @@
 	 */
 	function runHealth() {
 		const button = document.getElementById( 'pshl-health-scan' );
+
 		if (
 			! button ||
 			button.disabled ||
@@ -303,13 +346,17 @@
 		) {
 			return;
 		}
+
 		setRunning( 'pshl-health-scan', 'pshl-health-spinner', true );
+
 		clearTableBody( 'pshl-health-results' );
+
 		postDiagnostic( settings.healthAction, settings.healthNonce, {} )
 			.then( function ( data ) {
 				renderHealth(
 					Array.isArray( data.results ) ? data.results : []
 				);
+
 				setNotice(
 					'pshl-health-status',
 					'success',
@@ -331,6 +378,7 @@
 	 */
 	function runCache() {
 		const button = document.getElementById( 'pshl-cache-scan' );
+
 		if (
 			! button ||
 			button.disabled ||
@@ -338,13 +386,17 @@
 		) {
 			return;
 		}
+
 		setRunning( 'pshl-cache-scan', 'pshl-cache-spinner', true );
+
 		clearTableBody( 'pshl-cache-results' );
+
 		postDiagnostic( settings.cacheAction, settings.cacheNonce, {} )
 			.then( function ( data ) {
 				renderCache(
 					Array.isArray( data.results ) ? data.results : []
 				);
+
 				setNotice(
 					'pshl-cache-status',
 					'success',
@@ -393,14 +445,18 @@
 	 */
 	function resetExposureTable() {
 		const body = clearTableBody( 'pshl-exposure-results' );
+
 		if ( ! body ) {
 			return;
 		}
 		const row = body.ownerDocument.createElement( 'tr' );
+
 		const cell = body.ownerDocument.createElement( 'td' );
 		cell.colSpan = 5;
 		cell.textContent = settings.emptyTableText;
+
 		row.appendChild( cell );
+
 		body.appendChild( row );
 	}
 
@@ -412,18 +468,26 @@
 	function cancelExposure() {
 		if ( ! exposureCancelled ) {
 			exposureCancelled = true;
+
 			if ( exposureController ) {
 				exposureController.abort();
 			}
 		}
+
 		setRunning( 'pshl-exposure-scan', 'pshl-exposure-spinner', false );
+
 		const cancel = document.getElementById( 'pshl-exposure-cancel' );
+
 		if ( cancel ) {
 			cancel.hidden = true;
 		}
+
 		exposureRunning = false;
+
 		exposureController = null;
+
 		resetExposureTable();
+
 		setNotice( 'pshl-exposure-status', 'warning', settings.cancelText );
 	}
 
@@ -435,12 +499,17 @@
 	 */
 	function finishExposure( findingCount ) {
 		setRunning( 'pshl-exposure-scan', 'pshl-exposure-spinner', false );
+
 		const cancel = document.getElementById( 'pshl-exposure-cancel' );
+
 		if ( cancel ) {
 			cancel.hidden = true;
 		}
+
 		exposureRunning = false;
+
 		exposureController = null;
+
 		setNotice(
 			'pshl-exposure-status',
 			findingCount ? 'warning' : 'success',
@@ -460,6 +529,7 @@
 	 */
 	async function runExposure() {
 		const button = document.getElementById( 'pshl-exposure-scan' );
+
 		if (
 			! button ||
 			button.disabled ||
@@ -468,27 +538,37 @@
 		) {
 			return;
 		}
+
 		exposureRunning = true;
+
 		const cancel = document.getElementById( 'pshl-exposure-cancel' );
+
 		const rendered = document.getElementById(
 			'pshl-exposure-rendered'
 		).checked;
+
 		exposureCancelled = false;
+
 		exposureController =
 			typeof AbortController === 'function'
 				? new AbortController()
 				: null;
+
 		setRunning( 'pshl-exposure-scan', 'pshl-exposure-spinner', true );
+
 		if ( cancel ) {
 			cancel.hidden = false;
 		}
+
 		const body = clearTableBody( 'pshl-exposure-results' );
+
 		if ( ! body ) {
 			exposureRunning = false;
 			exposureController = null;
 			setRunning( 'pshl-exposure-scan', 'pshl-exposure-spinner', false );
 			return;
 		}
+
 		let stage = 'posts';
 		let cursor = 0;
 		let findingCount = 0;
@@ -505,6 +585,7 @@
 				// Cancellation must win even if the response arrived at the same time.
 				if ( exposureCancelled ) {
 					cancelExposure();
+
 					return;
 				}
 
@@ -514,14 +595,17 @@
 						'function'
 							? body.ownerDocument.createDocumentFragment()
 							: null;
+
 					data.findings.forEach( function ( finding ) {
 						if ( fragment ) {
 							renderFinding( fragment, finding );
 						} else {
 							renderFinding( body, finding );
 						}
+
 						findingCount++;
 					} );
+
 					if ( fragment ) {
 						body.appendChild( fragment );
 					}
@@ -529,22 +613,30 @@
 
 				if ( data.done ) {
 					finishExposure( findingCount );
+
 					return;
 				}
+
 				stage = data.stage;
+
 				cursor = data.cursor;
 			}
 		} catch ( error ) {
 			if ( exposureCancelled || error.name === 'AbortError' ) {
 				cancelExposure();
+
 				return;
 			}
 			setNotice( 'pshl-exposure-status', 'error', error.message );
+
 			setRunning( 'pshl-exposure-scan', 'pshl-exposure-spinner', false );
+
 			if ( cancel ) {
 				cancel.hidden = true;
 			}
+
 			exposureRunning = false;
+
 			exposureController = null;
 		} finally {
 			if ( exposureCancelled ) {
@@ -560,18 +652,21 @@
 		) {
 			runHealth();
 		}
+
 		if (
 			event.target.closest &&
 			event.target.closest( '#pshl-cache-scan' )
 		) {
 			runCache();
 		}
+
 		if (
 			event.target.closest &&
 			event.target.closest( '#pshl-exposure-scan' )
 		) {
 			runExposure();
 		}
+
 		if (
 			event.target.closest &&
 			event.target.closest( '#pshl-exposure-cancel' )

@@ -3,7 +3,7 @@
 namespace PlayfulSparkle\HideLogin;
 
 // Exit if accessed directly.
-if ( ! defined( 'ABSPATH' ) ) {
+if (!defined('ABSPATH')) {
 	exit;
 }
 
@@ -16,7 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @package PlayfulSparkle\HideLogin
  */
-trait Singleton {
+trait Singleton
+{
 
 	/**
 	 * Shared instance for the consuming class.
@@ -30,8 +31,9 @@ trait Singleton {
 	 *
 	 * @return static The shared consuming-class instance.
 	 */
-	final public static function get_instance() {
-		if ( is_null( self::$instance ) ) {
+	final public static function get_instance()
+	{
+		if (is_null(self::$instance)) {
 			self::$instance = new static;
 		}
 
@@ -43,7 +45,8 @@ trait Singleton {
 	 *
 	 * WordPress code can obtain instances only through get_instance().
 	 */
-	private function __construct() {
+	private function __construct()
+	{
 		$this->init();
 	}
 
@@ -52,14 +55,17 @@ trait Singleton {
 	 *
 	 * @return void
 	 */
-	protected function init() {}
+	protected function init()
+	{
+	}
 
 	/**
 	 * Prevent consumers from cloning the singleton.
 	 *
 	 * @return void
 	 */
-	final public function __clone() {
+	final public function __clone()
+	{
 	}
 
 	/**
@@ -67,6 +73,7 @@ trait Singleton {
 	 *
 	 * @return void
 	 */
-	final public function __wakeup() {
+	final public function __wakeup()
+	{
 	}
 }

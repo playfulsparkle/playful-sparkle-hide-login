@@ -22,14 +22,18 @@
 		}
 
 		const button = document.createElement( 'button' );
+
 		const screenReaderText = document.createElement( 'span' );
 
 		button.type = 'button';
 		button.className = 'notice-dismiss';
+
 		screenReaderText.className = 'screen-reader-text';
 		screenReaderText.textContent =
 			noticeData.dismissText || 'Dismiss this notice.';
+
 		button.appendChild( screenReaderText );
+
 		notice.appendChild( button );
 	}
 
@@ -41,8 +45,11 @@
 	 */
 	function saveDismissal( notice ) {
 		const dismissible = notice.getAttribute( 'data-dismissible' ) || '';
+
 		const parts = dismissible.split( '_' );
+
 		const dismissibleLength = parts.pop();
+
 		const optionName = parts.join( '_' );
 
 		if (
@@ -85,6 +92,7 @@
 		const notices = document.querySelectorAll(
 			'.playful-sparkle-hide-login-updates.is-dismissible'
 		);
+
 		notices.forEach( addDismissButton );
 	}
 
@@ -100,19 +108,23 @@
 		const button = event.target.closest(
 			'.playful-sparkle-hide-login-updates .notice-dismiss'
 		);
+
 		if ( ! button ) {
 			return;
 		}
 
 		const notice = button.closest( '.playful-sparkle-hide-login-updates' );
+
 		if ( ! notice ) {
 			return;
 		}
 
 		event.preventDefault();
+
 		if ( notice.hasAttribute( 'data-dismissible' ) ) {
 			saveDismissal( notice );
 		}
+
 		notice.remove();
 	} );
 } )();

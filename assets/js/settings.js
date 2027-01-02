@@ -9,6 +9,7 @@
 	'use strict';
 
 	const settings = window.playfulSparkleHideLoginSettings || {};
+
 	const slugPattern = /^[a-z0-9][a-z0-9_-]*-[a-f0-9]{32}$/;
 
 	/**
@@ -25,12 +26,15 @@
 		}
 
 		let paragraph = notice.querySelector( 'p' );
+
 		if ( ! paragraph ) {
 			paragraph = document.createElement( 'p' );
+
 			notice.appendChild( paragraph );
 		}
 
 		paragraph.textContent = message;
+
 		notice.classList.remove( 'notice-error', 'notice-success' );
 		notice.classList.add( 'notice', 'notice-' + type );
 	}
@@ -73,6 +77,7 @@
 		const button = event.target.closest(
 			'.playful-sparkle-hide-login-generate-slug'
 		);
+
 		if ( ! button ) {
 			return;
 		}
@@ -87,13 +92,17 @@
 		}
 
 		const targetId = button.getAttribute( 'data-target' );
+
 		const input = targetId ? document.getElementById( targetId ) : null;
+
 		const container = button.closest(
 			'.playful-sparkle-hide-login-login-url-field'
 		);
+
 		const spinner = container
 			? container.querySelector( '.playful-sparkle-hide-login-spinner' )
 			: null;
+
 		const notice = container
 			? container.querySelector(
 					'.playful-sparkle-hide-login-generator-message'
@@ -118,6 +127,7 @@
 		let baseSlug = String( input.value || '' )
 			.trim()
 			.replace( /-[a-f0-9]{32}$/i, '' );
+
 		if ( ! baseSlug ) {
 			baseSlug = 'login';
 		}
@@ -126,17 +136,21 @@
 		formData.set( 'action', settings.action );
 		formData.set( 'nonce', settings.nonce );
 		formData.set( 'base_slug', baseSlug );
+
 		if ( settings.network ) {
 			formData.set( 'network', '1' );
 		}
 
 		button.setAttribute( 'aria-disabled', 'true' );
 		button.setAttribute( 'aria-busy', 'true' );
+
 		if ( spinner ) {
 			spinner.classList.add( 'is-active' );
 		}
+
 		if ( notice ) {
 			const paragraph = notice.querySelector( 'p' );
+
 			if ( paragraph ) {
 				paragraph.textContent = '';
 			}
@@ -171,6 +185,7 @@
 							'string' === typeof payload.data.message
 								? payload.data.message
 								: settings.genericErrorText;
+
 						throw new Error(
 							serverMessage ||
 								'The URL could not be generated. Please try again.'
@@ -190,12 +205,14 @@
 					}
 
 					input.value = payload.data.slug;
+
 					input.dispatchEvent(
 						new Event( 'input', { bubbles: true } )
 					);
 					input.dispatchEvent(
 						new Event( 'change', { bubbles: true } )
 					);
+
 					showNotice(
 						notice,
 						'success',
@@ -217,6 +234,7 @@
 			.finally( function () {
 				button.removeAttribute( 'aria-disabled' );
 				button.removeAttribute( 'aria-busy' );
+
 				if ( spinner ) {
 					spinner.classList.remove( 'is-active' );
 				}
