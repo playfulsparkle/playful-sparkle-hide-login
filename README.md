@@ -1,73 +1,141 @@
 # Playful Sparkle Hide Login
 
-[GitHub repository](https://github.com/playfulsparkle/playful-sparkle-hide-login)
+[GitHub repository](https://github.com/playfulsparkle/playful-sparkle-hide-login) · [Playful Sparkle](https://playfulsparkle.com/)
 
-Change the public WordPress login URL and choose where visitors are sent when they try to access the default login page or protected administration pages while logged out.
+Playful Sparkle Hide Login gives your WordPress site a private login URL and controls where logged-out visitors are sent when they request the default login or protected administration routes.
 
-**Requirements:** WordPress 4.1 or later · PHP 7.0 or later  
 **Version:** 1.0.3  
+**Requirements declared by the plugin:** WordPress 4.1+ · PHP 7.0+  
 **License:** GPL-2.0-or-later
 
 ## Features
 
-- Opt in to a private login URL. New installations receive a randomly generated URL, but the standard login remains available until rewriting is enabled.
-- Send logged-out visitors who access the default login page or protected administration pages to the homepage or a separate custom destination.
-- Keep supported WordPress login, logout, password recovery, registration and account-confirmation workflows working.
-- Use the plugin with WordPress Multisite, with network-wide defaults and individual site settings.
-- Check login routing, search for public links that reveal the login URL, and review possible caching issues with the built-in diagnostics.
-- Deactivate the plugin to restore the standard WordPress login route without deleting your settings. Uninstalling the plugin removes its saved settings.
-- Keep the private login path out of WordPress privacy-request confirmation emails.
-- Include German, Hungarian and Slovak translations for the plugin interface.
+- **Private login URL:** New installations receive a URL with a cryptographically generated 128-bit random suffix. Rewriting remains disabled until you enable it. You can keep the generated path or generate another secure suffix from the settings screen.
+- **Configurable destination for blocked requests:** Send logged-out visitors who request the default `wp-login.php` endpoint or protected administration pages to the site homepage or to a separate same-site path. The custom path is not an arbitrary external URL.
+- **WordPress URL integration:** The plugin filters the standard WordPress login URL functions and supported login redirects so integrations that use WordPress APIs can continue to generate the private login URL.
+- **Authentication routes:** Supports the normal WordPress login, logout and password-recovery URL flow. It does not submit login or password-recovery forms on behalf of visitors.
+- **Multisite:** Supports network-wide settings, per-site choices, site-specific login URLs, My Sites toolbar links, site-management dashboard links and new-site welcome email URLs.
+- **Privacy request confirmations:** Removes the private login path from WordPress privacy-request confirmation email links. A valid confirmation request is routed through the private login URL.
+- **Registration protections:** On single-site installations, `wp-signup.php` and `wp-activate.php` are blocked by default. An integration can explicitly allow these endpoints with the `playful_sparkle_hide_login_signup_enable` filter. Multisite signup handling follows the network registration configuration.
+- **Customizer protection:** Blocks unauthenticated access to `customize.php` while login URL rewriting is enabled.
+- **Diagnostics:** Provides an on-demand Login Route Health Check, Login URL Exposure Scanner and Cache Diagnostics dashboard.
+- **Conflict handling:** Detects the `Rename wp-login.php` plugin. If that conflicting plugin is active, Playful Sparkle Hide Login deactivates itself and displays an administrator notice.
+- **Recovery:** Deactivation restores the standard WordPress login and administration routes without deleting saved settings. Uninstalling removes the plugin's settings.
+- **Translations:** German, Hungarian and Slovak translations are included.
 
-The plugin does not rename or modify WordPress core files and does not require rewrite rules.
+The plugin does not rename or modify WordPress core files and does not require rewrite-rule changes. It uses WordPress hooks to handle login URL generation and routing.
 
 ## Installation and setup
 
 1. Upload the plugin ZIP through **Plugins → Add New Plugin → Upload Plugin**.
 2. Activate **Playful Sparkle Hide Login**.
-3. Open **Settings → Playful Sparkle Hide Login**.
-4. Review the generated login URL. You can keep it or generate a new one.
-5. Choose whether blocked requests should go to the homepage or a custom destination. The custom destination must be different from the login path.
-6. Bookmark the complete login URL, check **Enable login URL rewriting for this site**, and save your settings.
+3. Open **Settings → General** and find the **Playful Sparkle Hide Login** section. The plugin also provides a direct **Settings** link on the Installed Plugins screen.
+4. Review the generated **Login URL**. Keep it or select **Generate secure suffix** to create a different path.
+5. Choose the **Redirection URL** destination:
+   - **Homepage** sends blocked requests to the site homepage.
+   - **Custom** sends blocked requests to a separate path on the same site. The default path is `/404/`; you can configure a different path.
+6. Bookmark the complete private login URL.
+7. Select **Enable login URL rewriting for this site** and save the settings.
 
-Rewriting is off after activation or reactivation. Disabling the checkbox restores the standard WordPress login route. Existing active installations keep their behavior when upgrading.
+Rewriting is disabled after activation or reactivation. Existing active installations retain their saved enabled state when upgraded. Disabling rewriting restores the standard WordPress login URL.
 
-Keep the login URL somewhere safe. Exclude it from page caching at every layer, including cache plugins, hosting or server caches, reverse proxies and CDNs. WP Rocket does not automatically exclude custom login URLs; add the current path under **Cache → Never Cache URL(s)**.
+The login and custom redirection paths must be different. The plugin validates path values and rejects reserved or conflicting paths. A custom redirection path is a same-site decoy route; it is not an arbitrary external redirect URL.
+
+## Settings and routing behaviour
+
+When rewriting is enabled:
+
+- WordPress login URL functions are filtered to use the private login path.
+- Logged-out requests to the default login endpoint and protected administration pages are handled using the selected redirection destination.
+- The private login route loads the standard WordPress login process.
+- The plugin adjusts supported login redirects and multisite URLs.
+- Unauthenticated Customizer access is blocked.
+
+A theme or plugin that hard-codes a direct `wp-login.php` URL instead of using WordPress login URL functions may bypass URL filtering. Public links in pages, menus, widgets, themes, plugins or front-end redirects can also reveal the private login URL. Review public login links after enabling rewriting.
+
+The plugin does not change XML-RPC or REST API authentication.
+
+### Registration and activation endpoints
+
+On a single-site installation, direct access to `wp-signup.php` and `wp-activate.php` is blocked by default while rewriting is enabled. Developers can opt in to these endpoints with the `playful_sparkle_hide_login_signup_enable` filter. On Multisite, signup behaviour also depends on the network registration setting. When site registration is limited to logged-in users, logged-out requests to `wp-signup.php` are sent to the configured redirection destination to avoid exposing a login link.
+
+### Site Health loopback check
+
+While login rewriting is enabled, the plugin removes WordPress's standard asynchronous loopback-request Site Health test. The plugin provides its own on-demand, bounded loopback diagnostics in the Diagnostics dashboard.
+
+### Caching
+
+Exclude the exact private login URL path from page caching at every layer: WordPress cache plugins, hosting or server caches, reverse proxies and CDNs. The plugin displays the current path in its settings notice. WP Rocket does not automatically exclude custom login URLs; add the path under **Cache → Never Cache URL(s)**. See [WP Rocket: Exclude pages from the cache](https://wp-rocket.me/docs/exclude-pages-from-the-cache/).
 
 ## Diagnostics
 
-Open **Diagnostics** from the plugin's action links on the Installed Plugins screen. On a network-activated installation, open it from **Network Admin → Plugins**. Each check starts only when an administrator selects **Scan**.
+Open **Diagnostics** using the plugin action link on the Installed Plugins screen. On a network-activated Multisite installation, open it from **Network Admin → Plugins**. Diagnostics are administrator-initiated; they do not run automatically in the background.
 
-- **Login Route Health Check:** Checks the private login page, the default WordPress login page, administration access, password recovery and logout routing. It also reports possible conflicts between configured paths.
-- **Login URL Exposure Scanner:** Searches published content, navigation menus and supported widgets for links to the default or private login URL. You can optionally check the rendered homepage and a sample of public pages. A result is a potential exposure that may need review, not necessarily a security problem.
-- **Cache Diagnostics:** Checks whether the private login page may be affected by page caching and identifies supported active caching plugins. It does not change cache settings.
+### Login Route Health Check
 
-Results use clear **Passed**, **Warning**, **Failed** and **Inconclusive** statuses. The dashboard has labelled controls and status messages for accessible use.
+Checks:
 
-Diagnostics are manual and read-only. They do not run in the background, submit login or password-recovery forms, send password-reset emails, or log out the current administrator. Results appear in the dashboard and are not saved as diagnostic history or sent to external services.
+- Whether login URL rewriting is enabled.
+- Whether the private login endpoint responds with recognizable login-form markup.
+- Whether the default `wp-login.php` endpoint is blocked or redirected.
+- How an unauthenticated request to the administration endpoint is handled.
+- Whether the generated password-recovery endpoint can be requested. It does not submit a recovery form or send an email.
+- Whether WordPress can generate a same-origin logout URL. The check does not execute logout or invalidate the current administrator session.
+- Whether the configured private, default and redirection routes contain repeated values that could indicate a redirect loop.
 
-## Login behaviour and compatibility
+The checks use bounded same-origin HTTP requests and do not follow external redirects. A loopback failure is reported as inconclusive rather than proof that a route is broken.
 
-Requests to the default `wp-login.php` page and protected administration pages are handled according to the **Redirection URL** setting:
+### Login URL Exposure Scanner
 
-- **Homepage:** sends blocked requests to the site's homepage.
-- **Custom:** sends blocked requests to the separate destination you configure.
+Searches for references to the default `wp-login.php` endpoint and the configured private login path in:
 
-The private login URL continues to use WordPress's normal authentication process. Integrations that use WordPress's login URL functions and standard authentication hooks can continue to work. A theme or plugin that hard-codes a direct `wp-login.php` link may bypass those URL functions; such links may need to be updated.
+- Published content across public post types, excluding attachments.
+- Navigation menu items.
+- Active Text, Custom HTML, Navigation Menu and Block widgets.
 
-Public login links in blocks, widgets, themes, plugins or front-end redirects can reveal the private URL to visitors. Review any login links that appear on the public site. The plugin does not change XML-RPC or REST API authentication.
+You can optionally inspect the rendered homepage and a bounded sample of up to 24 published public URLs. The rendered-page inspection is performed in small batches with request limits and supports cancellation.
 
-WordPress privacy-request confirmation emails do not contain the private login path directly. When a recipient opens a valid export or erasure confirmation link, the plugin routes the confirmation through the configured private login URL.
+A finding is a potential reference that needs review. It does not automatically prove that a visitor can use the link or that a security incident has occurred. The scan does not inspect every possible source of links, such as arbitrary theme files, plugin source files, external services or every custom database table.
 
-## Multisite
+### Cache Diagnostics
 
-Network activation or reactivation starts with rewriting disabled on every site. In **Network Admin → Settings**, enable rewriting for the network and configure the login and redirection URLs. Sites inherit the enabled network setting unless they save a site-specific choice. Disabling the network switch restores the standard login for every site while retaining site choices; those choices take effect again if the network switch is enabled. New-site welcome emails use the relevant site's active login URL.
+Makes two bounded, unauthenticated requests to the private login URL and compares cache-related response headers, including `Cache-Control`, `Age`, `ETag`, `Expires`, `Vary`, `X-Cache`, `X-LiteSpeed-Cache`, `CF-Cache-Status` and `Server-Timing` where present.
 
-## Security notes
+It also identifies these recognized active WordPress caching plugins:
 
-Changing the login URL is an additional obscurity measure. It is not a replacement for strong unique passwords, multi-factor authentication, timely updates, backups or other server-level security controls.
+- LiteSpeed Cache
+- WP Rocket
+- W3 Total Cache
+- WP Super Cache
+- WP Fastest Cache
 
-Keep the private login URL and custom redirection path different. The plugin checks custom paths and rejects invalid or conflicting values.
+Detecting a cache plugin does not prove that the private login route is cached. Missing or inconclusive headers do not prove that it is safe from caching. The diagnostic does not change plugin, server, proxy or CDN settings.
+
+### Diagnostics privacy and limits
+
+Diagnostics are manual, administrator-only and read-only. Diagnostic AJAX requests are nonce- and capability-checked. The tools do not submit login or password-reset forms, send password-reset emails, execute logout or follow external redirects. Results are displayed in the dashboard and are not stored as diagnostic history or sent to an external service. Local HTTP restrictions, hosting firewalls or server configuration can prevent loopback requests; in that case, the result may be inconclusive.
+
+Results use **Passed**, **Warning**, **Failed** and **Inconclusive** statuses.
+
+## WordPress Multisite
+
+When network-activated, rewriting starts disabled across the network. A super administrator can configure the network defaults in **Network Admin → Settings** and enable rewriting for the network. Individual sites can disable rewriting or use their own login URL settings while the network feature is enabled.
+
+Disabling the network-wide switch restores the standard login route on every site while retaining site-specific choices. Those choices can take effect again if network rewriting is re-enabled.
+
+The plugin updates supported links in the **My Sites** toolbar menu, site-management dashboard actions and new-site welcome emails to use each site's active login URL.
+
+When using WP-CLI to target a specific site, supply its URL with `--url=https://site.example`.
+
+## Compatibility and known limitations
+
+- The plugin relies on WordPress URL functions and standard authentication hooks. Hard-coded `wp-login.php` links may need to be updated separately.
+- XML-RPC and REST API authentication are not changed.
+- On single-site installations, signup and activation endpoints are blocked by default while rewriting is enabled. See the registration section above for the opt-in filter.
+- The standard WordPress asynchronous loopback Site Health test is removed while rewriting is enabled; use the plugin's bounded Login Route Health Check instead.
+- The plugin is incompatible with the separate **Rename wp-login.php** plugin. If that plugin is detected, Playful Sparkle Hide Login deactivates itself and displays an administrator notice.
+- The private login path must be excluded from page caches, reverse proxies and CDNs. Plugin detection and response-header checks cannot inspect every hosting-level cache rule.
+- Login URL hiding is an additional obscurity measure, not a replacement for strong unique passwords, multi-factor authentication, timely updates, backups or other security controls.
 
 ## Recovery
 
@@ -91,16 +159,70 @@ If WP-CLI cannot load the plugin, try:
 wp --skip-plugins=playful-sparkle-hide-login plugin deactivate playful-sparkle-hide-login
 ```
 
-After deactivation, sign in through `/wp-login.php` or `/wp-admin/`. Do not uninstall the plugin to recover access, because uninstalling removes its saved settings.
+After deactivation, sign in through `/wp-login.php` or `/wp-admin/`. Do not uninstall the plugin to recover access: uninstalling removes the saved settings.
 
-See the [WP-CLI plugin deactivate command](https://developer.wordpress.org/cli/commands/plugin/deactivate/) for more information.
+See the [WP-CLI plugin deactivate command](https://developer.wordpress.org/cli/commands/plugin/deactivate/).
 
-## Support
+## Development
 
-For plugin support, bug reports or security concerns, contact [Playful Sparkle](https://playfulsparkle.com/) at [hello@playfulsparkle.com](mailto:hello@playfulsparkle.com).
+The repository includes Composer, Node.js, PHPUnit, JavaScript tests, PHP/JavaScript/CSS linting, translation scripts and ZIP packaging.
 
-Please report exploitable security issues privately rather than posting them in a public forum.
+**Requirements for the development workflow:**
+
+- PHP and Composer
+- Node.js 22.19 or later
+- npm 10 or later
+- WP-CLI for WordPress translation commands
+
+Install dependencies:
+
+```bash
+composer install
+npm ci
+```
+
+Run checks and tests:
+
+```bash
+npm run lint
+npm test
+composer test
+```
+
+Generate or update translations:
+
+```bash
+npm run make-pot
+npm run update-po
+npm run make-mo
+```
+
+Build and package the plugin:
+
+```bash
+npm run build
+```
+
+Or create the distribution ZIP without running the complete build sequence:
+
+```bash
+npm run zip
+```
+
+The `build` script validates Composer configuration, runs linting and tests, then creates the distribution ZIP. The WordPress integration workflow provisions WordPress and MariaDB, activates the plugin, and exercises selected HTTP routes and password-reset handling.
+
+## Translation maintenance
+
+The translation template is `languages/playful-sparkle-hide-login.pot`. Existing PO files should be updated incrementally after source changes; line-number changes alone do not require retranslating unchanged strings.
+
+The repository includes German (`de_DE`), Hungarian (`hu_HU`) and Slovak (`sk_SK`) PO and MO files. Use the translation commands above to regenerate the POT, merge new strings into existing PO files and compile MO files.
+
+## Support and security reports
+
+For support requests and bug reports, use the [GitHub issue tracker](https://github.com/playfulsparkle/playful-sparkle-hide-login/issues) or contact [Playful Sparkle](https://playfulsparkle.com/) at [hello@playfulsparkle.com](mailto:hello@playfulsparkle.com).
+
+Please report exploitable security vulnerabilities privately by email rather than posting exploit details in a public issue.
 
 ## License
 
-GPL-2.0-or-later.
+GPL-2.0-or-later. See [LICENSE](LICENSE).
