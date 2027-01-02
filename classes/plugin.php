@@ -598,7 +598,26 @@ class Plugin {
 	 * @return mixed
 	 */
 	private function get_blog_setting_option( $blog_id, $option_name, $default = false ) {
-		return get_blog_option( $blog_id, $option_name, $default );
+		// get_blog_option() is a multisite-only WordPress function. On a
+		// single-site installation, the current site's options are stored in
+		// the regular options table and must be read with get_option().
+		if ( ! is_multisite() ) {
+			return get_option( $option_name, $default );
+		}
+
+		if ( function_exists( 'get_blog_option' ) ) {
+			return \get_blog_option( $blog_id, $option_name, $default );
+		}
+
+		// Defensive fallback for unusual multisite bootstrap environments.
+		if ( function_exists( 'switch_to_blog' ) && function_exists( 'restore_current_blog' ) ) {
+			switch_to_blog( (int) $blog_id );
+			$value = get_option( $option_name, $default );
+			restore_current_blog();
+			return $value;
+		}
+
+		return $default;
 	}
 
 	private function is_network_rewrite_disabled() {

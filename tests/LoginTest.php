@@ -44,6 +44,14 @@ final class LoginTest extends TestCase {
 		return $method->invoke( null );
 	}
 
+	public function test_single_site_blog_setting_uses_regular_site_options() {
+		$GLOBALS['pshl_test_multisite'] = false;
+		$GLOBALS['pshl_test_options'] = array( Plugin::OPTION_ENABLED => '1' );
+		$this->assertSame( '1', $this->invoke_plugin_method( 'get_blog_setting_option', array( 1, Plugin::OPTION_ENABLED, null ) ) );
+		$this->assertTrue( $this->invoke_plugin_method( 'is_login_rewrite_enabled', array( 1 ) ) );
+		unset( $GLOBALS['pshl_test_multisite'], $GLOBALS['pshl_test_options'] );
+	}
+
 	public function test_activation_and_reactivation_disable_rewriting() {
 		$GLOBALS['pshl_test_options'] = array();
 		Plugin::activate();
