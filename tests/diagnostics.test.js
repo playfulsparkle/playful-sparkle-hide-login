@@ -160,6 +160,7 @@ vm.runInNewContext(source, {
 		return Promise.resolve(nextResponse);
 	},
 	FormData,
+	AbortController,
 });
 
 test("uses localized completion and status labels without changing status CSS codes", async () => {
@@ -380,5 +381,46 @@ test("health scan remains focusable and ignores repeated clicks while running", 
 
 	expect(elements["pshl-health-scan"].getAttribute("aria-disabled")).toBe(
 		null,
+	);
+});
+
+test("exposure scan reports pages it could not inspect instead of a clean result", async () => {
+	const rows = [];
+	const body = elements["pshl-exposure-results"].tBodies[0];
+
+	body.replaceChildren = () => {
+		rows.length = 0;
+	};
+	body.appendChild = (row) => rows.push(row);
+	diagnosticSettings.uncheckedCountText = "Unchecked: %d";
+
+	nextResponse = {
+		ok: true,
+		text: () =>
+			Promise.resolve(
+				JSON.stringify({
+					success: true,
+					data: {
+						done: true,
+						inconclusive: [{ location: "/", details: "HTTP status: 500" }],
+					},
+				}),
+			),
+	};
+
+	documentListeners.click({
+		target: {
+			closest: (selector) =>
+				"#pshl-exposure-scan" === selector
+					? elements["pshl-exposure-scan"]
+					: null,
+		},
+	});
+
+	await new Promise((resolve) => setTimeout(resolve, 0));
+
+	expect(rows).toHaveLength(1);
+	expect(elements["pshl-exposure-status"].paragraph.textContent).toBe(
+		"Empty Unchecked: 1",
 	);
 });

@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Playful Sparkle <hello@playfulsparkle.com>\n"
 "Last-Translator: Playful Sparkle <hello@playfulsparkle.com>\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2027-01-02T09:24:03+00:00\n"
+"PO-Revision-Date: 2027-01-02T12:40:35+00:00\n"
 "POT-Creation-Date: 2026-12-28T15:21:36+00:00\n"
 "Project-Id-Version: Playful Sparkle Hide Login 1.0.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/playful-sparkle-hide-login\n"
@@ -15,10 +15,10 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: playful-sparkle-hide-login.php:3
-#: classes/plugin.php:1271
-#: classes/plugin.php:1399
-#: classes/plugin.php:2228
-#: classes/plugin.php:2247
+#: classes/plugin.php:1513
+#: classes/plugin.php:1668
+#: classes/plugin.php:2630
+#: classes/plugin.php:2650
 msgid "Playful Sparkle Hide Login"
 msgstr "Playful Sparkle Hide Login"
 
@@ -42,475 +42,464 @@ msgstr "Playful Sparkle"
 msgid "https://playfulsparkle.com/"
 msgstr "https://playfulsparkle.com/"
 
-#: classes/diagnostics.php:54
-#: classes/diagnostics.php:55
-#: classes/diagnostics.php:70
-#: classes/diagnostics.php:71
-#: classes/diagnostics.php:260
+#: classes/diagnostics.php:65
+#: classes/diagnostics.php:66
+#: classes/diagnostics.php:82
+#: classes/diagnostics.php:83
+#: classes/diagnostics.php:293
 msgid "Playful Sparkle Hide Login Diagnostics"
 msgstr "Diagnose für Playful Sparkle Hide Login"
 
-#: classes/diagnostics.php:134
-#: classes/plugin.php:2393
+#: classes/diagnostics.php:155
+#: classes/plugin.php:2808
 msgid "Your session has expired. Reload this page and try again."
 msgstr "Ihre Sitzung ist abgelaufen. Laden Sie diese Seite neu und versuchen Sie es erneut."
 
-#: classes/diagnostics.php:141
+#: classes/diagnostics.php:162
 msgid "You are not allowed to run diagnostics."
 msgstr "Sie sind nicht berechtigt, die Diagnose auszuführen."
 
-#: classes/diagnostics.php:213
+#: classes/diagnostics.php:239
 msgid "The diagnostic could not be completed. Try again."
 msgstr "Die Diagnose konnte nicht abgeschlossen werden. Versuchen Sie es erneut."
 
-#: classes/diagnostics.php:214
+#: classes/diagnostics.php:240
 msgid "The server returned an invalid response."
 msgstr "Der Server hat eine ungültige Antwort zurückgegeben."
 
-#: classes/diagnostics.php:215
+#: classes/diagnostics.php:241
 msgid "Scan cancelled."
 msgstr "Scan abgebrochen."
 
-#: classes/diagnostics.php:216
+#: classes/diagnostics.php:242
 msgid "No references were found in the scanned content."
 msgstr "Im untersuchten Inhalt wurden keine Verweise gefunden."
 
-#: classes/diagnostics.php:217
-#: classes/diagnostics.php:280
-#: classes/diagnostics.php:301
-#: classes/diagnostics.php:318
-msgid "No scan has been run."
-msgstr "Es wurde noch kein Scan ausgeführt."
-
-#: classes/diagnostics.php:218
+#: classes/diagnostics.php:243
 msgid "Inspect"
 msgstr "Prüfen"
 
-#: classes/diagnostics.php:219
+#: classes/diagnostics.php:244
 msgid "Health check complete."
 msgstr "Zustandsprüfung abgeschlossen."
 
-#: classes/diagnostics.php:220
+#: classes/diagnostics.php:245
 msgid "Cache diagnostic complete."
 msgstr "Cache-Diagnose abgeschlossen."
 
 #. translators: %d: Number of potential references.
-#: classes/diagnostics.php:222
+#: classes/diagnostics.php:247
 #, php-format
 msgid "Potential references found: %d."
 msgstr "Mögliche Verweise gefunden: %d."
 
-#: classes/diagnostics.php:223
+#: classes/diagnostics.php:248
 msgid "Passed"
 msgstr "Bestanden"
 
-#: classes/diagnostics.php:224
+#: classes/diagnostics.php:249
 msgid "Warning"
 msgstr "Warnung"
 
-#: classes/diagnostics.php:225
+#: classes/diagnostics.php:250
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
-#: classes/diagnostics.php:226
+#: classes/diagnostics.php:251
 msgid "Inconclusive"
 msgstr "Nicht eindeutig"
 
-#: classes/diagnostics.php:227
+#: classes/diagnostics.php:252
 msgid "Page"
 msgstr "Seite"
 
-#: classes/diagnostics.php:228
+#: classes/diagnostics.php:253
 msgid "Post"
 msgstr "Beitrag"
 
-#: classes/diagnostics.php:229
+#: classes/diagnostics.php:254
 msgid "Menu"
 msgstr "Menü"
 
-#: classes/diagnostics.php:230
+#: classes/diagnostics.php:255
 msgid "Widget"
 msgstr "Widget"
 
-#: classes/diagnostics.php:231
+#: classes/diagnostics.php:256
 msgid "Rendered HTML"
 msgstr "Gerendertes HTML"
 
-#: classes/diagnostics.php:232
+#: classes/diagnostics.php:257
 msgid "Default endpoint"
 msgstr "Standard-Endpunkt"
 
-#: classes/diagnostics.php:233
+#: classes/diagnostics.php:258
 msgid "Private URL reference"
 msgstr "Verweis auf private URL"
 
-#: classes/diagnostics.php:248
+#: classes/diagnostics.php:259
+msgid "Not inspected"
+msgstr ""
+
+#. translators: %d: Number of pages that could not be inspected.
+#: classes/diagnostics.php:261
+#, php-format
+msgid "Pages that could not be inspected: %d."
+msgstr ""
+
+#: classes/diagnostics.php:278
 msgid "You do not have permission to access this page."
 msgstr "Sie haben keine Berechtigung, auf diese Seite zuzugreifen."
 
-#: classes/diagnostics.php:261
+#: classes/diagnostics.php:294
 msgid "Run on-demand diagnostic tools for login routing, public login URL exposure and cache configuration."
 msgstr "Führen Sie bei Bedarf Diagnosetools für die Anmelderouten, die Offenlegung öffentlicher Anmelde-URLs und die Cache-Konfiguration aus."
 
-#: classes/diagnostics.php:262
+#: classes/diagnostics.php:295
 msgid "Diagnostic categories"
 msgstr "Diagnosekategorien"
 
-#: classes/diagnostics.php:263
-#: classes/diagnostics.php:270
-#: classes/diagnostics.php:278
+#: classes/diagnostics.php:296
+#: classes/diagnostics.php:303
+#: classes/diagnostics.php:311
 msgid "Login Route Health Check"
 msgstr "Statusprüfung der Anmelderoute"
 
-#: classes/diagnostics.php:264
-#: classes/diagnostics.php:287
-#: classes/diagnostics.php:299
+#: classes/diagnostics.php:297
+#: classes/diagnostics.php:320
+#: classes/diagnostics.php:332
 msgid "Login URL Exposure Scanner"
 msgstr "Scanner für offengelegte Anmelde-URLs"
 
-#: classes/diagnostics.php:265
-#: classes/diagnostics.php:308
-#: classes/diagnostics.php:316
+#: classes/diagnostics.php:298
+#: classes/diagnostics.php:341
+#: classes/diagnostics.php:349
 msgid "Cache Diagnostics"
 msgstr "Cache-Diagnose"
 
-#: classes/diagnostics.php:271
-msgid "Checks the private login route, default login endpoint, administration endpoint, recovery URL, logout URL and redirect-loop safety."
-msgstr "Prüft die private Anmelderoute, den standardmäßigen Anmelde-Endpunkt, den Administrations-Endpunkt, die Wiederherstellungs-URL, die Abmelde-URL und die Sicherheit vor Umleitungsschleifen."
+#: classes/diagnostics.php:304
+msgid "Checks the private login route, default login endpoint, administration endpoint, recovery URL, logout URL and route conflicts."
+msgstr ""
 
-#: classes/diagnostics.php:273
-#: classes/diagnostics.php:293
-#: classes/diagnostics.php:311
+#: classes/diagnostics.php:306
+#: classes/diagnostics.php:326
+#: classes/diagnostics.php:344
 msgid "Scan"
 msgstr "Scannen"
 
-#: classes/diagnostics.php:279
+#: classes/diagnostics.php:312
 msgid "Check"
 msgstr "Prüfung"
 
-#: classes/diagnostics.php:279
-#: classes/diagnostics.php:317
+#: classes/diagnostics.php:312
+#: classes/diagnostics.php:350
 msgid "Status"
 msgstr "Status"
 
-#: classes/diagnostics.php:279
+#: classes/diagnostics.php:312
 msgid "Result"
 msgstr "Ergebnis"
 
-#: classes/diagnostics.php:279
-#: classes/diagnostics.php:300
+#: classes/diagnostics.php:312
+#: classes/diagnostics.php:333
 msgid "Details"
 msgstr "Details"
 
-#: classes/diagnostics.php:288
+#: classes/diagnostics.php:313
+#: classes/diagnostics.php:334
+#: classes/diagnostics.php:351
+msgid "No scan has been run."
+msgstr "Es wurde noch kein Scan ausgeführt."
+
+#: classes/diagnostics.php:321
 msgid "Searches public content, menus and active widgets for default or configured private login URL references."
 msgstr "Durchsucht öffentliche Inhalte, Menüs und aktive Widgets nach Verweisen auf die Standard-Anmelde-URL oder die konfigurierte private Anmelde-URL."
 
-#: classes/diagnostics.php:290
+#: classes/diagnostics.php:323
 msgid "Inspect rendered homepage and a bounded sample of public URLs"
 msgstr "Gerenderte Startseite und eine begrenzte Stichprobe öffentlicher URLs prüfen"
 
-#: classes/diagnostics.php:294
+#: classes/diagnostics.php:327
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: classes/diagnostics.php:300
+#: classes/diagnostics.php:333
 msgid "Location"
 msgstr "Fundstelle"
 
-#: classes/diagnostics.php:300
+#: classes/diagnostics.php:333
 msgid "Type"
 msgstr "Typ"
 
-#: classes/diagnostics.php:300
+#: classes/diagnostics.php:333
 msgid "Finding"
 msgstr "Befund"
 
-#: classes/diagnostics.php:300
+#: classes/diagnostics.php:333
 msgid "Action"
 msgstr "Aktion"
 
-#: classes/diagnostics.php:309
+#: classes/diagnostics.php:342
 msgid "Makes two bounded, unauthenticated requests to the private login endpoint and compares recognizable cache headers."
 msgstr "Sendet zwei begrenzte, nicht authentifizierte Anfragen an den privaten Anmelde-Endpunkt und vergleicht erkennbare Cache-Header."
 
-#: classes/diagnostics.php:317
+#: classes/diagnostics.php:350
 msgid "Endpoint"
 msgstr "Endpunkt"
 
-#: classes/diagnostics.php:317
+#: classes/diagnostics.php:350
 msgid "Indicator"
 msgstr "Indikator"
 
-#: classes/diagnostics.php:317
+#: classes/diagnostics.php:350
 msgid "Recommendation"
 msgstr "Empfehlung"
 
-#: classes/diagnostics.php:393
+#: classes/diagnostics.php:442
 msgid "External redirects are not followed by diagnostics."
 msgstr "Externe Weiterleitungen werden bei der Diagnose nicht verfolgt."
 
-#: classes/diagnostics.php:422
+#: classes/diagnostics.php:473
 msgid "The local HTTP request could not be completed."
 msgstr "Die lokale HTTP-Anfrage konnte nicht abgeschlossen werden."
 
-#: classes/diagnostics.php:451
+#: classes/diagnostics.php:504
 msgid "The diagnostic request time budget was exhausted."
 msgstr ""
 
+#: classes/diagnostics.php:575
+#: classes/diagnostics.php:1403
+#: classes/plugin.php:1522
+#: classes/plugin.php:1675
+msgid "Login URL rewriting"
+msgstr ""
+
+#: classes/diagnostics.php:577
+msgid "Login URL rewriting is disabled for this site."
+msgstr ""
+
+#: classes/diagnostics.php:578
+#: classes/diagnostics.php:1403
+msgid "Enable it in the login settings to check the private login route."
+msgstr ""
+
 #. translators: %d: HTTP status code returned by the private login endpoint.
-#: classes/diagnostics.php:560
-#: classes/diagnostics.php:564
-#: classes/diagnostics.php:567
-#: classes/diagnostics.php:571
-#: classes/diagnostics.php:574
+#: classes/diagnostics.php:630
+#: classes/diagnostics.php:635
+#: classes/diagnostics.php:639
+#: classes/diagnostics.php:644
+#: classes/diagnostics.php:648
 msgid "Private login endpoint"
 msgstr "Privater Anmelde-Endpunkt"
 
-#: classes/diagnostics.php:560
+#: classes/diagnostics.php:630
 msgid "The local request could not be completed."
 msgstr "Die lokale Anfrage konnte nicht abgeschlossen werden."
 
-#: classes/diagnostics.php:560
+#: classes/diagnostics.php:630
 msgid "Local HTTP restrictions or hosting firewalls can prevent loopback requests."
 msgstr "Lokale HTTP-Beschränkungen oder Hosting-Firewalls können Loopback-Anfragen verhindern."
 
-#: classes/diagnostics.php:564
+#: classes/diagnostics.php:635
 msgid "The private endpoint returned an error response."
 msgstr "Der private Endpunkt hat eine Fehlerantwort zurückgegeben."
 
-#: classes/diagnostics.php:564
-#: classes/diagnostics.php:571
-#: classes/diagnostics.php:574
-#: classes/diagnostics.php:600
-#: classes/diagnostics.php:631
-#: classes/diagnostics.php:646
+#. translators: %d: HTTP status code returned by the default login endpoint.
+#. translators: %d: HTTP status code returned by the administration endpoint.
+#. translators: %d: HTTP status code returned by the password-recovery endpoint.
+#. translators: %d: HTTP status code returned by the private login endpoint.
+#: classes/diagnostics.php:635
+#: classes/diagnostics.php:644
+#: classes/diagnostics.php:648
+#: classes/diagnostics.php:693
+#: classes/diagnostics.php:735
+#: classes/diagnostics.php:765
+#: classes/diagnostics.php:1233
+#: classes/diagnostics.php:1425
 #, php-format
 msgid "HTTP status: %d"
 msgstr "HTTP-Status: %d"
 
-#: classes/diagnostics.php:567
+#: classes/diagnostics.php:639
 msgid "The private endpoint redirects before serving a login form."
 msgstr "Der private Endpunkt leitet weiter, bevor ein Anmeldeformular bereitgestellt wird."
 
-#: classes/diagnostics.php:567
+#: classes/diagnostics.php:639
 msgid "Unexpected redirects may indicate routing or security-rule conflicts."
 msgstr "Unerwartete Weiterleitungen können auf Konflikte mit Routing- oder Sicherheitsregeln hinweisen."
 
-#: classes/diagnostics.php:571
+#: classes/diagnostics.php:644
 msgid "The private endpoint serves a login form."
 msgstr "Der private Endpunkt stellt ein Anmeldeformular bereit."
 
-#: classes/diagnostics.php:574
+#: classes/diagnostics.php:648
 msgid "The response did not contain recognizable login-form markup."
 msgstr "Die Antwort enthielt keine erkennbaren Markup-Elemente eines Anmeldeformulars."
 
-#. translators: %d: HTTP status code returned by the default login endpoint.
-#: classes/diagnostics.php:585
-#: classes/diagnostics.php:600
+#: classes/diagnostics.php:661
 msgid "Default login endpoint"
 msgstr "Standardmäßiger Anmelde-Endpunkt"
 
-#: classes/diagnostics.php:585
-#: classes/diagnostics.php:613
+#: classes/diagnostics.php:664
+#: classes/diagnostics.php:709
 msgid "The loopback request was unavailable."
 msgstr "Die Loopback-Anfrage war nicht verfügbar."
 
-#: classes/diagnostics.php:585
-#: classes/diagnostics.php:613
+#: classes/diagnostics.php:664
+#: classes/diagnostics.php:709
 msgid "No conclusion was drawn from a request failure."
 msgstr "Aus der fehlgeschlagenen Anfrage wurde keine Schlussfolgerung gezogen."
 
-#: classes/diagnostics.php:591
+#: classes/diagnostics.php:674
 msgid "The default endpoint served a normal login form."
 msgstr "Der Standard-Endpunkt hat ein reguläres Anmeldeformular bereitgestellt."
 
-#: classes/diagnostics.php:594
+#: classes/diagnostics.php:677
+msgid "The default endpoint redirected to the private login URL."
+msgstr ""
+
+#: classes/diagnostics.php:680
+msgid "The response from the default endpoint contains the private login URL. Check the login links and forms in your theme and plugins."
+msgstr ""
+
+#: classes/diagnostics.php:683
+msgid "The endpoint redirected to another wp-login.php address, so blocking was not confirmed."
+msgstr ""
+
+#: classes/diagnostics.php:686
 msgid "The default endpoint was blocked or redirected according to the configured route."
 msgstr "Der Standard-Endpunkt wurde gemäß der konfigurierten Route blockiert oder weitergeleitet."
 
-#: classes/diagnostics.php:597
+#: classes/diagnostics.php:689
 msgid "The default endpoint did not expose a login form, but its final routing was not conclusive."
 msgstr "Der Standard-Endpunkt hat kein Anmeldeformular offengelegt, sein endgültiges Routing ließ sich jedoch nicht eindeutig bestimmen."
 
-#. translators: %d: HTTP status code returned by the administration endpoint.
-#: classes/diagnostics.php:613
-#: classes/diagnostics.php:631
+#: classes/diagnostics.php:706
 msgid "Administration endpoint"
 msgstr "Administrations-Endpunkt"
 
-#: classes/diagnostics.php:619
+#: classes/diagnostics.php:716
 msgid "The administration endpoint redirected to the private login URL."
 msgstr "Der Administrations-Endpunkt hat zur privaten Anmelde-URL weitergeleitet."
 
-#: classes/diagnostics.php:622
+#: classes/diagnostics.php:719
+msgid "The administration endpoint redirected to wp-login.php instead of the configured destination."
+msgstr ""
+
+#: classes/diagnostics.php:722
 msgid "The administration endpoint redirected to a same-origin destination."
 msgstr "Der Administrations-Endpunkt hat zu einem Ziel derselben Herkunft weitergeleitet."
 
-#: classes/diagnostics.php:625
+#: classes/diagnostics.php:725
 msgid "The administration endpoint redirected outside the configured origin."
 msgstr "Der Administrations-Endpunkt hat außerhalb der konfigurierten Herkunft weitergeleitet."
 
-#: classes/diagnostics.php:628
+#: classes/diagnostics.php:728
+msgid "The unauthenticated administration request was blocked."
+msgstr ""
+
+#: classes/diagnostics.php:731
 msgid "No redirect was observed for the unauthenticated administration request."
 msgstr "Bei der nicht authentifizierten Anfrage an den Administrationsbereich wurde keine Weiterleitung festgestellt."
 
-#. translators: %d: HTTP status code returned by the password-recovery endpoint.
-#: classes/diagnostics.php:642
-#: classes/diagnostics.php:646
+#: classes/diagnostics.php:746
 msgid "Password recovery"
 msgstr "Passwortwiederherstellung"
 
-#: classes/diagnostics.php:642
+#: classes/diagnostics.php:749
 msgid "The recovery endpoint could not be requested."
 msgstr "Der Wiederherstellungs-Endpunkt konnte nicht aufgerufen werden."
 
-#: classes/diagnostics.php:642
+#: classes/diagnostics.php:749
 msgid "No password recovery action was submitted."
 msgstr "Es wurde keine Aktion zur Passwortwiederherstellung übermittelt."
 
-#: classes/diagnostics.php:646
-msgid "The generated recovery GET endpoint was accessible or returned a site-level response."
-msgstr "Der generierte GET-Endpunkt zur Wiederherstellung war erreichbar oder hat eine Antwort der Website zurückgegeben."
+#: classes/diagnostics.php:755
+msgid "The password recovery form is available."
+msgstr ""
 
-#: classes/diagnostics.php:657
-#: classes/diagnostics.php:659
+#: classes/diagnostics.php:758
+msgid "The password recovery endpoint returned an error response."
+msgstr ""
+
+#: classes/diagnostics.php:761
+msgid "No password recovery form was recognized. Open the recovery link while logged out to verify it."
+msgstr ""
+
+#: classes/diagnostics.php:777
+#: classes/diagnostics.php:780
 msgid "Logout integration"
 msgstr "Abmelde-Integration"
 
-#: classes/diagnostics.php:657
+#: classes/diagnostics.php:777
 msgid "A logout URL was generated without executing logout."
 msgstr "Eine Abmelde-URL wurde generiert, ohne die Abmeldung auszuführen."
 
-#: classes/diagnostics.php:657
+#: classes/diagnostics.php:777
 msgid "The current administrator session was not invalidated."
 msgstr "Die aktuelle Administratorsitzung wurde nicht ungültig gemacht."
 
-#: classes/diagnostics.php:659
+#: classes/diagnostics.php:780
 msgid "The generated logout URL was outside the current site origin."
 msgstr "Die generierte Abmelde-URL lag außerhalb der Herkunft der aktuellen Website."
 
-#: classes/diagnostics.php:659
+#: classes/diagnostics.php:780
 msgid "External logout destinations are rejected."
 msgstr "Externe Abmeldeziele werden abgewiesen."
 
-#. translators: %s: URL that repeated during redirect-loop detection.
-#: classes/diagnostics.php:674
-#, php-format
-msgid "Repeated route: %s"
-msgstr "Wiederholte Route: %s"
+#: classes/diagnostics.php:797
+msgid "Route conflicts"
+msgstr ""
 
-#: classes/diagnostics.php:676
-msgid "Intentional homepage or decoy repetitions are not treated as loops. Redirect depth is limited and external hosts are not followed."
-msgstr "Beabsichtigte Wiederholungen der Startseite oder der Täuschungsroute gelten nicht als Schleifen. Die Weiterleitungstiefe ist begrenzt und externe Hosts werden nicht verfolgt."
+#: classes/diagnostics.php:799
+msgid "Two configured routes use the same address."
+msgstr ""
 
-#: classes/diagnostics.php:679
-msgid "Redirect-loop check"
-msgstr "Prüfung auf Umleitungsschleifen"
+#: classes/diagnostics.php:799
+msgid "The private, decoy and default addresses are different."
+msgstr ""
 
-#: classes/diagnostics.php:681
-msgid "Repeated route values were detected."
-msgstr "Wiederholte Routenwerte wurden erkannt."
+#: classes/diagnostics.php:800
+msgid "This compares configured addresses and does not follow redirects."
+msgstr ""
 
-#: classes/diagnostics.php:681
-msgid "No repeated private, decoy or login route was detected."
-msgstr "Es wurde keine wiederholte private Route, Täuschungsroute oder Anmelderoute erkannt."
-
-#: classes/diagnostics.php:857
+#: classes/diagnostics.php:1035
 msgid "Unsupported diagnostic stage."
 msgstr ""
 
-#: classes/diagnostics.php:868
-#: classes/diagnostics.php:875
-msgid "Invalid diagnostic cursor."
-msgstr ""
-
-#: classes/diagnostics.php:885
-#: classes/diagnostics.php:892
-msgid "Invalid diagnostic batch size."
-msgstr ""
-
-#: classes/diagnostics.php:1033
-msgid "A navigation menu item URL contains a login endpoint reference."
-msgstr "Die URL eines Navigationsmenüeintrags enthält einen Verweis auf einen Anmelde-Endpunkt."
-
-#: classes/diagnostics.php:1080
-msgid "An active widget configuration contains a login endpoint reference."
-msgstr "Die Konfiguration eines aktiven Widgets enthält einen Verweis auf einen Anmelde-Endpunkt."
-
-#: classes/diagnostics.php:1177
-msgid "The aggregate diagnostic request time budget was reached."
-msgstr ""
-
-#: classes/diagnostics.php:1190
-msgid "The local rendered page request timed out or could not be completed."
-msgstr ""
-
-#: classes/diagnostics.php:1283
+#: classes/diagnostics.php:1317
 msgid "The private login endpoint appears to return cache HIT data. Exclude this endpoint from page caching and CDNs."
 msgstr "Der private Anmelde-Endpunkt scheint Cache-HIT-Daten zurückzugeben. Nehmen Sie diesen Endpunkt vom Seiten-Caching und von CDNs aus."
 
-#: classes/diagnostics.php:1289
+#: classes/diagnostics.php:1320
+msgid "The cache layer reports that it did not cache this response."
+msgstr ""
+
+#: classes/diagnostics.php:1323
 msgid "Verify that this cache status does not allow public caching of authentication responses."
 msgstr "Prüfen Sie, ob dieser Cache-Status das öffentliche Caching von Authentifizierungsantworten ermöglicht."
 
-#: classes/diagnostics.php:1299
+#: classes/diagnostics.php:1339
 msgid "A positive Age header suggests cached content; compare this result with the cache plugin and hosting configuration."
 msgstr "Ein positiver Age-Header deutet auf zwischengespeicherte Inhalte hin. Vergleichen Sie dieses Ergebnis mit der Konfiguration des Cache-Plugins und des Hostings."
 
-#: classes/diagnostics.php:1307
-msgid "Cache-Control is missing"
-msgstr "Cache-Control fehlt"
-
-#: classes/diagnostics.php:1309
-msgid "Missing cache headers do not prove uncached behaviour. Add a no-store policy for the private login route if supported by your cache layer."
-msgstr "Fehlende Cache-Header beweisen nicht, dass keine Zwischenspeicherung stattfindet. Legen Sie für die private Anmelderoute eine no-store-Richtlinie fest, sofern Ihre Cache-Ebene dies unterstützt."
-
-#: classes/diagnostics.php:1317
+#: classes/diagnostics.php:1358
 msgid "Publicly cacheable directives may permit authentication responses to be cached. Exclude the private login endpoint."
 msgstr "Öffentliches Caching erlaubende Direktiven können dazu führen, dass Authentifizierungsantworten zwischengespeichert werden. Nehmen Sie den privaten Anmelde-Endpunkt davon aus."
 
-#: classes/diagnostics.php:1323
-msgid "The response requests no storage. Keep the private login route excluded as a defense in depth."
-msgstr "Die Antwort untersagt die Speicherung. Lassen Sie die private Anmelderoute weiterhin vorsorglich vom Caching ausschließen."
+#: classes/diagnostics.php:1359
+msgid "The response does not clearly forbid caching. Send a no-store policy for the private login route and review cache rules."
+msgstr ""
 
-#: classes/diagnostics.php:1329
-msgid "The directives do not clearly allow or forbid caching. Review the cache plugin, proxy and CDN rules."
-msgstr "Die Direktiven erlauben oder verbieten das Caching nicht eindeutig. Überprüfen Sie die Regeln des Cache-Plugins, des Proxys und des CDN."
+#: classes/diagnostics.php:1360
+msgid "The response requests no shared storage. Keep the private login route excluded as a defense in depth."
+msgstr ""
 
-#: classes/diagnostics.php:1339
-msgid "Vary varies cached variants, but it does not by itself prevent caching of authentication responses."
-msgstr "Vary steuert unterschiedliche Cache-Varianten, verhindert für sich genommen jedoch nicht das Caching von Authentifizierungsantworten."
+#: classes/diagnostics.php:1368
+msgid "Cache-Control is missing"
+msgstr "Cache-Control fehlt"
 
-#: classes/diagnostics.php:1347
-msgid "A no-cache pragma was observed. Verify it is also enforced by intermediaries."
-msgstr "Es wurde eine no-cache-Pragma-Direktive festgestellt. Prüfen Sie, ob sie auch von zwischengeschalteten Systemen durchgesetzt wird."
-
-#: classes/diagnostics.php:1355
-msgid "Entity tags indicate cache validation may occur. Exclude login routes from public caches."
-msgstr "Entity-Tags weisen darauf hin, dass eine Cache-Validierung stattfinden kann. Nehmen Sie Anmelderouten von öffentlichen Caches aus."
-
-#: classes/diagnostics.php:1366
-msgid "The Expires date is already in the past, which normally marks the response as stale rather than fresh."
-msgstr "Das Expires-Datum liegt bereits in der Vergangenheit. Die Antwort gilt damit normalerweise als veraltet und nicht als aktuell."
-
-#: classes/diagnostics.php:1372
-msgid "The Expires date is in the future. Verify that this authentication endpoint is excluded from cache freshness rules."
-msgstr "Das Expires-Datum liegt in der Zukunft. Prüfen Sie, ob dieser Authentifizierungs-Endpunkt von den Regeln zur Cache-Gültigkeit ausgenommen ist."
-
-#: classes/diagnostics.php:1378
-msgid "The Expires value could not be parsed as a valid HTTP date."
-msgstr "Der Expires-Wert konnte nicht als gültiges HTTP-Datum interpretiert werden."
-
-#: classes/diagnostics.php:1385
-msgid "Inconsistent Cache-Control between requests"
-msgstr "Uneinheitliche Cache-Control-Angaben zwischen Anfragen"
-
-#: classes/diagnostics.php:1387
-msgid "Two bounded requests produced different cache-control values. Investigate proxy or cache-layer behavior."
-msgstr "Zwei begrenzte Anfragen haben unterschiedliche Cache-Control-Werte ergeben. Untersuchen Sie das Verhalten des Proxys oder der Cache-Ebene."
-
-#: classes/diagnostics.php:1413
+#: classes/diagnostics.php:1415
 msgid "Loopback request unavailable"
 msgstr "Loopback-Anfrage nicht verfügbar"
 
@@ -518,211 +507,239 @@ msgstr "Loopback-Anfrage nicht verfügbar"
 msgid "The local HTTP request could not be completed. Hosting firewalls or WordPress HTTP restrictions may block loopback tests."
 msgstr "Die lokale HTTP-Anfrage konnte nicht abgeschlossen werden. Hosting-Firewalls oder WordPress-HTTP-Beschränkungen können Loopback-Tests blockieren."
 
-#: classes/diagnostics.php:1426
-msgid "Detected cache software: "
-msgstr "Erkannte Cache-Software: "
+#: classes/diagnostics.php:1425
+msgid "The private login endpoint did not serve a page directly. Run the Login Route Health Check."
+msgstr ""
 
-#: classes/diagnostics.php:1428
-msgid "Detection does not prove that the private endpoint is cached. Exclude its exact path and POST authentication requests in the cache plugin, CDN and reverse proxy."
-msgstr "Die Erkennung beweist nicht, dass der private Endpunkt zwischengespeichert wird. Nehmen Sie seinen genauen Pfad und POST-Authentifizierungsanfragen im Cache-Plugin, CDN und Reverse-Proxy vom Caching aus."
-
-#: classes/diagnostics.php:1432
+#: classes/diagnostics.php:1440
 msgid "No recognized active cache plugin detected"
 msgstr "Kein bekanntes aktives Cache-Plugin erkannt"
 
-#: classes/diagnostics.php:1434
+#: classes/diagnostics.php:1442
 msgid "No recognized WordPress cache plugin is active. This result does not indicate caching; it only means server, reverse-proxy or CDN settings must be checked separately."
 msgstr "Es ist kein bekanntes WordPress-Cache-Plugin aktiv. Dieses Ergebnis weist nicht auf Caching hin. Es bedeutet lediglich, dass die Server-, Reverse-Proxy- oder CDN-Einstellungen separat geprüft werden müssen."
 
-#: classes/plugin.php:779
+#: classes/diagnostics.php:1445
+msgid "Detected cache software: "
+msgstr "Erkannte Cache-Software: "
+
+#: classes/diagnostics.php:1447
+msgid "Detection does not prove that the private endpoint is cached. Exclude its exact path and POST authentication requests in the cache plugin, CDN and reverse proxy."
+msgstr "Die Erkennung beweist nicht, dass der private Endpunkt zwischengespeichert wird. Nehmen Sie seinen genauen Pfad und POST-Authentifizierungsanfragen im Cache-Plugin, CDN und Reverse-Proxy vom Caching aus."
+
+#: classes/plugin.php:963
 msgid "Enter a valid login URL slug that is not reserved or the same as the redirection URL."
 msgstr "Geben Sie einen gültigen URL-Slug für die Anmeldung ein, der weder reserviert noch mit der Weiterleitungs-URL identisch ist."
 
-#: classes/plugin.php:808
+#: classes/plugin.php:995
 msgid "Enter a valid redirection URL slug that differs from the login URL."
 msgstr "Geben Sie einen gültigen URL-Slug für die Weiterleitung ein, der sich von der Anmelde-URL unterscheidet."
 
-#: classes/plugin.php:1021
+#: classes/plugin.php:1240
 msgid "A secure login URL is unavailable because the system random number generator failed. Restore access with WP-CLI by deactivating Playful Sparkle Hide Login."
 msgstr "Eine sichere Anmelde-URL ist nicht verfügbar, weil der Zufallszahlengenerator des Systems ausgefallen ist. Stellen Sie den Zugriff wieder her, indem Sie Playful Sparkle Hide Login mit WP-CLI deaktivieren."
 
-#: classes/plugin.php:1185
+#: classes/plugin.php:1411
 msgid "Playful Sparkle Hide Login could not be activated because Rename wp-login.php is active. Deactivate the conflicting plugin to use Playful Sparkle Hide Login."
 msgstr "Playful Sparkle Hide Login konnte nicht aktiviert werden, weil Rename wp-login.php aktiv ist. Deaktivieren Sie das konkurrierende Plugin, um Playful Sparkle Hide Login zu verwenden."
 
-#: classes/plugin.php:1242
+#: classes/plugin.php:1479
 msgid "A secure login URL could not be generated because the system random number generator is unavailable. Please check the server PHP environment before activating this plugin."
 msgstr "Eine sichere Anmelde-URL konnte nicht generiert werden, weil der Zufallszahlengenerator des Systems nicht verfügbar ist. Überprüfen Sie die PHP-Umgebung des Servers, bevor Sie dieses Plugin aktivieren."
 
-#: classes/plugin.php:1277
+#: classes/plugin.php:1519
 msgid "Set the network-wide default login URL and the URL used as a decoy for blocked requests. Individual sites can override the login URL in their own settings."
 msgstr "Legen Sie die netzwerkweite Standard-Anmelde-URL und die URL fest, die als Täuschungsziel für blockierte Anfragen verwendet wird. Einzelne Websites können die Anmelde-URL in ihren eigenen Einstellungen überschreiben."
 
-#: classes/plugin.php:1280
+#: classes/plugin.php:1524
+msgid "Enable login URL rewriting for the network"
+msgstr ""
+
+#: classes/plugin.php:1525
+msgid "When enabled, sites can disable rewriting individually. Disabling it here restores the standard login on every site. Bookmark the login URL before enabling it."
+msgstr ""
+
+#: classes/plugin.php:1529
 msgid "Network-wide login URL"
 msgstr "Netzwerkweite Anmelde-URL"
 
-#: classes/plugin.php:1293
-#: classes/plugin.php:1414
+#: classes/plugin.php:1542
+#: classes/plugin.php:1691
 msgid "Redirection URL"
 msgstr "Weiterleitungs-URL"
 
-#: classes/plugin.php:1296
-#: classes/plugin.php:1618
+#: classes/plugin.php:1545
+#: classes/plugin.php:1952
 msgid "Redirection URL destination"
 msgstr "Ziel der Weiterleitungs-URL"
 
-#: classes/plugin.php:1299
-#: classes/plugin.php:1621
+#: classes/plugin.php:1548
+#: classes/plugin.php:1955
 msgid "Homepage"
 msgstr "Startseite"
 
-#: classes/plugin.php:1304
-#: classes/plugin.php:1626
+#: classes/plugin.php:1553
+#: classes/plugin.php:1960
 msgid "Custom:"
 msgstr "Benutzerdefiniert:"
 
-#: classes/plugin.php:1306
-#: classes/plugin.php:1628
+#: classes/plugin.php:1555
+#: classes/plugin.php:1962
 msgid "Custom redirection URL slug"
 msgstr "Benutzerdefinierter URL-Slug für die Weiterleitung"
 
-#: classes/plugin.php:1382
-msgid "The network login URL and redirection URL must be valid, distinct path segments. Existing settings were preserved."
-msgstr "Die netzwerkweite Anmelde-URL und die Weiterleitungs-URL müssen gültige, unterschiedliche Pfadsegmente sein. Die bestehenden Einstellungen wurden beibehalten."
+#: classes/plugin.php:1650
+msgid "The network login URL and redirection URL must be valid, distinct path segments. Existing URLs were preserved."
+msgstr ""
 
-#: classes/plugin.php:1406
+#: classes/plugin.php:1683
 msgid "Login URL"
 msgstr "Anmelde-URL"
 
-#: classes/plugin.php:1439
+#: classes/plugin.php:1728
+msgid "Login URL rewriting was not changed because the submitted URLs are invalid."
+msgstr ""
+
+#: classes/plugin.php:1741
+msgid "Enable login URL rewriting for this site"
+msgstr ""
+
+#: classes/plugin.php:1742
+msgid "Bookmark the login URL before enabling it. Disabling restores the standard WordPress login URL."
+msgstr ""
+
+#: classes/plugin.php:1744
+msgid "Rewriting is disabled in Network Settings. Your saved site preference is retained."
+msgstr ""
+
+#: classes/plugin.php:1763
 msgid "Choose a private login URL and a separate destination for visitors who request the default WordPress login or admin endpoints while logged out. Keep the login URL bookmarked."
 msgstr "Wählen Sie eine private Anmelde-URL und ein separates Ziel für Besucher, die im abgemeldeten Zustand die standardmäßigen WordPress-Anmelde- oder Admin-Endpunkte aufrufen. Speichern Sie die Anmelde-URL als Lesezeichen."
 
-#: classes/plugin.php:1446
+#: classes/plugin.php:1771
 msgid "Public login links, including those in blocks, widgets, themes, and plugins, can reveal the private login URL to visitors."
 msgstr "Öffentliche Anmeldelinks, unter anderem in Blöcken, Widgets, Themes und Plugins, können Besuchern die private Anmelde-URL offenlegen."
 
-#: classes/plugin.php:1467
+#: classes/plugin.php:1793
 msgid "This login path matches an existing page or post on this site and may make it inaccessible."
 msgstr "Dieser Anmeldepfad stimmt mit einer bestehenden Seite oder einem Beitrag auf dieser Website überein und kann diese unzugänglich machen."
 
-#: classes/plugin.php:1478
+#: classes/plugin.php:1805
 msgid "Generate secure suffix"
 msgstr "Sichere Endung generieren"
 
-#: classes/plugin.php:1511
+#: classes/plugin.php:1842
 msgid "Caching recommendation"
 msgstr "Caching-Empfehlung"
 
-#: classes/plugin.php:1514
+#: classes/plugin.php:1845
 msgid "Exclude each site’s private login URL from page caching at every cache layer, including cache plugins, hosting or server caches, reverse proxies, and CDNs."
 msgstr "Nehmen Sie die private Anmelde-URL jeder Website auf allen Cache-Ebenen vom Seiten-Caching aus. Dazu gehören Cache-Plugins, Hosting- oder Server-Caches, Reverse-Proxys und CDNs."
 
-#: classes/plugin.php:1516
+#: classes/plugin.php:1847
 msgid "Exclude this private login URL from page caching at every cache layer, including cache plugins, hosting or server caches, reverse proxies, and CDNs."
 msgstr "Nehmen Sie diese private Anmelde-URL auf allen Cache-Ebenen vom Seiten-Caching aus. Dazu gehören Cache-Plugins, Hosting- oder Server-Caches, Reverse-Proxys und CDNs."
 
-#: classes/plugin.php:1522
+#: classes/plugin.php:1853
 msgid "Login URL path to exclude:"
 msgstr "Auszuschließender Pfad der Anmelde-URL:"
 
-#: classes/plugin.php:1528
+#: classes/plugin.php:1859
 msgid "In WP Rocket, add the path under Cache → Never Cache URL(s). Custom login URLs are not excluded automatically."
 msgstr "Fügen Sie den Pfad in WP Rocket unter Cache → URLs nie cachen hinzu. Benutzerdefinierte Anmelde-URLs werden nicht automatisch ausgeschlossen."
 
 #. translators: 1: WP-CLI recovery command, 2: --network command-line option.
-#: classes/plugin.php:1553
+#: classes/plugin.php:1885
 #, php-format
 msgid "Recovery: if you lose this URL, run the WP-CLI command %1$s to restore the standard WordPress login route. Use %2$s for a network-activated multisite installation."
 msgstr "Wiederherstellung: Wenn Sie diese URL verlieren, führen Sie den WP-CLI-Befehl %1$s aus, um die standardmäßige WordPress-Anmelderoute wiederherzustellen. Verwenden Sie %2$s bei einer netzwerkweit aktivierten Multisite-Installation."
 
 #. translators: %s: URL to the WordPress Network Settings page.
-#: classes/plugin.php:1571
+#: classes/plugin.php:1903
 #, php-format
 msgid "To set a network-wide default, go to <a href=\"%s\">Network Settings</a>."
 msgstr "Um einen netzwerkweiten Standard festzulegen, öffnen Sie die <a href=\"%s\">Netzwerkeinstellungen</a>."
 
-#: classes/plugin.php:1603
+#: classes/plugin.php:1936
 msgid "A cryptographically random, URL-safe suffix is added to the login path automatically on new installations. Generate a new suffix at any time to preserve the current base path, then save the settings."
 msgstr "Bei Neuinstallationen wird dem Anmeldepfad automatisch eine kryptografisch zufällige, URL-sichere Endung hinzugefügt. Sie können jederzeit eine neue Endung generieren, ohne den aktuellen Basispfad zu ändern. Speichern Sie anschließend die Einstellungen."
 
-#: classes/plugin.php:1604
+#: classes/plugin.php:1937
 msgid "Protect your website by changing the login URL and preventing access to the wp-login.php page and the wp-admin directory to non-connected people."
 msgstr "Schützen Sie Ihre Website, indem Sie die Anmelde-URL ändern und nicht angemeldeten Personen den Zugriff auf die Seite wp-login.php und das Verzeichnis wp-admin verwehren."
 
-#: classes/plugin.php:1637
+#: classes/plugin.php:1971
 msgid "Redirect URL when someone tries to access the wp-login.php page and the wp-admin directory while not logged in."
 msgstr "Weiterleitungs-URL für Personen, die im abgemeldeten Zustand versuchen, auf die Seite wp-login.php oder das Verzeichnis wp-admin zuzugreifen."
 
 #. translators: 1: Login URL; 2: Human-readable login URL.
-#: classes/plugin.php:1662
+#: classes/plugin.php:2000
 #, php-format
 msgid "Your login page is now here: <strong><a href=\"%1$s\">%2$s</a></strong>. Bookmark this page!"
 msgstr "Ihre Anmeldeseite befindet sich jetzt hier: <strong><a href=\"%1$s\">%2$s</a></strong>. Speichern Sie diese Seite als Lesezeichen!"
 
-#: classes/plugin.php:1688
-#: classes/plugin.php:1693
+#: classes/plugin.php:2024
+#: classes/plugin.php:2027
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: classes/plugin.php:1689
-#: classes/plugin.php:1694
+#: classes/plugin.php:2025
+#: classes/plugin.php:2028
 msgid "Diagnostics"
 msgstr "Diagnose"
 
-#: classes/plugin.php:1822
+#: classes/plugin.php:2168
 msgid "This has been disabled"
 msgstr "Diese Funktion wurde deaktiviert."
 
-#: classes/plugin.php:2248
+#: classes/plugin.php:2651
 msgid "Configure your private login URL and decoy destination in the General Settings section."
 msgstr "Konfigurieren Sie Ihre private Anmelde-URL und das Täuschungsziel im Abschnitt „Allgemeine Einstellungen“."
 
-#: classes/plugin.php:2249
+#: classes/plugin.php:2652
 msgid "Open login settings"
 msgstr "Anmeldeeinstellungen öffnen"
 
-#: classes/plugin.php:2397
+#: classes/plugin.php:2812
 msgid "You are not allowed to generate a login URL."
 msgstr "Sie sind nicht berechtigt, eine Anmelde-URL zu generieren."
 
-#: classes/plugin.php:2413
+#: classes/plugin.php:2830
 msgid "Enter a valid base path before generating a secure suffix."
 msgstr "Geben Sie einen gültigen Basispfad ein, bevor Sie eine sichere Endung generieren."
 
-#: classes/plugin.php:2425
+#: classes/plugin.php:2844
 msgid "The secure random number generator is unavailable. No URL was generated."
 msgstr "Der sichere Zufallszahlengenerator ist nicht verfügbar. Es wurde keine URL generiert."
 
-#: classes/plugin.php:2428
+#: classes/plugin.php:2847
 msgid "A unique login URL could not be generated. Please try again."
 msgstr "Eine eindeutige Anmelde-URL konnte nicht generiert werden. Bitte versuchen Sie es erneut."
 
-#: classes/plugin.php:2485
+#: classes/plugin.php:2909
 msgid "New login suffix generated. Save the settings to apply it."
 msgstr "Eine neue Anmelde-Endung wurde generiert. Speichern Sie die Einstellungen, um sie zu übernehmen."
 
-#: classes/plugin.php:2486
+#: classes/plugin.php:2910
 msgid "The URL could not be generated. Please try again."
 msgstr "Die URL konnte nicht generiert werden. Bitte versuchen Sie es erneut."
 
-#: classes/plugin.php:2487
+#: classes/plugin.php:2911
 msgid "The server returned an empty or invalid response. Reload this page and try again."
 msgstr "Der Server hat eine leere oder ungültige Antwort zurückgegeben. Laden Sie diese Seite neu und versuchen Sie es erneut."
 
-#: classes/plugin.php:2542
+#: classes/plugin.php:2970
 msgid "Dismiss this notice."
 msgstr "Diesen Hinweis schließen."
 
-#: classes/plugin.php:2564
+#: classes/plugin.php:2994
 msgid "Playful Sparkle Hide Login: if the “Users must be registered and logged in to comment” option is enabled, the login link in the comment form cannot be hidden."
 msgstr "Playful Sparkle Hide Login: Wenn die Option „Benutzer müssen registriert und angemeldet sein, um kommentieren zu können“ aktiviert ist, kann der Anmeldelink im Kommentarformular nicht ausgeblendet werden."
 
-#: classes/plugin.php:2608
+#: classes/plugin.php:3040
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: classes/plugin.php:2632
+#: classes/plugin.php:3067
 msgid "This feature is not enabled."
 msgstr "Diese Funktion ist nicht aktiviert."

@@ -671,3 +671,10 @@ require_once dirname(__DIR__) . '/classes/singleton.php';
 require_once __DIR__ . '/clock.php';
 require_once dirname(__DIR__) . '/classes/plugin.php';
 require_once dirname(__DIR__) . '/classes/diagnostics.php';
+
+if (!function_exists('absint')) {
+	function absint($value)
+	{
+		return abs((int) $value);
+	}
+}

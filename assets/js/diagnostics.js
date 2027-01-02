@@ -301,6 +301,7 @@
 		const findings = {
 			'Default endpoint': settings.findingDefaultText,
 			'Private URL reference': settings.findingPrivateText,
+			'Not inspected': settings.findingUncheckedText,
 		};
 
 		let action = document.createElement( 'span' );
@@ -332,346 +333,158 @@
 	}
 
 	/**
-	 * Run the login-route health check and render its result.
+	 * Run a single-request check (health or cache) and render its rows.
 	 *
+	 * @param {string}   name         Element ID part, "health" or "cache".
+	 * @param {Function} render       Row renderer.
+	 * @param {string}   completeText Completion message.
 	 * @return {void}
 	 */
-	function runHealth() {
-		const button = document.getElementById( 'pshl-health-scan' );
+	function runCheck( name, render, completeText ) {
+		const buttonId = `pshl-${ name }-scan`;
+		const spinnerId = `pshl-${ name }-spinner`;
+		const noticeId = `pshl-${ name }-status`;
+		const button = document.getElementById( buttonId );
 
-		if (
-			! button ||
-			button.disabled ||
-			'true' === button.getAttribute( 'aria-disabled' )
-		) {
+		if ( ! button || 'true' === button.getAttribute( 'aria-disabled' ) ) {
 			return;
 		}
 
-		setRunning( 'pshl-health-scan', 'pshl-health-spinner', true );
+		setRunning( buttonId, spinnerId, true );
 
-		clearTableBody( 'pshl-health-results' );
+		clearTableBody( `pshl-${ name }-results` );
 
-		postDiagnostic( settings.healthAction, settings.healthNonce, {} )
+		postDiagnostic(
+			settings[ `${ name }Action` ],
+			settings[ `${ name }Nonce` ],
+			{}
+		)
 			.then( function ( data ) {
-				renderHealth(
-					Array.isArray( data.results ) ? data.results : []
-				);
+				render( Array.isArray( data.results ) ? data.results : [] );
 
-				setNotice(
-					'pshl-health-status',
-					'success',
-					settings.healthCompleteText
-				);
+				setNotice( noticeId, 'success', completeText );
 			} )
 			.catch( function ( error ) {
-				setNotice( 'pshl-health-status', 'error', error.message );
+				setNotice( noticeId, 'error', error.message );
 			} )
 			.finally( function () {
-				setRunning( 'pshl-health-scan', 'pshl-health-spinner', false );
+				setRunning( buttonId, spinnerId, false );
 			} );
 	}
 
-	/**
-	 * Run cache-header diagnostics and render its findings.
-	 *
-	 * @return {void}
-	 */
-	function runCache() {
-		const button = document.getElementById( 'pshl-cache-scan' );
-
-		if (
-			! button ||
-			button.disabled ||
-			'true' === button.getAttribute( 'aria-disabled' )
-		) {
-			return;
-		}
-
-		setRunning( 'pshl-cache-scan', 'pshl-cache-spinner', true );
-
-		clearTableBody( 'pshl-cache-results' );
-
-		postDiagnostic( settings.cacheAction, settings.cacheNonce, {} )
-			.then( function ( data ) {
-				renderCache(
-					Array.isArray( data.results ) ? data.results : []
-				);
-
-				setNotice(
-					'pshl-cache-status',
-					'success',
-					settings.cacheCompleteText
-				);
-			} )
-			.catch( function ( error ) {
-				setNotice( 'pshl-cache-status', 'error', error.message );
-			} )
-			.finally( function () {
-				setRunning( 'pshl-cache-scan', 'pshl-cache-spinner', false );
-			} );
-	}
-
-	let exposureCancelled = false;
 	let exposureController = null;
-	let exposureRunning = false;
 
 	/**
-	 * Request one exposure-scanner batch.
+	 * Run the exposure scan across its server-side stages and batches.
 	 *
-	 * @param {string}                stage    Scanner stage.
-	 * @param {number}                cursor   Stage cursor.
-	 * @param {boolean}               rendered Whether rendered HTML should be scanned.
-	 * @param {AbortSignal|undefined} signal   Optional cancellation signal.
-	 * @return {Promise<Object>} Batched exposure response data.
-	 */
-	async function runExposureBatch( stage, cursor, rendered, signal ) {
-		return postDiagnostic(
-			settings.exposureAction,
-			settings.exposureNonce,
-			{
-				stage,
-				cursor,
-				batch: 25,
-				rendered: rendered ? 1 : 0,
-			},
-			signal
-		);
-	}
-
-	/**
-	 * Restore the exposure table to its empty-state placeholder.
-	 *
-	 * @return {void}
-	 */
-	function resetExposureTable() {
-		const body = clearTableBody( 'pshl-exposure-results' );
-
-		if ( ! body ) {
-			return;
-		}
-		const row = body.ownerDocument.createElement( 'tr' );
-
-		const cell = body.ownerDocument.createElement( 'td' );
-		cell.colSpan = 5;
-		cell.textContent = settings.emptyTableText;
-
-		row.appendChild( cell );
-
-		body.appendChild( row );
-	}
-
-	/**
-	 * Cancel the active exposure scan and abort its fetch request.
-	 *
-	 * @return {void}
-	 */
-	function cancelExposure() {
-		if ( ! exposureCancelled ) {
-			exposureCancelled = true;
-
-			if ( exposureController ) {
-				exposureController.abort();
-			}
-		}
-
-		setRunning( 'pshl-exposure-scan', 'pshl-exposure-spinner', false );
-
-		const cancel = document.getElementById( 'pshl-exposure-cancel' );
-
-		if ( cancel ) {
-			cancel.hidden = true;
-		}
-
-		exposureRunning = false;
-
-		exposureController = null;
-
-		resetExposureTable();
-
-		setNotice( 'pshl-exposure-status', 'warning', settings.cancelText );
-	}
-
-	/**
-	 * Finish an exposure scan and restore dashboard controls.
-	 *
-	 * @param {number} findingCount Number of findings rendered.
-	 * @return {void}
-	 */
-	function finishExposure( findingCount ) {
-		setRunning( 'pshl-exposure-scan', 'pshl-exposure-spinner', false );
-
-		const cancel = document.getElementById( 'pshl-exposure-cancel' );
-
-		if ( cancel ) {
-			cancel.hidden = true;
-		}
-
-		exposureRunning = false;
-
-		exposureController = null;
-
-		setNotice(
-			'pshl-exposure-status',
-			findingCount ? 'warning' : 'success',
-			findingCount
-				? settings.findingCountText.replace( '%d', findingCount )
-				: settings.emptyText
-		);
-	}
-
-	/**
-	 * Run the exposure scan across its server-side batches.
-	 *
-	 * The operation can be cancelled with AbortController and will continue until
-	 * the server reports completion or a fetch error occurs.
+	 * Findings already shown are kept when the scan is cancelled or fails.
 	 *
 	 * @return {Promise<void>}
 	 */
 	async function runExposure() {
-		const button = document.getElementById( 'pshl-exposure-scan' );
-
-		if (
-			! button ||
-			button.disabled ||
-			'true' === button.getAttribute( 'aria-disabled' ) ||
-			exposureRunning
-		) {
+		if ( exposureController ) {
 			return;
-		}
-
-		exposureRunning = true;
-
-		const cancel = document.getElementById( 'pshl-exposure-cancel' );
-
-		const rendered = document.getElementById(
-			'pshl-exposure-rendered'
-		).checked;
-
-		exposureCancelled = false;
-
-		exposureController =
-			typeof AbortController === 'function'
-				? new AbortController()
-				: null;
-
-		setRunning( 'pshl-exposure-scan', 'pshl-exposure-spinner', true );
-
-		if ( cancel ) {
-			cancel.hidden = false;
 		}
 
 		const body = clearTableBody( 'pshl-exposure-results' );
 
 		if ( ! body ) {
-			exposureRunning = false;
-			exposureController = null;
-			setRunning( 'pshl-exposure-scan', 'pshl-exposure-spinner', false );
 			return;
 		}
 
-		let stage = 'posts';
-		let cursor = 0;
-		let findingCount = 0;
+		const cancel = document.getElementById( 'pshl-exposure-cancel' );
+		const rendered = document.getElementById(
+			'pshl-exposure-rendered'
+		).checked;
+
+		exposureController = new AbortController();
+
+		setRunning( 'pshl-exposure-scan', 'pshl-exposure-spinner', true );
+
+		cancel.hidden = false;
+
+		let data = { stage: 'posts', cursor: 0 };
+		let found = 0;
+		let unchecked = 0;
 
 		try {
-			while ( ! exposureCancelled ) {
-				const data = await runExposureBatch(
-					stage,
-					cursor,
-					rendered,
-					exposureController ? exposureController.signal : undefined
+			do {
+				data = await postDiagnostic(
+					settings.exposureAction,
+					settings.exposureNonce,
+					{
+						stage: data.stage,
+						cursor: data.cursor,
+						rendered: rendered ? 1 : 0,
+					},
+					exposureController.signal
 				);
 
-				// Cancellation must win even if the response arrived at the same time.
-				if ( exposureCancelled ) {
-					cancelExposure();
+				( data.findings || [] ).forEach( function ( finding ) {
+					renderFinding( body, finding );
+					found++;
+				} );
 
-					return;
-				}
-
-				if ( Array.isArray( data.findings ) && data.findings.length ) {
-					const fragment =
-						typeof body.ownerDocument.createDocumentFragment ===
-						'function'
-							? body.ownerDocument.createDocumentFragment()
-							: null;
-
-					data.findings.forEach( function ( finding ) {
-						if ( fragment ) {
-							renderFinding( fragment, finding );
-						} else {
-							renderFinding( body, finding );
-						}
-
-						findingCount++;
+				( data.inconclusive || [] ).forEach( function ( item ) {
+					renderFinding( body, {
+						...item,
+						type: 'Rendered HTML',
+						finding: 'Not inspected',
 					} );
+					unchecked++;
+				} );
+			} while ( ! data.done );
 
-					if ( fragment ) {
-						body.appendChild( fragment );
-					}
-				}
+			let message = found
+				? settings.findingCountText.replace( '%d', found )
+				: settings.emptyText;
 
-				if ( data.done ) {
-					finishExposure( findingCount );
-
-					return;
-				}
-
-				stage = data.stage;
-
-				cursor = data.cursor;
+			if ( unchecked ) {
+				message +=
+					' ' +
+					settings.uncheckedCountText.replace( '%d', unchecked );
 			}
+
+			setNotice(
+				'pshl-exposure-status',
+				found || unchecked ? 'warning' : 'success',
+				message
+			);
 		} catch ( error ) {
-			if ( exposureCancelled || error.name === 'AbortError' ) {
-				cancelExposure();
+			const cancelled = 'AbortError' === error.name;
 
-				return;
-			}
-			setNotice( 'pshl-exposure-status', 'error', error.message );
-
+			setNotice(
+				'pshl-exposure-status',
+				cancelled ? 'warning' : 'error',
+				cancelled ? settings.cancelText : error.message
+			);
+		} finally {
 			setRunning( 'pshl-exposure-scan', 'pshl-exposure-spinner', false );
 
-			if ( cancel ) {
-				cancel.hidden = true;
-			}
-
-			exposureRunning = false;
+			cancel.hidden = true;
 
 			exposureController = null;
-		} finally {
-			if ( exposureCancelled ) {
-				cancelExposure();
-			}
 		}
 	}
 
 	document.addEventListener( 'click', function ( event ) {
-		if (
-			event.target.closest &&
-			event.target.closest( '#pshl-health-scan' )
-		) {
-			runHealth();
+		const clicked = ( id ) =>
+			event.target.closest && event.target.closest( `#${ id }` );
+
+		if ( clicked( 'pshl-health-scan' ) ) {
+			runCheck( 'health', renderHealth, settings.healthCompleteText );
 		}
 
-		if (
-			event.target.closest &&
-			event.target.closest( '#pshl-cache-scan' )
-		) {
-			runCache();
+		if ( clicked( 'pshl-cache-scan' ) ) {
+			runCheck( 'cache', renderCache, settings.cacheCompleteText );
 		}
 
-		if (
-			event.target.closest &&
-			event.target.closest( '#pshl-exposure-scan' )
-		) {
+		if ( clicked( 'pshl-exposure-scan' ) ) {
 			runExposure();
 		}
 
-		if (
-			event.target.closest &&
-			event.target.closest( '#pshl-exposure-cancel' )
-		) {
-			cancelExposure();
+		if ( clicked( 'pshl-exposure-cancel' ) && exposureController ) {
+			exposureController.abort();
 		}
 	} );
 } )();

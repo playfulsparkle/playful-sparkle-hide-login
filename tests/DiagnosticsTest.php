@@ -69,7 +69,6 @@ final class DiagnosticsTest extends TestCase
 	{
 		$found = Diagnostics::find_login_references(
 			'<a href="/wp-login.php">Login</a>',
-			'https://example.test/wp-login.php',
 			'https://example.test/member-login-a1'
 		);
 
@@ -77,7 +76,6 @@ final class DiagnosticsTest extends TestCase
 
 		$found = Diagnostics::find_login_references(
 			'<a href="/member-login-a1">Private</a>',
-			'https://example.test/wp-login.php',
 			'https://example.test/member-login-a1'
 		);
 
@@ -99,9 +97,9 @@ final class DiagnosticsTest extends TestCase
 	{
 		$url = 'https://example.test/?secret';
 
-		$this->assertNotContains('Private URL reference', Diagnostics::find_login_references('<a href="/elsewhere">Other</a>', '', $url));
-		$this->assertContains('Private URL reference', Diagnostics::find_login_references('<a href="/?secret">Login</a>', '', $url));
-		$this->assertContains('Private URL reference', Diagnostics::find_login_references('<a href="/sub/?secret">Login</a>', '', 'https://example.test/sub/?secret'));
+		$this->assertNotContains('Private URL reference', Diagnostics::find_login_references('<a href="/elsewhere">Other</a>', $url));
+		$this->assertContains('Private URL reference', Diagnostics::find_login_references('<a href="/?secret">Login</a>', $url));
+		$this->assertContains('Private URL reference', Diagnostics::find_login_references('<a href="/sub/?secret">Login</a>', 'https://example.test/sub/?secret'));
 
 		$method = (new ReflectionClass(Diagnostics::class))->getMethod('private_reference_term');
 
@@ -242,7 +240,7 @@ final class DiagnosticsTest extends TestCase
 		);
 
 		foreach ($cases as $index => $case) {
-			$row = $method->invoke($diagnostics, array('ok' => true, 'status' => $case[0], 'headers' => array(), 'body' => $case[1]), $private_url);
+			$row = $method->invoke($diagnostics, array('ok' => true, 'status' => $case[0], 'headers' => array(), 'body' => $case[1]), $private_url, 'https://example.test/wp-login.php');
 
 			$this->assertSame($case[2], $row['status'], 'Case ' . $index);
 		}
@@ -275,36 +273,6 @@ final class DiagnosticsTest extends TestCase
 	}
 
 	/**
-	 * Verify repeated route values are identified as redirect loops.
-	 *
-	 * @return void
-	 */
-	public function test_detects_redirect_repetition()
-	{
-		$loop = Diagnostics::detect_redirect_loop(
-			array(
-				'https://example.test/login',
-				'https://example.test/404',
-				'https://example.test/login',
-			)
-		);
-
-		$this->assertTrue($loop['loop']);
-
-		$this->assertSame('https://example.test/login', $loop['url']);
-
-		$this->assertFalse(
-			Diagnostics::detect_redirect_loop(
-				array(
-					'https://example.test/login',
-					'https://example.test/404',
-					'https://example.test/',
-				)
-			)['loop']
-		);
-	}
-
-	/**
 	 * Verify cache-header names are normalized case-insensitively.
 	 *
 	 * @return void
@@ -322,34 +290,32 @@ final class DiagnosticsTest extends TestCase
 		$this->assertSame('no-store', $headers['cache-control']);
 	}
 
-	/**
-	 * Verify an already expired Expires header is treated as stale.
-	 *
-	 * @return void
-	 */
-	public function test_treats_past_expires_as_not_fresh()
+	public function test_cache_evaluation_keeps_the_worst_of_both_responses()
 	{
 		$rows = Diagnostics::evaluate_cache_headers(
-			array('expires' => 'Wed, 11 Jan 1984 05:00:00 GMT')
+			array('x-cache' => 'MISS', 'cache-control' => 'private, no-store'),
+			array('x-cache' => 'HIT', 'cache-control' => 'public, max-age=600')
 		);
 
-		$expires_rows = array_values(
-			array_filter(
-				$rows,
-				/**
-				 * Select cache findings whose indicator is an Expires header.
-				 *
-				 * @param array<string, mixed> $row Cache finding.
-				 * @return bool True for Expires findings.
-				 */
-				static function ($row) {
-					return 0 === strpos($row['indicator'], 'Expires:');
-				}
-			)
-		);
+		$this->assertSame(array('Failed', 'Failed'), array_column($rows, 'status'));
+	}
 
-		$this->assertNotEmpty($expires_rows);
-		$this->assertSame('Passed', $expires_rows[0]['status']);
+	public function test_cache_evaluation_passes_wordpress_no_cache_headers()
+	{
+		$headers = array('cache-control' => 'no-cache, must-revalidate, max-age=0, no-store, private', 'vary' => 'Accept-Encoding');
+
+		$this->assertSame(array('Passed'), array_column(Diagnostics::evaluate_cache_headers($headers, $headers), 'status'));
+	}
+
+	public function test_login_references_respect_slug_boundaries_and_post_password_forms()
+	{
+		$url = 'https://example.test/login/';
+
+		$this->assertSame(array(), Diagnostics::find_login_references('<a href="/login-help/">x</a> <form action="/wp-login.php?action=postpass">', $url));
+
+		$this->assertSame(array('Private URL reference'), Diagnostics::find_login_references('<a href="/login">x</a>', $url));
+
+		$this->assertSame(array('Private URL reference'), Diagnostics::find_login_references('{"url":"https:\\/\\/example.test\\/login\\/"}', $url));
 	}
 
 	/**
