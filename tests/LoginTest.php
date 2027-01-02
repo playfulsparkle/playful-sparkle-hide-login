@@ -44,6 +44,129 @@ final class LoginTest extends TestCase {
 		return $method->invoke( null );
 	}
 
+	public function test_activation_and_reactivation_disable_rewriting() {
+		$GLOBALS['pshl_test_options'] = array();
+		Plugin::activate();
+		$this->assertSame( '0', $GLOBALS['pshl_test_options'][ Plugin::OPTION_ENABLED ] );
+		$this->assertNotEmpty( $GLOBALS['pshl_test_options'][ Plugin::OPTION_LOGIN_SLUG ] );
+		$this->assertFalse( $this->invoke_plugin_method( 'is_login_rewrite_enabled' ) );
+		$GLOBALS['pshl_test_options'][ Plugin::OPTION_ENABLED ] = '1';
+		Plugin::activate();
+		$this->assertSame( '0', $GLOBALS['pshl_test_options'][ Plugin::OPTION_ENABLED ] );
+		unset( $GLOBALS['pshl_test_options'] );
+	}
+
+	public function test_network_defaults_and_site_overrides_and_legacy_installations() {
+		$GLOBALS['pshl_test_multisite'] = true;
+		$GLOBALS['pshl_test_options'] = array();
+		$GLOBALS['pshl_test_network_options'] = array(
+			'active_sitewide_plugins' => array( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME => 1 ),
+		);
+		Plugin::activate( true );
+		$this->assertSame( '0', $GLOBALS['pshl_test_network_options'][ Plugin::OPTION_ENABLED ] );
+		$this->assertFalse( $this->invoke_plugin_method( 'is_login_rewrite_enabled' ) );
+		$GLOBALS['pshl_test_network_options'][ Plugin::OPTION_ENABLED ] = '1';
+		$this->assertTrue( $this->invoke_plugin_method( 'is_login_rewrite_enabled' ) );
+		$GLOBALS['pshl_test_options'][ Plugin::OPTION_ENABLED ] = '0';
+		$this->assertFalse( $this->invoke_plugin_method( 'is_login_rewrite_enabled' ) );
+		$GLOBALS['pshl_test_blogs'][2]['options'][ Plugin::OPTION_ENABLED ] = '1';
+		$this->assertTrue( $this->invoke_plugin_method( 'is_login_rewrite_enabled', array( 2 ) ) );
+		$GLOBALS['pshl_test_network_options'][ Plugin::OPTION_ENABLED ] = '0';
+		$this->assertFalse( $this->invoke_plugin_method( 'is_login_rewrite_enabled', array( 2 ) ) );
+		$GLOBALS['pshl_test_network_options'][ Plugin::OPTION_ENABLED ] = '1';
+		Plugin::activate( true );
+		$this->assertFalse( $this->invoke_plugin_method( 'is_login_rewrite_enabled', array( 2 ) ) );
+		$this->assertSame( '1', $GLOBALS['pshl_test_blogs'][2]['options'][ Plugin::OPTION_ENABLED ] );
+		unset( $GLOBALS['pshl_test_network_options'][ Plugin::OPTION_ENABLED ], $GLOBALS['pshl_test_options'][ Plugin::OPTION_ENABLED ] );
+		$this->assertTrue( $this->invoke_plugin_method( 'is_login_rewrite_enabled' ) );
+		unset( $GLOBALS['pshl_test_multisite'], $GLOBALS['pshl_test_options'], $GLOBALS['pshl_test_network_options'], $GLOBALS['pshl_test_blogs'] );
+	}
+
+	public function test_disabled_routing_hooks_and_url_rewrites() {
+		$GLOBALS['pshl_test_options'] = array(
+			Plugin::OPTION_ENABLED => '0',
+			Plugin::OPTION_LOGIN_SLUG => 'secret',
+			'permalink_structure' => '/%postname%/',
+		);
+		$GLOBALS['pshl_test_hooks'] = array();
+		$this->invoke_plugin_method( 'register_core_hooks' );
+		$this->assertArrayNotHasKey( 'wp_loaded', $GLOBALS['pshl_test_hooks'] );
+		$this->assertArrayNotHasKey( 'plugins_loaded', $GLOBALS['pshl_test_hooks'] );
+		$url = 'https://example.test/wp-login.php';
+		$this->assertSame( $url, $this->invoke_plugin_method( 'filter_wp_login_php', array( $url, null, null, true ) ) );
+		$GLOBALS['pshl_test_options'][ Plugin::OPTION_ENABLED ] = '1';
+		$this->invoke_plugin_method( 'register_core_hooks' );
+		$this->assertArrayHasKey( 'wp_loaded', $GLOBALS['pshl_test_hooks'] );
+		$this->assertSame( 'https://example.test/secret/', $this->invoke_plugin_method( 'filter_wp_login_php', array( $url, null, null, true ) ) );
+		unset( $GLOBALS['pshl_test_options'], $GLOBALS['pshl_test_hooks'], $GLOBALS['pshl_test_removed_hooks'] );
+	}
+
+	public function test_disabled_network_prevents_site_rewrite_and_preserves_choice_in_form() {
+		$GLOBALS['pshl_test_multisite'] = true;
+		$GLOBALS['pshl_test_options'] = array( Plugin::OPTION_ENABLED => '1' );
+		$GLOBALS['pshl_test_network_options'] = array(
+			'active_sitewide_plugins' => array( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME => 1 ),
+			Plugin::OPTION_ENABLED => '0',
+		);
+		ob_start();
+		$this->invoke_plugin_method( 'enabled_input' );
+		$html = ob_get_clean();
+		$this->assertStringContainsString( 'disabled="disabled"', $html );
+		$this->assertStringNotContainsString( 'type="hidden"', $html );
+		$this->assertStringContainsString( 'saved site preference is retained', $html );
+		$this->assertFalse( $this->invoke_plugin_method( 'is_login_rewrite_enabled' ) );
+		unset( $GLOBALS['pshl_test_multisite'], $GLOBALS['pshl_test_options'], $GLOBALS['pshl_test_network_options'] );
+	}
+
+	public function test_cross_site_urls_and_welcome_emails_respect_disabled_site() {
+		$GLOBALS['pshl_test_multisite'] = true;
+		$GLOBALS['pshl_test_options'] = array( Plugin::OPTION_ENABLED => '1', Plugin::OPTION_LOGIN_SLUG => 'current-secret' );
+		$GLOBALS['pshl_test_network_options'] = array(
+			'active_sitewide_plugins' => array( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME => 1 ),
+			Plugin::OPTION_ENABLED => '1',
+		);
+		$GLOBALS['pshl_test_blogs'][2] = array(
+			'siteurl' => 'https://example.test/new-site',
+			'options' => array( Plugin::OPTION_ENABLED => '0', Plugin::OPTION_LOGIN_SLUG => 'new-secret' ),
+		);
+		$url = 'https://example.test/new-site/wp-login.php';
+		$this->assertSame( $url, $this->invoke_plugin_method( 'site_url', array( $url, 'wp-login.php', null, 2 ) ) );
+		$this->assertSame( 'Login: ' . $url, $this->invoke_plugin_method( 'welcome_email', array( 'Login: ' . $url, 2 ) ) );
+		$this->assertSame( array( 'backend' => 'original' ), $this->invoke_plugin_method( 'manage_sites_action_links', array( array( 'backend' => 'original' ), 2, 'new-site' ) ) );
+		unset( $GLOBALS['pshl_test_multisite'], $GLOBALS['pshl_test_options'], $GLOBALS['pshl_test_network_options'], $GLOBALS['pshl_test_blogs'] );
+	}
+
+	public function test_enabling_requires_valid_submitted_slugs_but_disabling_is_always_allowed() {
+		$GLOBALS['pshl_test_options'] = array( Plugin::OPTION_ENABLED => '0', Plugin::OPTION_LOGIN_SLUG => 'secret' );
+		$_POST[ Plugin::OPTION_LOGIN_SLUG ] = 'same';
+		$_POST[ Plugin::OPTION_REDIRECT_SLUG ] = 'same';
+		$this->assertSame( '0', $this->invoke_plugin_method( 'sanitize_enabled', array( '1' ) ) );
+		$this->assertNotEmpty( $GLOBALS['pshl_test_settings_errors'] );
+		$_POST[ Plugin::OPTION_REDIRECT_SLUG ] = 'not-found';
+		$this->assertSame( '1', $this->invoke_plugin_method( 'sanitize_enabled', array( '1' ) ) );
+		$this->assertSame( '0', $this->invoke_plugin_method( 'sanitize_enabled', array( '0' ) ) );
+		unset( $_POST[ Plugin::OPTION_LOGIN_SLUG ], $_POST[ Plugin::OPTION_REDIRECT_SLUG ], $GLOBALS['pshl_test_options'], $GLOBALS['pshl_test_settings_errors'] );
+	}
+
+	public function test_network_enable_save_and_invalid_submission() {
+		$GLOBALS['pshl_test_capabilities'] = array( 'manage_network_options' );
+		$GLOBALS['pshl_test_options'] = array( Plugin::OPTION_LOGIN_SLUG => 'secret' );
+		$GLOBALS['pshl_test_network_options'] = array( Plugin::OPTION_LOGIN_SLUG => 'secret', Plugin::OPTION_ENABLED => '0' );
+		$_POST[ Plugin::OPTION_LOGIN_SLUG ] = 'same';
+		$_POST[ Plugin::OPTION_REDIRECT_SLUG ] = 'same';
+		$_POST[ Plugin::OPTION_ENABLED ] = '1';
+		$this->invoke_plugin_method( 'update_wpmu_options' );
+		$this->assertSame( '0', $GLOBALS['pshl_test_network_options'][ Plugin::OPTION_ENABLED ] );
+		$_POST[ Plugin::OPTION_REDIRECT_SLUG ] = 'not-found';
+		$this->invoke_plugin_method( 'update_wpmu_options' );
+		$this->assertSame( '1', $GLOBALS['pshl_test_network_options'][ Plugin::OPTION_ENABLED ] );
+		$_POST[ Plugin::OPTION_REDIRECT_SLUG ] = 'same';
+		unset( $_POST[ Plugin::OPTION_ENABLED ] );
+		$this->invoke_plugin_method( 'update_wpmu_options' );
+		$this->assertSame( '0', $GLOBALS['pshl_test_network_options'][ Plugin::OPTION_ENABLED ] );
+		unset( $_POST[ Plugin::OPTION_LOGIN_SLUG ], $_POST[ Plugin::OPTION_REDIRECT_SLUG ], $GLOBALS['pshl_test_capabilities'], $GLOBALS['pshl_test_options'], $GLOBALS['pshl_test_network_options'], $GLOBALS['pshl_test_transients'] );
+	}
+
 	/**
 	 * Verify unsafe and reserved login slugs are normalized or rejected.
 	 *
@@ -300,6 +423,7 @@ final class LoginTest extends TestCase {
 		$GLOBALS['pshl_test_multisite'] = false;
 		include dirname( __DIR__ ) . '/uninstall.php';
 		$this->assertContains( array( 0, Plugin::OPTION_REDIRECT_DESTINATION ), $GLOBALS['pshl_test_deleted_options'] );
+		$this->assertContains( array( 0, Plugin::OPTION_ENABLED ), $GLOBALS['pshl_test_deleted_options'] );
 		$this->assertSame( array( Plugin::DISMISSIBLE_NOTICE_WARNING_COMMENTS ), $GLOBALS['pshl_test_deleted_site_transients'] );
 		$GLOBALS['pshl_test_deleted_options'] = array();
 		$GLOBALS['pshl_test_deleted_network_options'] = array();
@@ -308,6 +432,9 @@ final class LoginTest extends TestCase {
 		include dirname( __DIR__ ) . '/uninstall.php';
 		$this->assertSame( array( Plugin::DISMISSIBLE_NOTICE_WARNING_COMMENTS ), $GLOBALS['pshl_test_deleted_site_transients'] );
 		$this->assertContains( Plugin::OPTION_REDIRECT_DESTINATION, $GLOBALS['pshl_test_deleted_network_options'] );
+		$this->assertContains( Plugin::OPTION_ENABLED, $GLOBALS['pshl_test_deleted_network_options'] );
+		$this->assertContains( array( 1, Plugin::OPTION_ENABLED ), $GLOBALS['pshl_test_deleted_options'] );
+		$this->assertContains( array( 2, Plugin::OPTION_ENABLED ), $GLOBALS['pshl_test_deleted_options'] );
 		$this->assertContains( array( 1, Plugin::OPTION_REDIRECT_DESTINATION ), $GLOBALS['pshl_test_deleted_options'] );
 		$this->assertContains( array( 2, Plugin::OPTION_REDIRECT_DESTINATION ), $GLOBALS['pshl_test_deleted_options'] );
 		unset( $GLOBALS['pshl_test_uninstall'], $GLOBALS['pshl_test_uninstall_blog'], $GLOBALS['pshl_test_deleted_options'], $GLOBALS['pshl_test_deleted_network_options'], $GLOBALS['pshl_test_deleted_site_transients'], $GLOBALS['pshl_test_multisite'] );

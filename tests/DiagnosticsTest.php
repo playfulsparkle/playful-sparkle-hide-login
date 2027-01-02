@@ -10,6 +10,37 @@ use PlayfulSparkle\HideLogin\Diagnostics;
  * @package PlayfulSparkle\HideLogin
  */
 final class DiagnosticsTest extends TestCase {
+	public function test_health_check_reports_disabled_rewriting_without_probing_private_route() {
+		$plugin_class = new ReflectionClass( \PlayfulSparkle\HideLogin\Plugin::class );
+		$instance = $plugin_class->getProperty( 'instance' );
+		if ( PHP_VERSION_ID < 80100 ) {
+			$instance->setAccessible( true );
+		}
+		$instance->setValue( null, $plugin_class->newInstanceWithoutConstructor() );
+		$GLOBALS['pshl_test_options'] = array( \PlayfulSparkle\HideLogin\Plugin::OPTION_ENABLED => '0' );
+		$GLOBALS['pshl_test_capabilities'] = array( 'manage_options' );
+		$GLOBALS['pshl_test_http_requests'] = 0;
+		$diagnostics = ( new ReflectionClass( Diagnostics::class ) )->newInstanceWithoutConstructor();
+		try {
+			$diagnostics->ajax_health();
+			$this->fail( 'Expected a JSON response.' );
+		} catch ( PSHL_Test_Json_Response $response ) {
+			$this->assertCount( 1, $response->data['results'] );
+			$health_result = $response->data['results'][0];
+			$this->assertSame( 'Login URL rewriting', $health_result['check'] );
+			$this->assertSame( 'Warning', $health_result['status'] );
+			$this->assertStringContainsString( 'disabled', $health_result['result'] );
+			$this->assertStringContainsString( 'Enable it', $health_result['details'] );
+			$this->assertSame(
+				0,
+				$GLOBALS['pshl_test_http_requests'],
+				'The health check must not probe any login endpoint while rewriting is disabled.'
+			);
+		}
+		$instance->setValue( null, null );
+		unset( $GLOBALS['pshl_test_options'], $GLOBALS['pshl_test_capabilities'], $GLOBALS['pshl_test_http_requests'] );
+	}
+
 	/**
 	 * Verify default and private login endpoint references are detected.
 	 *

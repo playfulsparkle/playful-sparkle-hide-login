@@ -525,6 +525,20 @@ class Diagnostics {
 	public function ajax_health() {
 		$this->authorize_ajax( self::NONCE_HEALTH );
 
+		if ( ! Plugin::get_instance()->is_login_rewrite_enabled() ) {
+			wp_send_json_success( array(
+				'results' => array(
+					$this->health_row(
+						__( 'Login URL rewriting', 'playful-sparkle-hide-login' ),
+						'Warning',
+						__( 'Login URL rewriting is disabled for this site.', 'playful-sparkle-hide-login' ),
+						__( 'Enable it in the login settings to check the private login route.', 'playful-sparkle-hide-login' )
+					),
+				),
+			) );
+			return;
+		}
+
 		$request_budget_start = microtime( true );
 		$private_url = $this->private_login_url();
 		$private     = $this->inspect_request_with_budget( $private_url, $request_budget_start, 16 );

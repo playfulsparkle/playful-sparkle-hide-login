@@ -5,14 +5,14 @@
  * Usage: php tests/wordpress-http.php <site-url> <login-slug> <reset-key>
  */
 
-if ( $argc !== 4 ) {
-	fwrite( STDERR, "Expected site URL, private login slug, and reset key.\n" );
+if ( $argc !== 4 && ! ( 3 === $argc && 'disabled' === $argv[2] ) ) {
+	fwrite( STDERR, "Expected site URL and disabled, or site URL, private login slug, and reset key.\n" );
 	exit( 1 );
 }
 
 $base = rtrim( $argv[1], '/' );
 $slug = $argv[2];
-$key  = $argv[3];
+$key  = isset( $argv[3] ) ? $argv[3] : '';
 
 function pshl_http_request( $url, $headers = array() ) {
 	$context = stream_context_create(
@@ -50,6 +50,16 @@ function pshl_assert( $condition, $message ) {
 }
 
 try {
+	if ( 'disabled' === $slug && 3 === $argc ) {
+		$default = pshl_http_request( $base . '/wp-login.php' );
+		pshl_assert( 200 === $default['status'] && false !== strpos( $default['body'], 'id="loginform"' ), 'The standard login form is unavailable while rewriting is disabled.' );
+		$admin = pshl_http_request( $base . '/wp-admin/' );
+		$location = isset( $admin['headers']['location'][0] ) ? $admin['headers']['location'][0] : '';
+		pshl_assert( $admin['status'] >= 300 && $admin['status'] < 400 && false !== strpos( $location, 'wp-login.php' ), 'Admin did not redirect to the standard login while rewriting is disabled.' );
+		echo "Disabled WordPress login checks passed.\n";
+		exit( 0 );
+	}
+
 	$private_url = $base . '/?' . rawurlencode( $slug );
 	$default = pshl_http_request( $base . '/wp-login.php' );
 	pshl_assert( $default['status'] < 500 && false === strpos( $default['body'], 'id="loginform"' ), 'Default login exposed a form or returned a server error.' );

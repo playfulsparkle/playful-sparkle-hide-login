@@ -13,7 +13,7 @@ Hide the default WordPress login URL and redirect logged-out visitors to a custo
 
 == Description ==
 
-Playful Sparkle Hide Login lets you use a private URL for the WordPress login page. New installations receive a randomly generated login URL automatically. You can keep it or generate a replacement from the settings page.
+Playful Sparkle Hide Login lets you use a private URL for the WordPress login page. New installations receive a randomly generated login URL, but rewriting remains disabled until you enable it. You can keep the URL or generate a replacement from the settings page.
 
 Logged-out visitors who try to access the default wp-login.php page or protected administration pages can be sent to the site homepage or to a separate custom destination. The private login URL continues to use WordPress's normal authentication process.
 
@@ -41,7 +41,9 @@ Deactivating the plugin restores the standard WordPress login and administration
 3. Open Settings > Playful Sparkle Hide Login.
 4. Review the generated login URL or generate a replacement.
 5. Choose whether blocked requests should go to the homepage or a custom destination. The custom destination must be different from the login path.
-6. Save your settings and bookmark the complete login URL.
+6. Bookmark the complete login URL, check Enable login URL rewriting for this site, and save your settings.
+
+Rewriting is off after activation or reactivation. Disabling the checkbox restores the standard WordPress login route. Existing active installations keep their behavior when upgrading.
 
 Keep the login URL somewhere safe. Exclude it from page caching at every layer, including cache plugins, hosting or server caches, reverse proxies and CDNs. WP Rocket does not automatically exclude custom login URLs. Add the current path under Cache > Never Cache URL(s):
 https://wp-rocket.me/docs/exclude-pages-from-the-cache/
@@ -81,7 +83,7 @@ Diagnostics are manual and read-only. They do not run in the background, submit 
 
 == Multisite ==
 
-Network activation provides network-wide login and redirection defaults. Individual sites can use their own settings where site-level overrides are available. New-site welcome emails use the relevant site's configured login URL.
+Network activation or reactivation starts with rewriting disabled on every site. Enable it in Network Admin > Settings. Sites inherit the enabled network setting unless they save a site-specific choice. Disabling the network switch restores the standard login for every site while retaining site choices, which take effect again if the network switch is enabled. New-site welcome emails use the relevant site's active login URL.
 
 Use the network administration settings to manage network defaults. When managing a site-specific activation or configuration with WP-CLI, select the intended site with --url=https://site.example.
 

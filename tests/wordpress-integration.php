@@ -31,8 +31,8 @@ $assert(
 	'The plugin singleton initializes successfully.'
 );
 $assert(
-	false !== has_action( 'init', array( \PlayfulSparkle\HideLogin\Plugin::get_instance(), 'init_block_access' ) ),
-	'The plugin init hook is registered.'
+	false !== has_filter( 'site_url', array( \PlayfulSparkle\HideLogin\Plugin::get_instance(), 'site_url' ) ),
+	'The plugin URL filter is registered.'
 );
 
 if ( $failures ) {

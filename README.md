@@ -10,7 +10,7 @@ Change the public WordPress login URL and choose where visitors are sent when th
 
 ## Features
 
-- Set a private login URL. New installations receive a randomly generated URL automatically, and you can generate a replacement from the settings page.
+- Opt in to a private login URL. New installations receive a randomly generated URL, but the standard login remains available until rewriting is enabled.
 - Send logged-out visitors who access the default login page or protected administration pages to the homepage or a separate custom destination.
 - Keep supported WordPress login, logout, password recovery, registration and account-confirmation workflows working.
 - Use the plugin with WordPress Multisite, with network-wide defaults and individual site settings.
@@ -28,7 +28,9 @@ The plugin does not rename or modify WordPress core files and does not require r
 3. Open **Settings → Playful Sparkle Hide Login**.
 4. Review the generated login URL. You can keep it or generate a new one.
 5. Choose whether blocked requests should go to the homepage or a custom destination. The custom destination must be different from the login path.
-6. Save your settings and bookmark the complete login URL.
+6. Bookmark the complete login URL, check **Enable login URL rewriting for this site**, and save your settings.
+
+Rewriting is off after activation or reactivation. Disabling the checkbox restores the standard WordPress login route. Existing active installations keep their behavior when upgrading.
 
 Keep the login URL somewhere safe. Exclude it from page caching at every layer, including cache plugins, hosting or server caches, reverse proxies and CDNs. WP Rocket does not automatically exclude custom login URLs; add the current path under **Cache → Never Cache URL(s)**.
 
@@ -59,7 +61,7 @@ WordPress privacy-request confirmation emails do not contain the private login p
 
 ## Multisite
 
-Network activation provides network-wide login and redirection defaults. Individual sites can use their own settings where site-level overrides are available. New-site welcome emails use the relevant site's configured login URL.
+Network activation or reactivation starts with rewriting disabled on every site. In **Network Admin → Settings**, enable rewriting for the network and configure the login and redirection URLs. Sites inherit the enabled network setting unless they save a site-specific choice. Disabling the network switch restores the standard login for every site while retaining site choices; those choices take effect again if the network switch is enabled. New-site welcome emails use the relevant site's active login URL.
 
 ## Security notes
 

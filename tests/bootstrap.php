@@ -9,6 +9,112 @@
 
 define( 'ABSPATH', dirname( __DIR__ ) . DIRECTORY_SEPARATOR );
 define( 'WP_CONTENT_DIR', ABSPATH . 'wp-content' );
+define( 'PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME', 'playful-sparkle-hide-login/playful-sparkle-hide-login.php' );
+
+function add_action( $hook, $callback, $priority = 10, $accepted_args = 1 ) {
+	$GLOBALS['pshl_test_hooks'][ $hook ][] = $callback;
+}
+function add_filter( $hook, $callback, $priority = 10, $accepted_args = 1 ) {
+	add_action( $hook, $callback, $priority, $accepted_args );
+}
+function remove_action( $hook, $callback, $priority = 10 ) {
+	$GLOBALS['pshl_test_removed_hooks'][] = array( $hook, $callback );
+}
+function do_action( $hook ) {}
+function is_plugin_active_for_network( $plugin ) {
+	return isset( $GLOBALS['pshl_test_network_options']['active_sitewide_plugins'][ $plugin ] );
+}
+function get_blog_option( $blog_id, $option, $default = false ) {
+	return isset( $GLOBALS['pshl_test_blogs'][ $blog_id ]['options'][ $option ] )
+		? $GLOBALS['pshl_test_blogs'][ $blog_id ]['options'][ $option ]
+		: $default;
+}
+if ( ! function_exists( 'add_option' ) ) {
+	/**
+	 * Test-double implementation of add_option().
+	 *
+	 * @param string $option Option name.
+	 * @param mixed  $value  Option value.
+	 * @return bool Whether the option was added.
+	 */
+	function add_option( $option, $value ) {
+		$options = isset( $GLOBALS['pshl_test_options'] ) ? $GLOBALS['pshl_test_options'] : array();
+		if ( array_key_exists( $option, $options ) ) {
+			return false;
+		}
+		$GLOBALS['pshl_test_options'][ $option ] = $value;
+		return true;
+	}
+}
+
+if ( ! function_exists( 'update_option' ) ) {
+	/**
+	 * Test-double implementation of update_option().
+	 *
+	 * @param string $option Option name.
+	 * @param mixed  $value  Option value.
+	 * @return bool Whether the option was updated.
+	 */
+	function update_option( $option, $value ) {
+		$GLOBALS['pshl_test_options'][ $option ] = $value;
+		return true;
+	}
+}
+
+if ( ! function_exists( 'esc_attr' ) ) {
+	/**
+	 * Test-double implementation of esc_attr().
+	 *
+	 * @param mixed $value Value to escape.
+	 * @return string Escaped attribute value.
+	 */
+	function esc_attr( $value ) {
+		return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8' );
+	}
+}
+
+if ( ! function_exists( 'checked' ) ) {
+	/**
+	 * Test-double implementation of checked().
+	 *
+	 * @param mixed $checked Value being checked.
+	 * @param mixed $current Current value.
+	 * @param bool  $echo    Whether to echo the result.
+	 * @return string Checked attribute or an empty string.
+	 */
+	function checked( $checked, $current = true, $echo = true ) {
+		$result = (string) $checked === (string) $current ? ' checked="checked"' : '';
+		if ( $echo ) {
+			echo $result;
+		}
+		return $result;
+	}
+}
+
+if ( ! function_exists( 'disabled' ) ) {
+	/**
+	 * Test-double implementation of disabled().
+	 *
+	 * @param mixed $disabled Value being checked.
+	 * @param mixed $current  Current value.
+	 * @param bool  $echo     Whether to echo the result.
+	 * @return string Disabled attribute or an empty string.
+	 */
+	function disabled( $disabled, $current = true, $echo = true ) {
+		$result = (string) $disabled === (string) $current ? ' disabled="disabled"' : '';
+		if ( $echo ) {
+			echo $result;
+		}
+		return $result;
+	}
+}
+function add_site_option( $option, $value ) {
+	if ( array_key_exists( $option, isset( $GLOBALS['pshl_test_network_options'] ) ? $GLOBALS['pshl_test_network_options'] : array() ) ) {
+		return false;
+	}
+	$GLOBALS['pshl_test_network_options'][ $option ] = $value;
+	return true;
+}
 
 if ( ! function_exists( 'sanitize_title_with_dashes' ) ) {
 	/**
@@ -247,6 +353,9 @@ if ( ! function_exists( 'check_ajax_referer' ) ) {
 		return $post->url;
 	}
 	function wp_remote_get( $url, $args ) {
+		$GLOBALS['pshl_test_http_requests'] = isset( $GLOBALS['pshl_test_http_requests'] )
+			? $GLOBALS['pshl_test_http_requests'] + 1
+			: 1;
 		if ( isset( $GLOBALS['pshl_test_clock'] ) ) {
 			$GLOBALS['pshl_test_clock'] += 13;
 		}

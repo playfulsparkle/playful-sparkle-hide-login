@@ -22,6 +22,7 @@ class Plugin {
 	 * Rendered HTML IDs use kebab-case and are kept in separate constants.
 	 */
 	const OPTION_LOGIN_SLUG = 'playful_sparkle_hide_login_login_slug';
+	const OPTION_ENABLED = 'playful_sparkle_hide_login_enabled';
 	const OPTION_REDIRECT_SLUG = 'playful_sparkle_hide_login_redirect_slug';
 	const OPTION_REDIRECT_DESTINATION = 'playful_sparkle_hide_login_redirect_destination';
 	const SETTINGS_SECTION_ID = 'playful_sparkle_hide_login_settings_section';
@@ -139,16 +140,21 @@ class Plugin {
 	 * @return void
 	 */
 	private function register_core_hooks() {
+		add_filter( 'plugin_action_links_' . PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME, array( $this, 'plugin_action_links' ) );
+		add_filter( 'site_url', array( $this, 'site_url' ), 10, 4 );
+		add_filter( 'network_site_url', array( $this, 'network_site_url' ), 10, 3 );
+		add_filter( 'update_welcome_email', array( $this, 'welcome_email' ), 10, 2 );
+
+		if ( ! $this->is_login_rewrite_enabled() ) {
+			return;
+		}
+
 		add_action( 'plugins_loaded', array( $this, 'plugins_loaded' ), 9999 );
 		add_action( 'init', array( $this, 'init_block_access' ) );
 		add_action( 'wp_loaded', array( $this, 'wp_loaded' ) );
 		add_action( 'setup_theme', array( $this, 'setup_theme' ), 1 );
 
-		add_filter( 'plugin_action_links_' . PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME, array( $this, 'plugin_action_links' ) );
-		add_filter( 'site_url', array( $this, 'site_url' ), 10, 4 );
-		add_filter( 'network_site_url', array( $this, 'network_site_url' ), 10, 3 );
 		add_filter( 'wp_redirect', array( $this, 'wp_redirect' ), 10, 2 );
-		add_filter( 'update_welcome_email', array( $this, 'welcome_email' ), 10, 2 );
 
 		remove_action( 'template_redirect', 'wp_redirect_admin_locations', 1000 );
 
@@ -595,6 +601,46 @@ class Plugin {
 		return get_blog_option( $blog_id, $option_name, $default );
 	}
 
+	private function is_network_rewrite_disabled() {
+		return is_multisite()
+			&& $this->is_plugin_active_for_network_lightweight( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME )
+			&& '0' === (string) $this->get_network_setting_option( self::OPTION_ENABLED, null );
+	}
+
+	/**
+	 * Resolve the site override, network default, or pre-checkbox legacy setting.
+	 *
+	 * @param int|string|null $blog_id Optional site ID.
+	 * @return bool
+	 */
+	public function is_login_rewrite_enabled( $blog_id = null ) {
+		if ( $this->is_network_rewrite_disabled() ) {
+			return false;
+		}
+		$enabled = $blog_id
+			? $this->get_blog_setting_option( $blog_id, self::OPTION_ENABLED, null )
+			: $this->get_site_setting_option( self::OPTION_ENABLED, null );
+		if ( null !== $enabled ) {
+			return '1' === (string) $enabled;
+		}
+
+		if ( is_multisite() && $this->is_plugin_active_for_network_lightweight( PLAYFUL_SPARKLE_HIDE_LOGIN_BASENAME ) ) {
+			$enabled = $this->get_network_setting_option( self::OPTION_ENABLED, null );
+			if ( null !== $enabled ) {
+				return '1' === (string) $enabled;
+			}
+			$network_slug = $this->get_network_setting_option( self::OPTION_LOGIN_SLUG, false );
+			if ( is_string( $network_slug ) && '' !== $network_slug ) {
+				return true;
+			}
+		}
+
+		$legacy_slug = $blog_id
+			? $this->get_blog_setting_option( $blog_id, self::OPTION_LOGIN_SLUG, false )
+			: $this->get_site_setting_option( self::OPTION_LOGIN_SLUG, false );
+		return is_string( $legacy_slug ) && '' !== $legacy_slug;
+	}
+
 	/**
 	 * Normalize a submitted URL slug without accepting path or query delimiters.
 	 *
@@ -955,6 +1001,9 @@ class Plugin {
 
 			if ( preg_match( '/^blog-(\d+)(.*)/', $node->id, $matches ) ) {
 				$blog_id = $matches[1];
+				if ( ! $this->is_login_rewrite_enabled( $blog_id ) ) {
+					continue;
+				}
 				if ( $login_slug = $this->new_login_slug( $blog_id ) ) {
 					if ( ! $matches[2] || '-d' === $matches[2] ) {
 						$args       = $node;
@@ -1217,6 +1266,7 @@ class Plugin {
 	public static function activate( $network_wide = false ) {
 		try {
 			if ( is_multisite() && $network_wide ) {
+				update_site_option( self::OPTION_ENABLED, '0' );
 				$existing_slug = get_site_option( self::OPTION_LOGIN_SLUG, false );
 				if ( false === $existing_slug || '' === $existing_slug ) {
 					$generated_slug = self::generate_secure_login_slug();
@@ -1227,6 +1277,7 @@ class Plugin {
 					}
 				}
 			} else {
+				update_option( self::OPTION_ENABLED, '0' );
 				$existing_slug = get_option( self::OPTION_LOGIN_SLUG, false );
 				if ( false === $existing_slug || '' === $existing_slug ) {
 					$generated_slug = self::generate_secure_login_slug();
@@ -1276,6 +1327,13 @@ class Plugin {
 		<?php $this->render_public_login_warning(); ?>
 		<p><?php esc_html_e( 'Set the network-wide default login URL and the URL used as a decoy for blocked requests. Individual sites can override the login URL in their own settings.', 'playful-sparkle-hide-login' ); ?></p>
 		<table class="form-table" role="presentation">
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Login URL rewriting', 'playful-sparkle-hide-login' ); ?></th>
+				<td>
+					<label><input type="checkbox" name="<?php echo esc_attr( self::OPTION_ENABLED ); ?>" value="1"<?php checked( '1', (string) $this->get_network_setting_option( self::OPTION_ENABLED, $this->get_network_setting_option( self::OPTION_LOGIN_SLUG, false ) ? '1' : '0' ) ); ?>> <?php esc_html_e( 'Enable login URL rewriting for the network', 'playful-sparkle-hide-login' ); ?></label>
+					<p class="description"><?php esc_html_e( 'When enabled, sites can disable rewriting individually. Disabling it here restores the standard login on every site. Bookmark the login URL before enabling it.', 'playful-sparkle-hide-login' ); ?></p>
+				</td>
+			</tr>
 			<tr>
 				<th scope="row"><label for="<?php echo esc_attr( self::HTML_LOGIN_SLUG_ID ); ?>"><?php esc_html_e( 'Network-wide login URL', 'playful-sparkle-hide-login' ); ?></label></th>
 				<td>
@@ -1343,10 +1401,14 @@ class Plugin {
 			update_site_option( self::OPTION_LOGIN_SLUG, $login_slug );
 			update_site_option( self::OPTION_REDIRECT_SLUG, $redirect_slug );
 			update_site_option( self::OPTION_REDIRECT_DESTINATION, $destination );
+			update_site_option( self::OPTION_ENABLED, '1' === $this->get_post_parameter( self::OPTION_ENABLED ) ? '1' : '0' );
 			delete_transient( 'pshl_network_error_' . get_current_user_id() );
 			return;
 		}
 
+		if ( '1' !== $this->get_post_parameter( self::OPTION_ENABLED ) ) {
+			update_site_option( self::OPTION_ENABLED, '0' );
+		}
 		set_transient( 'pshl_network_error_' . get_current_user_id(), true, 60 );
 	}
 
@@ -1379,7 +1441,7 @@ class Plugin {
 		add_settings_error(
 			self::SETTINGS_NETWORK_ERROR_ID,
 			self::SETTINGS_ERROR_NETWORK_SLUGS,
-			__( 'The network login URL and redirection URL must be valid, distinct path segments. Existing settings were preserved.', 'playful-sparkle-hide-login' ),
+			__( 'The network login URL and redirection URL must be valid, distinct path segments. Existing URLs were preserved.', 'playful-sparkle-hide-login' ),
 			'error'
 		);
 	}
@@ -1402,6 +1464,14 @@ class Plugin {
 		);
 
 		add_settings_field(
+				self::OPTION_ENABLED,
+				esc_html__( 'Login URL rewriting', 'playful-sparkle-hide-login' ),
+				array( $this, 'enabled_input' ),
+				'general',
+				self::SETTINGS_SECTION_ID
+		);
+
+		add_settings_field(
 				self::OPTION_LOGIN_SLUG,
 				'<label for="' . esc_attr( self::HTML_LOGIN_SLUG_ID ) . '">' . esc_html__( 'Login URL', 'playful-sparkle-hide-login' ) . '</label>',
 				array( $this, 'login_slug_input' ),
@@ -1420,7 +1490,46 @@ class Plugin {
 		register_setting( 'general', self::OPTION_LOGIN_SLUG, array( $this, 'sanitize_login_slug' ) );
 		register_setting( 'general', self::OPTION_REDIRECT_SLUG, array( $this, 'sanitize_redirect_slug' ) );
 		register_setting( 'general', self::OPTION_REDIRECT_DESTINATION, array( $this, 'sanitize_redirect_destination' ) );
+		if ( ! $this->is_network_rewrite_disabled() ) {
+			register_setting( 'general', self::OPTION_ENABLED, array( $this, 'sanitize_enabled' ) );
+		}
 
+	}
+
+	/**
+	 * Reject enabling with an invalid submitted login or redirection URL.
+	 *
+	 * @param mixed $value Submitted checkbox value.
+	 * @return string
+	 */
+	public function sanitize_enabled( $value ) {
+		if ( ! is_string( $value ) || '1' !== $value ) {
+			return '0';
+		}
+
+		$login_slug = $this->get_submitted_slug( self::OPTION_LOGIN_SLUG, $this->get_effective_setting_slug( self::OPTION_LOGIN_SLUG, '' ) );
+		$redirect_slug = $this->get_submitted_slug( self::OPTION_REDIRECT_SLUG, $this->get_effective_setting_slug( self::OPTION_REDIRECT_SLUG, '404' ) );
+		$valid = $this->is_submitted_redirect_destination_homepage()
+			? $this->is_valid_login_slug( $login_slug, '' )
+			: $this->is_valid_settings_pair( $login_slug, $redirect_slug );
+		if ( ! $valid ) {
+			add_settings_error( self::OPTION_ENABLED, 'invalid_enable_settings', __( 'Login URL rewriting was not changed because the submitted URLs are invalid.', 'playful-sparkle-hide-login' ), 'error' );
+			return $this->is_login_rewrite_enabled() ? '1' : '0';
+		}
+		return '1';
+	}
+
+	public function enabled_input() {
+		?>
+		<?php if ( ! $this->is_network_rewrite_disabled() ) : ?>
+			<input type="hidden" name="<?php echo esc_attr( self::OPTION_ENABLED ); ?>" value="0">
+		<?php endif; ?>
+		<label><input type="checkbox" name="<?php echo esc_attr( self::OPTION_ENABLED ); ?>" value="1"<?php checked( $this->is_login_rewrite_enabled() ); ?><?php disabled( $this->is_network_rewrite_disabled() ); ?>> <?php esc_html_e( 'Enable login URL rewriting for this site', 'playful-sparkle-hide-login' ); ?></label>
+		<p class="description"><?php esc_html_e( 'Bookmark the login URL before enabling it. Disabling restores the standard WordPress login URL.', 'playful-sparkle-hide-login' ); ?></p>
+		<?php if ( $this->is_network_rewrite_disabled() ) : ?>
+			<p class="description"><?php esc_html_e( 'Rewriting is disabled in Network Settings. Your saved site preference is retained.', 'playful-sparkle-hide-login' ); ?></p>
+		<?php endif; ?>
+		<?php
 	}
 
 	/**
@@ -1649,7 +1758,8 @@ class Plugin {
 
 		global $pagenow;
 
-		if ( ! is_network_admin()
+		if ( $this->is_login_rewrite_enabled()
+			 && ! is_network_admin()
 			 && $pagenow === 'options-general.php'
 			 && null !== $this->get_get_parameter( 'settings-updated' )
 			 && null === $this->get_get_parameter( 'page' ) ) {
@@ -1985,7 +2095,15 @@ class Plugin {
 	 * @return string Filtered URL.
 	 */
 	public function network_site_url( $url, $path, $scheme ) {
-		return $this->filter_wp_login_php( $url, $scheme, null, true );
+		$blog_id = null;
+		if ( is_multisite() ) {
+			if ( function_exists( 'get_main_site_id' ) ) {
+				$blog_id = get_main_site_id();
+			} elseif ( isset( $GLOBALS['current_site']->blog_id ) ) {
+				$blog_id = $GLOBALS['current_site']->blog_id;
+			}
+		}
+		return $this->filter_wp_login_php( $url, $scheme, $blog_id, true );
 	}
 
 	/**
@@ -2110,6 +2228,10 @@ class Plugin {
 	public function filter_wp_login_php( $url, $scheme = null, $blog_id = null, $trusted_wordpress_url = false ) {
 		global $pagenow;
 
+		if ( ! $this->is_login_rewrite_enabled( $blog_id ) ) {
+			return $url;
+		}
+
 		$origin_url = $url;
 
 		if ( ! is_string( $url ) || ! $this->is_local_url( $url, $blog_id, $trusted_wordpress_url ) ) {
@@ -2187,7 +2309,7 @@ class Plugin {
 	 * @return mixed Original value when not a string, otherwise filtered text.
 	 */
 	public function welcome_email( $value, $blog_id ) {
-		if ( ! is_string( $value ) ) {
+		if ( ! is_string( $value ) || ! $this->is_login_rewrite_enabled( $blog_id ) ) {
 			return $value;
 		}
 
@@ -2598,7 +2720,7 @@ class Plugin {
 	 * @return array<string, string> Filtered action links.
 	 */
 	public function manage_sites_action_links( $actions, $blog_id, $blogname ) {
-		if ( ! is_array( $actions ) ) {
+		if ( ! is_array( $actions ) || ! $this->is_login_rewrite_enabled( $blog_id ) ) {
 			return $actions;
 		}
 
