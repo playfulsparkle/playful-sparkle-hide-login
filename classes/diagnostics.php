@@ -520,6 +520,17 @@ class Diagnostics
 	}
 
 	/**
+	 * Detect the WordPress core login screen by its body class.
+	 *
+	 * @param string $body Response body.
+	 * @return bool
+	 */
+	private function is_core_login_screen($body)
+	{
+		return 1 === preg_match('/<body\b[^>]*\sclass=(["\'])(?:(?!\1).)*\blogin-action-/is', (string) $body);
+	}
+
+	/**
 	 * Detect a redirect loop without following redirects.
 	 *
 	 * @param array $urls Ordered URLs.
@@ -631,7 +642,7 @@ class Diagnostics
 
 		$results = array(
 			$this->private_health_row($private),
-			$this->default_health_row($default),
+			$this->default_health_row($default, $private_url),
 			$this->admin_health_row($admin, $private_url, $admin_url),
 			$this->recovery_health_row($recovery),
 			$this->logout_health_row($logout_url),
@@ -676,10 +687,11 @@ class Diagnostics
 	/**
 	 * Build the default-login endpoint health finding.
 	 *
-	 * @param array $response Inspected response.
+	 * @param array  $response Inspected response.
+	 * @param string $private_url Private login URL.
 	 * @return array
 	 */
-	private function default_health_row($response)
+	private function default_health_row($response, $private_url)
 	{
 		if (!$response['ok']) {
 			return $this->health_row(__('Default login endpoint', 'playful-sparkle-hide-login'), 'Inconclusive', __('The loopback request was unavailable.', 'playful-sparkle-hide-login'), __('No conclusion was drawn from a request failure.', 'playful-sparkle-hide-login'));
@@ -687,10 +699,18 @@ class Diagnostics
 
 		$location = isset($response['headers']['location']) ? (string) $response['headers']['location'] : '';
 
-		if ($this->has_login_form($response['body'])) {
+		// A blocked request renders the theme's 404 page, which may contain its own login form.
+		$is_blocked = '' !== $location || 404 === $response['status'] || 403 === $response['status'];
+
+		$private_term = self::private_reference_term($private_url);
+
+		if ($this->is_core_login_screen($response['body']) || (!$is_blocked && $this->has_login_form($response['body']))) {
 			$status = 'Failed';
 			$result = __('The default endpoint served a normal login form.', 'playful-sparkle-hide-login');
-		} elseif ('' !== $location || 404 === $response['status'] || 403 === $response['status']) {
+		} elseif ('' !== $private_term && false !== stripos($response['body'], $private_term)) {
+			$status = 'Warning';
+			$result = __('The response from the default endpoint contains the private login URL. Check the login links and forms in your theme and plugins.', 'playful-sparkle-hide-login');
+		} elseif ($is_blocked) {
 			$status = 'Passed';
 			$result = __('The default endpoint was blocked or redirected according to the configured route.', 'playful-sparkle-hide-login');
 		} else {

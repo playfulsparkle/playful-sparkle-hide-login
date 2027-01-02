@@ -327,6 +327,10 @@ msgstr ""
 msgid "The default endpoint served a normal login form."
 msgstr ""
 
+#: classes/diagnostics.php:712
+msgid "The response from the default endpoint contains the private login URL. Check the login links and forms in your theme and plugins."
+msgstr ""
+
 #: classes/diagnostics.php:594
 msgid "The default endpoint was blocked or redirected according to the configured route."
 msgstr ""

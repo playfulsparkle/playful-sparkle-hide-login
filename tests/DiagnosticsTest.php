@@ -215,6 +215,39 @@ final class DiagnosticsTest extends TestCase
 		unset($_GET['tab'], $GLOBALS['pshl_test_capabilities']);
 	}
 
+	public function test_default_endpoint_check_tells_the_core_login_screen_from_a_theme_form()
+	{
+		$diagnostics = (new ReflectionClass(Diagnostics::class))->newInstanceWithoutConstructor();
+
+		$method = (new ReflectionClass(Diagnostics::class))->getMethod('default_health_row');
+
+		if (PHP_VERSION_ID < 80100) {
+			$method->setAccessible(true);
+		}
+
+		$private_url = 'https://example.test/secret/';
+
+		$theme_form = '<body class="error404"><form id="loginform" action="%s"><input name="log"><input name="wp-submit"></form></body>';
+
+		$core_screen = '<body class="login no-js login-action-login wp-core-ui"><form id="loginform"><input name="log"></form></body>';
+
+		$cases = array(
+			array(404, sprintf($theme_form, '/wp-login.php'), 'Passed'),
+			array(404, sprintf($theme_form, $private_url), 'Warning'),
+			array(404, '<a href="' . $private_url . '">Log in</a>', 'Warning'),
+			array(404, $core_screen, 'Failed'),
+			array(200, $core_screen, 'Failed'),
+			array(200, sprintf($theme_form, '/wp-login.php'), 'Failed'),
+			array(404, '<body class="error404"></body>', 'Passed'),
+		);
+
+		foreach ($cases as $index => $case) {
+			$row = $method->invoke($diagnostics, array('ok' => true, 'status' => $case[0], 'headers' => array(), 'body' => $case[1]), $private_url);
+
+			$this->assertSame($case[2], $row['status'], 'Case ' . $index);
+		}
+	}
+
 	/**
 	 * Verify external, credential-bearing and same-origin URL rules.
 	 *
