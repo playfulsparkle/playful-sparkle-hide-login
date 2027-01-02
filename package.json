@@ -10,6 +10,7 @@
 		"test": "wp-scripts test-unit-js --runInBand && composer test",
 		"build": "composer validate --strict && npm run lint && npm test && npm run zip",
 		"make-pot": "wp i18n make-pot . languages/playful-sparkle-hide-login.pot --exclude=node_modules,vendor,.git,tests",
+		"update-po": "wp i18n update-po languages/playful-sparkle-hide-login.pot languages",
 		"make-mo": "wp i18n make-mo languages",
 		"zip": "node scripts/package-plugin.js"
 	},

@@ -9,7 +9,7 @@ Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Change the public WordPress login URL and choose where logged-out visitors are sent when they try to access the default login page or protected administration pages.
+Hide the default WordPress login URL and redirect logged-out visitors to a custom homepage or destination.
 
 == Description ==
 

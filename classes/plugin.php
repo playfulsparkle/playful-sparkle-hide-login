@@ -1356,12 +1356,12 @@ class Plugin {
 	 * @return string homepage or custom.
 	 */
 	private function get_submitted_redirect_destination() {
-		if ( ! isset( $_POST[ self::OPTION_REDIRECT_DESTINATION ] ) ) {
+		$submitted_destination = $this->get_post_parameter( self::OPTION_REDIRECT_DESTINATION );
+		if ( null === $submitted_destination || false === $submitted_destination ) {
 			return 'custom';
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- This value is read only after check_admin_referer() in update_wpmu_options().
-		$destination = sanitize_key( wp_unslash( $_POST[ self::OPTION_REDIRECT_DESTINATION ] ) );
+		$destination = sanitize_key( $submitted_destination );
 		return 'homepage' === $destination ? 'homepage' : 'custom';
 	}
 

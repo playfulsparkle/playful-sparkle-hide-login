@@ -560,14 +560,17 @@ class Diagnostics {
 			return $this->health_row( __( 'Private login endpoint', 'playful-sparkle-hide-login' ), 'Inconclusive', __( 'The local request could not be completed.', 'playful-sparkle-hide-login' ), __( 'Local HTTP restrictions or hosting firewalls can prevent loopback requests.', 'playful-sparkle-hide-login' ) );
 		}
 		if ( $response['status'] >= 400 ) {
+			/* translators: %d: HTTP status code returned by the private login endpoint. */
 			return $this->health_row( __( 'Private login endpoint', 'playful-sparkle-hide-login' ), 'Failed', __( 'The private endpoint returned an error response.', 'playful-sparkle-hide-login' ), sprintf( __( 'HTTP status: %d', 'playful-sparkle-hide-login' ), $response['status'] ) );
 		}
 		if ( '' !== $location ) {
 			return $this->health_row( __( 'Private login endpoint', 'playful-sparkle-hide-login' ), 'Warning', __( 'The private endpoint redirects before serving a login form.', 'playful-sparkle-hide-login' ), __( 'Unexpected redirects may indicate routing or security-rule conflicts.', 'playful-sparkle-hide-login' ) );
 		}
 		if ( $this->has_login_form( $response['body'] ) ) {
+			/* translators: %d: HTTP status code returned by the private login endpoint. */
 			return $this->health_row( __( 'Private login endpoint', 'playful-sparkle-hide-login' ), 'Passed', __( 'The private endpoint serves a login form.', 'playful-sparkle-hide-login' ), sprintf( __( 'HTTP status: %d', 'playful-sparkle-hide-login' ), $response['status'] ) );
 		}
+		/* translators: %d: HTTP status code returned by the private login endpoint. */
 		return $this->health_row( __( 'Private login endpoint', 'playful-sparkle-hide-login' ), 'Warning', __( 'The response did not contain recognizable login-form markup.', 'playful-sparkle-hide-login' ), sprintf( __( 'HTTP status: %d', 'playful-sparkle-hide-login' ), $response['status'] ) );
 	}
 
@@ -593,6 +596,7 @@ class Diagnostics {
 			$status = 'Warning';
 			$result = __( 'The default endpoint did not expose a login form, but its final routing was not conclusive.', 'playful-sparkle-hide-login' );
 		}
+		/* translators: %d: HTTP status code returned by the default login endpoint. */
 		return $this->health_row( __( 'Default login endpoint', 'playful-sparkle-hide-login' ), $status, $result, sprintf( __( 'HTTP status: %d', 'playful-sparkle-hide-login' ), $response['status'] ) );
 	}
 
@@ -623,6 +627,7 @@ class Diagnostics {
 			$status = 'Warning';
 			$result = __( 'No redirect was observed for the unauthenticated administration request.', 'playful-sparkle-hide-login' );
 		}
+		/* translators: %d: HTTP status code returned by the administration endpoint. */
 		return $this->health_row( __( 'Administration endpoint', 'playful-sparkle-hide-login' ), $status, $result, sprintf( __( 'HTTP status: %d', 'playful-sparkle-hide-login' ), $response['status'] ) );
 	}
 
@@ -637,6 +642,7 @@ class Diagnostics {
 			return $this->health_row( __( 'Password recovery', 'playful-sparkle-hide-login' ), 'Inconclusive', __( 'The recovery endpoint could not be requested.', 'playful-sparkle-hide-login' ), __( 'No password recovery action was submitted.', 'playful-sparkle-hide-login' ) );
 		}
 		$status = $response['status'] >= 400 ? 'Warning' : 'Passed';
+		/* translators: %d: HTTP status code returned by the password-recovery endpoint. */
 		return $this->health_row( __( 'Password recovery', 'playful-sparkle-hide-login' ), $status, __( 'The generated recovery GET endpoint was accessible or returned a site-level response.', 'playful-sparkle-hide-login' ), sprintf( __( 'HTTP status: %d', 'playful-sparkle-hide-login' ), $response['status'] ) );
 	}
 
@@ -664,6 +670,7 @@ class Diagnostics {
 	private function redirect_loop_health_row( $private_url, $default_url, $admin_url ) {
 		$loop = self::detect_redirect_loop( array( $private_url, $default_url, $this->decoy_url(), $admin_url, home_url( '/' ) ) );
 		if ( $loop['loop'] ) {
+			/* translators: %s: URL that repeated during redirect-loop detection. */
 			$route_detail = sprintf( __( 'Repeated route: %s', 'playful-sparkle-hide-login' ), esc_url_raw( $loop['url'] ) );
 		} else {
 			$route_detail = __( 'Intentional homepage or decoy repetitions are not treated as loops. Redirect depth is limited and external hosts are not followed.', 'playful-sparkle-hide-login' );

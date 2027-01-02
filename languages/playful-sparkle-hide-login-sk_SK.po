@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Playful Sparkle <hello@playfulsparkle.com>\n"
 "Last-Translator: Playful Sparkle <hello@playfulsparkle.com>\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-31T15:45:49+00:00\n"
+"PO-Revision-Date: 2027-01-02T09:24:03+00:00\n"
 "POT-Creation-Date: 2026-12-28T15:21:36+00:00\n"
 "Project-Id-Version: Playful Sparkle Hide Login 1.0.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/playful-sparkle-hide-login\n"
@@ -15,10 +15,10 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: playful-sparkle-hide-login.php:3
-#: classes/plugin.php:1248
-#: classes/plugin.php:1361
-#: classes/plugin.php:2190
-#: classes/plugin.php:2209
+#: classes/plugin.php:1271
+#: classes/plugin.php:1399
+#: classes/plugin.php:2228
+#: classes/plugin.php:2247
 msgid "Playful Sparkle Hide Login"
 msgstr "Playful Sparkle Hide Login"
 
@@ -51,7 +51,7 @@ msgid "Playful Sparkle Hide Login Diagnostics"
 msgstr "Diagnostika Playful Sparkle Hide Login"
 
 #: classes/diagnostics.php:134
-#: classes/plugin.php:2355
+#: classes/plugin.php:2393
 msgid "Your session has expired. Reload this page and try again."
 msgstr "Platnosť vašej relácie vypršala. Obnovte túto stránku a skúste to znova."
 
@@ -258,471 +258,471 @@ msgstr "Lokálnu požiadavku HTTP sa nepodarilo dokončiť."
 msgid "The diagnostic request time budget was exhausted."
 msgstr ""
 
-#. translators: %d is the HTTP response status code returned by the private login endpoint.
-#: classes/diagnostics.php:543
-#: classes/diagnostics.php:546
-#: classes/diagnostics.php:548
-#: classes/diagnostics.php:551
-#: classes/diagnostics.php:554
+#. translators: %d: HTTP status code returned by the private login endpoint.
+#: classes/diagnostics.php:560
+#: classes/diagnostics.php:564
+#: classes/diagnostics.php:567
+#: classes/diagnostics.php:571
+#: classes/diagnostics.php:574
 msgid "Private login endpoint"
 msgstr "Súkromný prihlasovací koncový bod"
 
-#: classes/diagnostics.php:543
+#: classes/diagnostics.php:560
 msgid "The local request could not be completed."
 msgstr "Lokálnu požiadavku sa nepodarilo dokončiť."
 
-#: classes/diagnostics.php:543
+#: classes/diagnostics.php:560
 msgid "Local HTTP restrictions or hosting firewalls can prevent loopback requests."
 msgstr "Lokálne obmedzenia HTTP alebo firewall hostingu môžu blokovať spätné požiadavky."
 
-#: classes/diagnostics.php:546
+#: classes/diagnostics.php:564
 msgid "The private endpoint returned an error response."
 msgstr "Súkromný koncový bod vrátil chybovú odpoveď."
 
-#: classes/diagnostics.php:546
-#: classes/diagnostics.php:551
-#: classes/diagnostics.php:554
-#: classes/diagnostics.php:572
-#: classes/diagnostics.php:593
-#: classes/diagnostics.php:601
+#: classes/diagnostics.php:564
+#: classes/diagnostics.php:571
+#: classes/diagnostics.php:574
+#: classes/diagnostics.php:600
+#: classes/diagnostics.php:631
+#: classes/diagnostics.php:646
 #, php-format
 msgid "HTTP status: %d"
 msgstr "Stav HTTP: %d"
 
-#: classes/diagnostics.php:548
+#: classes/diagnostics.php:567
 msgid "The private endpoint redirects before serving a login form."
 msgstr "Súkromný koncový bod presmeruje požiadavku ešte pred zobrazením prihlasovacieho formulára."
 
-#: classes/diagnostics.php:548
+#: classes/diagnostics.php:567
 msgid "Unexpected redirects may indicate routing or security-rule conflicts."
 msgstr "Neočakávané presmerovania môžu signalizovať konflikt pravidiel smerovania alebo zabezpečenia."
 
-#: classes/diagnostics.php:551
+#: classes/diagnostics.php:571
 msgid "The private endpoint serves a login form."
 msgstr "Súkromný koncový bod zobrazuje prihlasovací formulár."
 
-#: classes/diagnostics.php:554
+#: classes/diagnostics.php:574
 msgid "The response did not contain recognizable login-form markup."
 msgstr "Odpoveď neobsahovala rozpoznateľné značky prihlasovacieho formulára."
 
-#. translators: %d is the HTTP response status code returned by the default login endpoint.
-#: classes/diagnostics.php:558
-#: classes/diagnostics.php:572
+#. translators: %d: HTTP status code returned by the default login endpoint.
+#: classes/diagnostics.php:585
+#: classes/diagnostics.php:600
 msgid "Default login endpoint"
 msgstr "Predvolený prihlasovací koncový bod"
 
-#: classes/diagnostics.php:558
-#: classes/diagnostics.php:576
+#: classes/diagnostics.php:585
+#: classes/diagnostics.php:613
 msgid "The loopback request was unavailable."
 msgstr "Spätná požiadavka nebola dostupná."
 
-#: classes/diagnostics.php:558
-#: classes/diagnostics.php:576
+#: classes/diagnostics.php:585
+#: classes/diagnostics.php:613
 msgid "No conclusion was drawn from a request failure."
 msgstr "Zo zlyhania požiadavky nebol vyvodený žiadny záver."
 
-#: classes/diagnostics.php:563
+#: classes/diagnostics.php:591
 msgid "The default endpoint served a normal login form."
 msgstr "Predvolený koncový bod zobrazil štandardný prihlasovací formulár."
 
-#: classes/diagnostics.php:566
+#: classes/diagnostics.php:594
 msgid "The default endpoint was blocked or redirected according to the configured route."
 msgstr "Predvolený koncový bod bol zablokovaný alebo presmerovaný podľa nakonfigurovanej trasy."
 
-#: classes/diagnostics.php:569
+#: classes/diagnostics.php:597
 msgid "The default endpoint did not expose a login form, but its final routing was not conclusive."
 msgstr "Predvolený koncový bod nesprístupnil prihlasovací formulár, konečné smerovanie však nebolo jednoznačné."
 
-#. translators: %d is the HTTP response status code returned by the administration endpoint.
-#: classes/diagnostics.php:576
-#: classes/diagnostics.php:593
+#. translators: %d: HTTP status code returned by the administration endpoint.
+#: classes/diagnostics.php:613
+#: classes/diagnostics.php:631
 msgid "Administration endpoint"
 msgstr "Administračný koncový bod"
 
-#: classes/diagnostics.php:581
+#: classes/diagnostics.php:619
 msgid "The administration endpoint redirected to the private login URL."
 msgstr "Administračný koncový bod presmeroval požiadavku na súkromnú prihlasovaciu URL adresu."
 
-#: classes/diagnostics.php:584
+#: classes/diagnostics.php:622
 msgid "The administration endpoint redirected to a same-origin destination."
 msgstr "Administračný koncový bod presmeroval požiadavku na cieľ s rovnakým pôvodom."
 
-#: classes/diagnostics.php:587
+#: classes/diagnostics.php:625
 msgid "The administration endpoint redirected outside the configured origin."
 msgstr "Administračný koncový bod presmeroval požiadavku mimo nakonfigurovaného pôvodu."
 
-#: classes/diagnostics.php:590
+#: classes/diagnostics.php:628
 msgid "No redirect was observed for the unauthenticated administration request."
 msgstr "Pri neautentifikovanej požiadavke do administrácie sa nezistilo žiadne presmerovanie."
 
-#. translators: %d is the HTTP response status code returned by the password recovery endpoint.
-#: classes/diagnostics.php:597
-#: classes/diagnostics.php:601
+#. translators: %d: HTTP status code returned by the password-recovery endpoint.
+#: classes/diagnostics.php:642
+#: classes/diagnostics.php:646
 msgid "Password recovery"
 msgstr "Obnovenie hesla"
 
-#: classes/diagnostics.php:597
+#: classes/diagnostics.php:642
 msgid "The recovery endpoint could not be requested."
 msgstr "Koncový bod na obnovenie hesla sa nepodarilo vyžiadať."
 
-#: classes/diagnostics.php:597
+#: classes/diagnostics.php:642
 msgid "No password recovery action was submitted."
 msgstr "Nebola odoslaná žiadna požiadavka na obnovenie hesla."
 
-#: classes/diagnostics.php:601
+#: classes/diagnostics.php:646
 msgid "The generated recovery GET endpoint was accessible or returned a site-level response."
 msgstr "Vygenerovaný koncový bod GET na obnovenie hesla bol dostupný alebo vrátil odpoveď na úrovni webovej stránky."
 
-#: classes/diagnostics.php:605
-#: classes/diagnostics.php:607
+#: classes/diagnostics.php:657
+#: classes/diagnostics.php:659
 msgid "Logout integration"
 msgstr "Integrácia odhlásenia"
 
-#: classes/diagnostics.php:605
+#: classes/diagnostics.php:657
 msgid "A logout URL was generated without executing logout."
 msgstr "URL adresa odhlásenia bola vygenerovaná bez vykonania odhlásenia."
 
-#: classes/diagnostics.php:605
+#: classes/diagnostics.php:657
 msgid "The current administrator session was not invalidated."
 msgstr "Aktuálna relácia administrátora nebola zneplatnená."
 
-#: classes/diagnostics.php:607
+#: classes/diagnostics.php:659
 msgid "The generated logout URL was outside the current site origin."
 msgstr "Vygenerovaná URL adresa odhlásenia smerovala mimo pôvodu aktuálnej webovej stránky."
 
-#: classes/diagnostics.php:607
+#: classes/diagnostics.php:659
 msgid "External logout destinations are rejected."
 msgstr "Externé ciele odhlásenia sa odmietajú."
 
-#. translators: %s is the repeated route URL detected during the redirect-loop check.
-#: classes/diagnostics.php:613
+#. translators: %s: URL that repeated during redirect-loop detection.
+#: classes/diagnostics.php:674
 #, php-format
 msgid "Repeated route: %s"
 msgstr "Opakovaná trasa: %s"
 
-#: classes/diagnostics.php:615
+#: classes/diagnostics.php:676
 msgid "Intentional homepage or decoy repetitions are not treated as loops. Redirect depth is limited and external hosts are not followed."
 msgstr "Zámerné opakovanie domovskej stránky alebo náhradnej trasy sa nepovažuje za slučku. Hĺbka presmerovania je obmedzená a externé hostiteľské adresy sa nesledujú."
 
-#: classes/diagnostics.php:618
+#: classes/diagnostics.php:679
 msgid "Redirect-loop check"
 msgstr "Kontrola slučiek presmerovania"
 
-#: classes/diagnostics.php:620
+#: classes/diagnostics.php:681
 msgid "Repeated route values were detected."
 msgstr "Boli zistené opakované hodnoty trás."
 
-#: classes/diagnostics.php:620
+#: classes/diagnostics.php:681
 msgid "No repeated private, decoy or login route was detected."
 msgstr "Nebola zistená žiadna opakovaná súkromná, náhradná ani prihlasovacia trasa."
 
-#: classes/diagnostics.php:755
+#: classes/diagnostics.php:857
 msgid "Unsupported diagnostic stage."
 msgstr ""
 
-#: classes/diagnostics.php:766
-#: classes/diagnostics.php:773
+#: classes/diagnostics.php:868
+#: classes/diagnostics.php:875
 msgid "Invalid diagnostic cursor."
 msgstr ""
 
-#: classes/diagnostics.php:783
-#: classes/diagnostics.php:790
+#: classes/diagnostics.php:885
+#: classes/diagnostics.php:892
 msgid "Invalid diagnostic batch size."
 msgstr ""
 
-#: classes/diagnostics.php:912
+#: classes/diagnostics.php:1033
 msgid "A navigation menu item URL contains a login endpoint reference."
 msgstr "URL adresa položky navigačného menu obsahuje odkaz na prihlasovací koncový bod."
 
-#: classes/diagnostics.php:976
+#: classes/diagnostics.php:1080
 msgid "An active widget configuration contains a login endpoint reference."
 msgstr "Konfigurácia aktívneho widgetu obsahuje odkaz na prihlasovací koncový bod."
 
-#: classes/diagnostics.php:1022
+#: classes/diagnostics.php:1177
 msgid "The aggregate diagnostic request time budget was reached."
 msgstr ""
 
-#: classes/diagnostics.php:1035
+#: classes/diagnostics.php:1190
 msgid "The local rendered page request timed out or could not be completed."
 msgstr ""
 
-#: classes/diagnostics.php:1144
+#: classes/diagnostics.php:1283
 msgid "The private login endpoint appears to return cache HIT data. Exclude this endpoint from page caching and CDNs."
 msgstr "Zdá sa, že súkromný prihlasovací koncový bod vracia údaje z vyrovnávacej pamäte (HIT). Vylúčte tento koncový bod z ukladania stránok do vyrovnávacej pamäte a z CDN."
 
-#: classes/diagnostics.php:1150
+#: classes/diagnostics.php:1289
 msgid "Verify that this cache status does not allow public caching of authentication responses."
 msgstr "Overte, či tento stav vyrovnávacej pamäte neumožňuje verejné ukladanie autentifikačných odpovedí do vyrovnávacej pamäte."
 
-#: classes/diagnostics.php:1160
+#: classes/diagnostics.php:1299
 msgid "A positive Age header suggests cached content; compare this result with the cache plugin and hosting configuration."
 msgstr "Kladná hodnota hlavičky Age naznačuje obsah uložený vo vyrovnávacej pamäti. Porovnajte tento výsledok s nastavením doplnku vyrovnávacej pamäte a hostingu."
 
-#: classes/diagnostics.php:1168
+#: classes/diagnostics.php:1307
 msgid "Cache-Control is missing"
 msgstr "Chýba hlavička Cache-Control"
 
-#: classes/diagnostics.php:1170
+#: classes/diagnostics.php:1309
 msgid "Missing cache headers do not prove uncached behaviour. Add a no-store policy for the private login route if supported by your cache layer."
 msgstr "Chýbajúce hlavičky vyrovnávacej pamäte nedokazujú, že sa obsah neukladá do vyrovnávacej pamäte. Ak to vaša vrstva vyrovnávacej pamäte podporuje, nastavte pre súkromnú prihlasovaciu trasu direktívu no-store."
 
-#: classes/diagnostics.php:1178
+#: classes/diagnostics.php:1317
 msgid "Publicly cacheable directives may permit authentication responses to be cached. Exclude the private login endpoint."
 msgstr "Direktívy umožňujúce verejné ukladanie do vyrovnávacej pamäte môžu povoliť ukladanie autentifikačných odpovedí. Vylúčte súkromný prihlasovací koncový bod."
 
-#: classes/diagnostics.php:1184
+#: classes/diagnostics.php:1323
 msgid "The response requests no storage. Keep the private login route excluded as a defense in depth."
 msgstr "Odpoveď zakazuje ukladanie. V rámci viacvrstvovej ochrany ponechajte súkromnú prihlasovaciu trasu vylúčenú z vyrovnávacej pamäte."
 
-#: classes/diagnostics.php:1190
+#: classes/diagnostics.php:1329
 msgid "The directives do not clearly allow or forbid caching. Review the cache plugin, proxy and CDN rules."
 msgstr "Direktívy jednoznačne nepovoľujú ani nezakazujú ukladanie do vyrovnávacej pamäte. Skontrolujte pravidlá doplnku vyrovnávacej pamäte, proxy servera a CDN."
 
-#: classes/diagnostics.php:1200
+#: classes/diagnostics.php:1339
 msgid "Vary varies cached variants, but it does not by itself prevent caching of authentication responses."
 msgstr "Hlavička Vary rozlišuje varianty uložené vo vyrovnávacej pamäti, sama osebe však nezabraňuje ukladaniu autentifikačných odpovedí."
 
-#: classes/diagnostics.php:1208
+#: classes/diagnostics.php:1347
 msgid "A no-cache pragma was observed. Verify it is also enforced by intermediaries."
 msgstr "Bola zistená direktíva pragma no-cache. Overte, či ju vynucujú aj sprostredkujúce servery."
 
-#: classes/diagnostics.php:1216
+#: classes/diagnostics.php:1355
 msgid "Entity tags indicate cache validation may occur. Exclude login routes from public caches."
 msgstr "Entity tagy naznačujú, že môže dochádzať k overovaniu vyrovnávacej pamäte. Vylúčte prihlasovacie trasy z verejných vyrovnávacích pamätí."
 
-#: classes/diagnostics.php:1227
+#: classes/diagnostics.php:1366
 msgid "The Expires date is already in the past, which normally marks the response as stale rather than fresh."
 msgstr "Dátum Expires už uplynul, čo zvyčajne znamená, že odpoveď je zastaraná, nie aktuálna."
 
-#: classes/diagnostics.php:1233
+#: classes/diagnostics.php:1372
 msgid "The Expires date is in the future. Verify that this authentication endpoint is excluded from cache freshness rules."
 msgstr "Dátum Expires je v budúcnosti. Overte, či je tento autentifikačný koncový bod vylúčený z pravidiel určujúcich aktuálnosť vyrovnávacej pamäte."
 
-#: classes/diagnostics.php:1239
+#: classes/diagnostics.php:1378
 msgid "The Expires value could not be parsed as a valid HTTP date."
 msgstr "Hodnotu Expires sa nepodarilo spracovať ako platný dátum HTTP."
 
-#: classes/diagnostics.php:1246
+#: classes/diagnostics.php:1385
 msgid "Inconsistent Cache-Control between requests"
 msgstr "Nekonzistentné hodnoty Cache-Control medzi požiadavkami"
 
-#: classes/diagnostics.php:1248
+#: classes/diagnostics.php:1387
 msgid "Two bounded requests produced different cache-control values. Investigate proxy or cache-layer behavior."
 msgstr "Dve obmedzené požiadavky vrátili rozdielne hodnoty Cache-Control. Preskúmajte správanie proxy servera alebo vrstvy vyrovnávacej pamäte."
 
-#: classes/diagnostics.php:1274
+#: classes/diagnostics.php:1413
 msgid "Loopback request unavailable"
 msgstr "Spätná požiadavka nie je dostupná"
 
-#: classes/diagnostics.php:1276
+#: classes/diagnostics.php:1415
 msgid "The local HTTP request could not be completed. Hosting firewalls or WordPress HTTP restrictions may block loopback tests."
 msgstr "Lokálnu požiadavku HTTP sa nepodarilo dokončiť. Firewall hostingu alebo obmedzenia HTTP vo WordPresse môžu blokovať testy spätných požiadaviek."
 
-#: classes/diagnostics.php:1287
+#: classes/diagnostics.php:1426
 msgid "Detected cache software: "
 msgstr "Zistený softvér vyrovnávacej pamäte: "
 
-#: classes/diagnostics.php:1289
+#: classes/diagnostics.php:1428
 msgid "Detection does not prove that the private endpoint is cached. Exclude its exact path and POST authentication requests in the cache plugin, CDN and reverse proxy."
 msgstr "Zistenie samo osebe nedokazuje, že sa súkromný koncový bod ukladá do vyrovnávacej pamäte. Vylúčte jeho presnú cestu a autentifikačné požiadavky POST v doplnku vyrovnávacej pamäte, CDN a reverznom proxy serveri."
 
-#: classes/diagnostics.php:1293
+#: classes/diagnostics.php:1432
 msgid "No recognized active cache plugin detected"
 msgstr "Nebol zistený žiadny rozpoznaný aktívny doplnok vyrovnávacej pamäte"
 
-#: classes/diagnostics.php:1295
+#: classes/diagnostics.php:1434
 msgid "No recognized WordPress cache plugin is active. This result does not indicate caching; it only means server, reverse-proxy or CDN settings must be checked separately."
 msgstr "Nie je aktívny žiadny rozpoznaný doplnok vyrovnávacej pamäte pre WordPress. Tento výsledok neznamená, že sa obsah neukladá do vyrovnávacej pamäte. Znamená iba to, že nastavenia servera, reverzného proxy servera alebo CDN treba skontrolovať samostatne."
 
-#: classes/plugin.php:756
+#: classes/plugin.php:779
 msgid "Enter a valid login URL slug that is not reserved or the same as the redirection URL."
 msgstr "Zadajte platnú časť prihlasovacej URL adresy, ktorá nie je rezervovaná ani totožná s časťou URL adresy presmerovania."
 
-#: classes/plugin.php:785
+#: classes/plugin.php:808
 msgid "Enter a valid redirection URL slug that differs from the login URL."
 msgstr "Zadajte platnú časť URL adresy presmerovania, ktorá sa líši od prihlasovacej URL adresy."
 
-#: classes/plugin.php:998
+#: classes/plugin.php:1021
 msgid "A secure login URL is unavailable because the system random number generator failed. Restore access with WP-CLI by deactivating Playful Sparkle Hide Login."
 msgstr "Bezpečná prihlasovacia URL adresa nie je dostupná, pretože generátor náhodných čísel systému zlyhal. Obnovte prístup deaktivovaním doplnku Playful Sparkle Hide Login pomocou WP-CLI."
 
-#: classes/plugin.php:1162
+#: classes/plugin.php:1185
 msgid "Playful Sparkle Hide Login could not be activated because Rename wp-login.php is active. Deactivate the conflicting plugin to use Playful Sparkle Hide Login."
 msgstr "Doplnok Playful Sparkle Hide Login sa nepodarilo aktivovať, pretože je aktívny doplnok Rename wp-login.php. Ak chcete používať Playful Sparkle Hide Login, deaktivujte konfliktný doplnok."
 
-#: classes/plugin.php:1219
+#: classes/plugin.php:1242
 msgid "A secure login URL could not be generated because the system random number generator is unavailable. Please check the server PHP environment before activating this plugin."
 msgstr "Bezpečnú prihlasovaciu URL adresu sa nepodarilo vygenerovať, pretože generátor náhodných čísel systému nie je dostupný. Pred aktiváciou tohto doplnku skontrolujte prostredie PHP na serveri."
 
-#: classes/plugin.php:1254
+#: classes/plugin.php:1277
 msgid "Set the network-wide default login URL and the URL used as a decoy for blocked requests. Individual sites can override the login URL in their own settings."
 msgstr "Nastavte predvolenú prihlasovaciu URL adresu pre celú sieť a URL adresu používanú ako náhradný cieľ blokovaných požiadaviek. Jednotlivé webové stránky môžu prihlasovaciu URL adresu zmeniť vo vlastných nastaveniach."
 
-#: classes/plugin.php:1257
+#: classes/plugin.php:1280
 msgid "Network-wide login URL"
 msgstr "Prihlasovacia URL adresa pre celú sieť"
 
-#: classes/plugin.php:1270
-#: classes/plugin.php:1376
+#: classes/plugin.php:1293
+#: classes/plugin.php:1414
 msgid "Redirection URL"
 msgstr "URL adresa presmerovania"
 
-#: classes/plugin.php:1273
-#: classes/plugin.php:1580
+#: classes/plugin.php:1296
+#: classes/plugin.php:1618
 msgid "Redirection URL destination"
 msgstr "Cieľová adresa presmerovania"
 
-#: classes/plugin.php:1276
-#: classes/plugin.php:1583
+#: classes/plugin.php:1299
+#: classes/plugin.php:1621
 msgid "Homepage"
 msgstr "Domovská stránka"
 
-#: classes/plugin.php:1281
-#: classes/plugin.php:1588
+#: classes/plugin.php:1304
+#: classes/plugin.php:1626
 msgid "Custom:"
 msgstr "Vlastná:"
 
-#: classes/plugin.php:1283
-#: classes/plugin.php:1590
+#: classes/plugin.php:1306
+#: classes/plugin.php:1628
 msgid "Custom redirection URL slug"
 msgstr "Vlastná časť URL adresy presmerovania"
 
-#: classes/plugin.php:1344
+#: classes/plugin.php:1382
 msgid "The network login URL and redirection URL must be valid, distinct path segments. Existing settings were preserved."
 msgstr "Prihlasovacia URL adresa pre celú sieť a URL adresa presmerovania musia obsahovať platné a navzájom odlišné časti cesty. Existujúce nastavenia zostali zachované."
 
-#: classes/plugin.php:1368
+#: classes/plugin.php:1406
 msgid "Login URL"
 msgstr "Prihlasovacia URL adresa"
 
-#: classes/plugin.php:1401
+#: classes/plugin.php:1439
 msgid "Choose a private login URL and a separate destination for visitors who request the default WordPress login or admin endpoints while logged out. Keep the login URL bookmarked."
 msgstr "Vyberte súkromnú prihlasovaciu URL adresu a samostatný cieľ pre návštevníkov, ktorí sa v neprihlásenom stave pokúsia otvoriť predvolený prihlasovací alebo administračný koncový bod WordPressu. Prihlasovaciu URL adresu si uložte do záložiek."
 
-#: classes/plugin.php:1408
+#: classes/plugin.php:1446
 msgid "Public login links, including those in blocks, widgets, themes, and plugins, can reveal the private login URL to visitors."
 msgstr "Verejné prihlasovacie odkazy vrátane odkazov v blokoch, widgetoch, témach a doplnkoch môžu návštevníkom odhaliť súkromnú prihlasovaciu URL adresu."
 
-#: classes/plugin.php:1429
+#: classes/plugin.php:1467
 msgid "This login path matches an existing page or post on this site and may make it inaccessible."
 msgstr "Táto prihlasovacia cesta sa zhoduje s existujúcou stránkou alebo článkom na tomto webe a môže ich zneprístupniť."
 
-#: classes/plugin.php:1440
+#: classes/plugin.php:1478
 msgid "Generate secure suffix"
 msgstr "Vygenerovať bezpečnú príponu"
 
-#: classes/plugin.php:1473
+#: classes/plugin.php:1511
 msgid "Caching recommendation"
 msgstr "Odporúčanie pre vyrovnávaciu pamäť"
 
-#: classes/plugin.php:1476
+#: classes/plugin.php:1514
 msgid "Exclude each site’s private login URL from page caching at every cache layer, including cache plugins, hosting or server caches, reverse proxies, and CDNs."
 msgstr "Vylúčte súkromnú prihlasovaciu URL adresu každej webovej stránky z ukladania stránok do vyrovnávacej pamäte na všetkých jej úrovniach vrátane doplnkov, vyrovnávacích pamätí hostingu alebo servera, reverzných proxy serverov a CDN."
 
-#: classes/plugin.php:1478
+#: classes/plugin.php:1516
 msgid "Exclude this private login URL from page caching at every cache layer, including cache plugins, hosting or server caches, reverse proxies, and CDNs."
 msgstr "Vylúčte túto súkromnú prihlasovaciu URL adresu z ukladania stránok do vyrovnávacej pamäte na všetkých jej úrovniach vrátane doplnkov, vyrovnávacích pamätí hostingu alebo servera, reverzných proxy serverov a CDN."
 
-#: classes/plugin.php:1484
+#: classes/plugin.php:1522
 msgid "Login URL path to exclude:"
 msgstr "Cesta prihlasovacej URL adresy, ktorú treba vylúčiť:"
 
-#: classes/plugin.php:1490
+#: classes/plugin.php:1528
 msgid "In WP Rocket, add the path under Cache → Never Cache URL(s). Custom login URLs are not excluded automatically."
 msgstr "Vo WP Rocket pridajte cestu v časti Cache → Never Cache URL(s). Vlastné prihlasovacie URL adresy sa nevylučujú automaticky."
 
 #. translators: 1: WP-CLI recovery command, 2: --network command-line option.
-#: classes/plugin.php:1515
+#: classes/plugin.php:1553
 #, php-format
 msgid "Recovery: if you lose this URL, run the WP-CLI command %1$s to restore the standard WordPress login route. Use %2$s for a network-activated multisite installation."
 msgstr "Obnovenie: Ak túto URL adresu stratíte, spustite príkaz WP-CLI %1$s a obnovte štandardnú prihlasovaciu trasu WordPressu. Pri multisite inštalácii aktivovanej pre celú sieť použite možnosť %2$s."
 
 #. translators: %s: URL to the WordPress Network Settings page.
-#: classes/plugin.php:1533
+#: classes/plugin.php:1571
 #, php-format
 msgid "To set a network-wide default, go to <a href=\"%s\">Network Settings</a>."
 msgstr "Ak chcete nastaviť predvolenú hodnotu pre celú sieť, prejdite do časti <a href=\"%s\">Nastavenia siete</a>."
 
-#: classes/plugin.php:1565
+#: classes/plugin.php:1603
 msgid "A cryptographically random, URL-safe suffix is added to the login path automatically on new installations. Generate a new suffix at any time to preserve the current base path, then save the settings."
 msgstr "Pri nových inštaláciách sa k prihlasovacej ceste automaticky pridá kryptograficky náhodný reťazec bezpečný pre URL adresy. Kedykoľvek môžete vygenerovať nový reťazec bez zmeny aktuálnej základnej cesty a potom uložiť nastavenia."
 
-#: classes/plugin.php:1566
+#: classes/plugin.php:1604
 msgid "Protect your website by changing the login URL and preventing access to the wp-login.php page and the wp-admin directory to non-connected people."
 msgstr "Chráňte svoju webovú stránku zmenou prihlasovacej URL adresy a zabráňte neprihláseným osobám v prístupe na stránku wp-login.php a do adresára wp-admin."
 
-#: classes/plugin.php:1599
+#: classes/plugin.php:1637
 msgid "Redirect URL when someone tries to access the wp-login.php page and the wp-admin directory while not logged in."
 msgstr "URL adresa, na ktorú sa návštevník presmeruje, keď sa bez prihlásenia pokúsi otvoriť stránku wp-login.php alebo adresár wp-admin."
 
 #. translators: 1: Login URL; 2: Human-readable login URL.
-#: classes/plugin.php:1624
+#: classes/plugin.php:1662
 #, php-format
 msgid "Your login page is now here: <strong><a href=\"%1$s\">%2$s</a></strong>. Bookmark this page!"
 msgstr "Vaša prihlasovacia stránka je teraz na tejto adrese: <strong><a href=\"%1$s\">%2$s</a></strong>. Uložte si túto stránku do záložiek!"
 
-#: classes/plugin.php:1650
-#: classes/plugin.php:1655
+#: classes/plugin.php:1688
+#: classes/plugin.php:1693
 msgid "Settings"
 msgstr "Nastavenia"
 
-#: classes/plugin.php:1651
-#: classes/plugin.php:1656
+#: classes/plugin.php:1689
+#: classes/plugin.php:1694
 msgid "Diagnostics"
 msgstr "Diagnostika"
 
-#: classes/plugin.php:1784
+#: classes/plugin.php:1822
 msgid "This has been disabled"
 msgstr "Táto funkcia bola vypnutá."
 
-#: classes/plugin.php:2210
+#: classes/plugin.php:2248
 msgid "Configure your private login URL and decoy destination in the General Settings section."
 msgstr "Súkromnú prihlasovaciu URL adresu a náhradný cieľ nastavte v časti Všeobecné nastavenia."
 
-#: classes/plugin.php:2211
+#: classes/plugin.php:2249
 msgid "Open login settings"
 msgstr "Otvoriť nastavenia prihlasovania"
 
-#: classes/plugin.php:2359
+#: classes/plugin.php:2397
 msgid "You are not allowed to generate a login URL."
 msgstr "Nemáte oprávnenie generovať prihlasovaciu URL adresu."
 
-#: classes/plugin.php:2375
+#: classes/plugin.php:2413
 msgid "Enter a valid base path before generating a secure suffix."
 msgstr "Pred vygenerovaním bezpečnej prípony zadajte platnú základnú cestu."
 
-#: classes/plugin.php:2387
+#: classes/plugin.php:2425
 msgid "The secure random number generator is unavailable. No URL was generated."
 msgstr "Bezpečný generátor náhodných čísel nie je dostupný. Nebola vygenerovaná žiadna URL adresa."
 
-#: classes/plugin.php:2390
+#: classes/plugin.php:2428
 msgid "A unique login URL could not be generated. Please try again."
 msgstr "Jedinečnú prihlasovaciu URL adresu sa nepodarilo vygenerovať. Skúste to znova."
 
-#: classes/plugin.php:2447
+#: classes/plugin.php:2485
 msgid "New login suffix generated. Save the settings to apply it."
 msgstr "Bol vygenerovaný novú prihlasovaciu príponu. Uložte nastavenia, aby sa použil."
 
-#: classes/plugin.php:2448
+#: classes/plugin.php:2486
 msgid "The URL could not be generated. Please try again."
 msgstr "URL adresu sa nepodarilo vygenerovať. Skúste to znova."
 
-#: classes/plugin.php:2449
+#: classes/plugin.php:2487
 msgid "The server returned an empty or invalid response. Reload this page and try again."
 msgstr "Server vrátil prázdnu alebo neplatnú odpoveď. Obnovte túto stránku a skúste to znova."
 
-#: classes/plugin.php:2504
+#: classes/plugin.php:2542
 msgid "Dismiss this notice."
 msgstr "Zavrieť toto oznámenie."
 
-#: classes/plugin.php:2526
+#: classes/plugin.php:2564
 msgid "Playful Sparkle Hide Login: if the “Users must be registered and logged in to comment” option is enabled, the login link in the comment form cannot be hidden."
 msgstr "Playful Sparkle Hide Login: Ak je zapnutá možnosť „Používatelia musia byť zaregistrovaní a prihlásení, aby mohli komentovať“, prihlasovací odkaz vo formulári komentára nie je možné skryť."
 
-#: classes/plugin.php:2570
+#: classes/plugin.php:2608
 msgid "Dashboard"
 msgstr "Nástenka"
 
-#: classes/plugin.php:2594
+#: classes/plugin.php:2632
 msgid "This feature is not enabled."
 msgstr "Táto funkcia nie je zapnutá."

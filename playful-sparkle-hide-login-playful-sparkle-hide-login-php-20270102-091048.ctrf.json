@@ -1,0 +1,202 @@
+{
+    "reportFormat": "CTRF",
+    "specVersion": "1.0.0",
+    "timestamp": "2027-01-02T09:10:48+00:00",
+    "generatedBy": "plugin-check",
+    "results": {
+        "tool": {
+            "name": "plugin-check"
+        },
+        "summary": {
+            "tests": 9,
+            "passed": 0,
+            "failed": 9,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1798881048527,
+            "stop": 1798881048527
+        },
+        "tests": [
+            {
+                "name": "WordPress.WP.I18n.MissingTranslatorsComment (D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\diagnostics.php:563:208)",
+                "status": "failed",
+                "duration": 0,
+                "message": "A function call to __() with texts containing placeholders was found, but was not accompanied by a \"translators:\" comment on the line above to clarify the meaning of the placeholders.",
+                "line": 563,
+                "rawStatus": "ERROR",
+                "filePath": "D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\diagnostics.php",
+                "type": "static-analysis",
+                "extra": {
+                    "code": "WordPress.WP.I18n.MissingTranslatorsComment",
+                    "findingType": "ERROR",
+                    "severity": 5,
+                    "docs": "https://developer.wordpress.org/plugins/internationalization/how-to-internationalize-your-plugin/#descriptions"
+                },
+                "suite": [
+                    "plugin-check",
+                    "D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\diagnostics.php"
+                ]
+            },
+            {
+                "name": "WordPress.WP.I18n.MissingTranslatorsComment (D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\diagnostics.php:569:201)",
+                "status": "failed",
+                "duration": 0,
+                "message": "A function call to __() with texts containing placeholders was found, but was not accompanied by a \"translators:\" comment on the line above to clarify the meaning of the placeholders.",
+                "line": 569,
+                "rawStatus": "ERROR",
+                "filePath": "D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\diagnostics.php",
+                "type": "static-analysis",
+                "extra": {
+                    "code": "WordPress.WP.I18n.MissingTranslatorsComment",
+                    "findingType": "ERROR",
+                    "severity": 5,
+                    "docs": "https://developer.wordpress.org/plugins/internationalization/how-to-internationalize-your-plugin/#descriptions"
+                },
+                "suite": [
+                    "plugin-check",
+                    "D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\diagnostics.php"
+                ]
+            },
+            {
+                "name": "WordPress.WP.I18n.MissingTranslatorsComment (D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\diagnostics.php:571:217)",
+                "status": "failed",
+                "duration": 0,
+                "message": "A function call to __() with texts containing placeholders was found, but was not accompanied by a \"translators:\" comment on the line above to clarify the meaning of the placeholders.",
+                "line": 571,
+                "rawStatus": "ERROR",
+                "filePath": "D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\diagnostics.php",
+                "type": "static-analysis",
+                "extra": {
+                    "code": "WordPress.WP.I18n.MissingTranslatorsComment",
+                    "findingType": "ERROR",
+                    "severity": 5,
+                    "docs": "https://developer.wordpress.org/plugins/internationalization/how-to-internationalize-your-plugin/#descriptions"
+                },
+                "suite": [
+                    "plugin-check",
+                    "D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\diagnostics.php"
+                ]
+            },
+            {
+                "name": "WordPress.WP.I18n.MissingTranslatorsComment (D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\diagnostics.php:596:124)",
+                "status": "failed",
+                "duration": 0,
+                "message": "A function call to __() with texts containing placeholders was found, but was not accompanied by a \"translators:\" comment on the line above to clarify the meaning of the placeholders.",
+                "line": 596,
+                "rawStatus": "ERROR",
+                "filePath": "D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\diagnostics.php",
+                "type": "static-analysis",
+                "extra": {
+                    "code": "WordPress.WP.I18n.MissingTranslatorsComment",
+                    "findingType": "ERROR",
+                    "severity": 5,
+                    "docs": "https://developer.wordpress.org/plugins/internationalization/how-to-internationalize-your-plugin/#descriptions"
+                },
+                "suite": [
+                    "plugin-check",
+                    "D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\diagnostics.php"
+                ]
+            },
+            {
+                "name": "WordPress.WP.I18n.MissingTranslatorsComment (D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\diagnostics.php:626:125)",
+                "status": "failed",
+                "duration": 0,
+                "message": "A function call to __() with texts containing placeholders was found, but was not accompanied by a \"translators:\" comment on the line above to clarify the meaning of the placeholders.",
+                "line": 626,
+                "rawStatus": "ERROR",
+                "filePath": "D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\diagnostics.php",
+                "type": "static-analysis",
+                "extra": {
+                    "code": "WordPress.WP.I18n.MissingTranslatorsComment",
+                    "findingType": "ERROR",
+                    "severity": 5,
+                    "docs": "https://developer.wordpress.org/plugins/internationalization/how-to-internationalize-your-plugin/#descriptions"
+                },
+                "suite": [
+                    "plugin-check",
+                    "D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\diagnostics.php"
+                ]
+            },
+            {
+                "name": "WordPress.WP.I18n.MissingTranslatorsComment (D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\diagnostics.php:640:235)",
+                "status": "failed",
+                "duration": 0,
+                "message": "A function call to __() with texts containing placeholders was found, but was not accompanied by a \"translators:\" comment on the line above to clarify the meaning of the placeholders.",
+                "line": 640,
+                "rawStatus": "ERROR",
+                "filePath": "D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\diagnostics.php",
+                "type": "static-analysis",
+                "extra": {
+                    "code": "WordPress.WP.I18n.MissingTranslatorsComment",
+                    "findingType": "ERROR",
+                    "severity": 5,
+                    "docs": "https://developer.wordpress.org/plugins/internationalization/how-to-internationalize-your-plugin/#descriptions"
+                },
+                "suite": [
+                    "plugin-check",
+                    "D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\diagnostics.php"
+                ]
+            },
+            {
+                "name": "WordPress.WP.I18n.MissingTranslatorsComment (D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\diagnostics.php:667:38)",
+                "status": "failed",
+                "duration": 0,
+                "message": "A function call to __() with texts containing placeholders was found, but was not accompanied by a \"translators:\" comment on the line above to clarify the meaning of the placeholders.",
+                "line": 667,
+                "rawStatus": "ERROR",
+                "filePath": "D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\diagnostics.php",
+                "type": "static-analysis",
+                "extra": {
+                    "code": "WordPress.WP.I18n.MissingTranslatorsComment",
+                    "findingType": "ERROR",
+                    "severity": 5,
+                    "docs": "https://developer.wordpress.org/plugins/internationalization/how-to-internationalize-your-plugin/#descriptions"
+                },
+                "suite": [
+                    "plugin-check",
+                    "D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\diagnostics.php"
+                ]
+            },
+            {
+                "name": "WordPress.Security.NonceVerification.Missing (D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\plugin.php:1359:17)",
+                "status": "failed",
+                "duration": 0,
+                "message": "Processing form data without nonce verification.",
+                "line": 1359,
+                "rawStatus": "WARNING",
+                "filePath": "D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\plugin.php",
+                "type": "static-analysis",
+                "extra": {
+                    "code": "WordPress.Security.NonceVerification.Missing",
+                    "findingType": "WARNING",
+                    "severity": 5
+                },
+                "suite": [
+                    "plugin-check",
+                    "D:\\xampp\\htdocs\\wp-content\\plugins\\playful-sparkle-hide-login\\classes\\plugin.php"
+                ]
+            },
+            {
+                "name": "readme_parser_warnings_trimmed_short_description (readme.txt:0:0)",
+                "status": "failed",
+                "duration": 0,
+                "message": "The \"Short Description\" section is too long and was truncated. A maximum of 150 characters is supported.",
+                "line": 0,
+                "rawStatus": "WARNING",
+                "filePath": "readme.txt",
+                "type": "static-analysis",
+                "extra": {
+                    "code": "readme_parser_warnings_trimmed_short_description",
+                    "findingType": "WARNING",
+                    "severity": 6,
+                    "link": "http://127.0.0.1/wp-admin/plugin-editor.php?plugin=playful-sparkle-hide-login%2Fplayful-sparkle-hide-login.php&file=playful-sparkle-hide-login%2Freadme.txt"
+                },
+                "suite": [
+                    "plugin-check",
+                    "readme.txt"
+                ]
+            }
+        ]
+    }
+}
